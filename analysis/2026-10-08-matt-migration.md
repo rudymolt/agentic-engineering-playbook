@@ -51,7 +51,7 @@ scope, checking installed bytes, and running stage 00 cold. A source archive or
 successful discovery does not prove Mac, Codex or Claude execution compatibility.
 
 Repository regression and fresh review results are recorded in
-[the migration slices](../planning/matt-skills-migration/slices.md). Release
+[the migration slices](../archive/2026-10-09-matt-skills-migration/slices.md). Release
 consumers remain on a stable playbook tag; publication and project rollout follow
 review. Recheck sources before an upstream-contract release and monthly, next
 due 2026-11-08. Changed helpers, skills, host settings or model profiles invalidate

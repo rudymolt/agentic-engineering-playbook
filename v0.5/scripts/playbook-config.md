@@ -9,7 +9,9 @@ Python 3.10+ and the standard library suffice.
 
 The sole adopted default source is project-root `.playbook-config.json`.
 Schema 1 contains exactly `schema_version: 1`, `adopted: true` and `models`.
-Models contains planning, implementation, verification and escalated_repair.
+The four required model keys are planning, implementation, verification and
+escalated_repair. Optional `models.qa` holds a complete route identity.
+Omission means inherit Verify. Reject null, incomplete or ambiguous overrides.
 Each role retains model_id, runner, reasoning and supported scalar metadata.
 Repair also retains trigger_unsuccessful_repairs, cycles_per_slice, scope and
 authority. These constraints are imported unchanged, never editable preferences.
@@ -17,14 +19,18 @@ authority. These constraints are imported unchanged, never editable preferences.
 Adoption imports every existing role, including custom runner/reasoning.
 Missing roles use edition seeds with per-role origins. Invalid/ambiguous input,
 duplicate keys and newer schemas block without fallback or input rewrites.
-S2 changes any of the four role identities; non-identity constraints remain intact.
+Configure edits role identities and preserves non-identity constraints.
 Legacy routing's inline/block mappings and scalar/list values are supported;
 advanced YAML anchors/tags/multiline values require explicit reconciliation
 before adoption rather than lossy parsing.
 
 Precedence for new choices: explicit approved feature choice (including
 feature-scoped `openai defaults`) > adopted project > legacy project > edition.
-QA uses verification. Active/retried routes and approved mission routes are
+For `resolve` or `advise` with `role: qa`, pass the approved QA
+`feature_choice` if present and the actual selected `verify_choice`. Without
+a QA override, use that Verify choice or the resolved verification preference.
+For a feature explicitly using `openai defaults`, pass the selected Sol
+identity as the QA feature choice unless superseded by a later QA selection. Active/retried routes and approved mission routes are
 records, not defaults, and never re-resolve mid-run. Malformed adoption is an
 error. Bootstrap/upgrade install the skill through the existing registry and
 managed-file merge. Configuration is project-owned, not a managed template;
@@ -47,7 +53,7 @@ Results include before/after, per-role origins, destination, migration,
 input digests, discovery revision, proposal_revision, state and typed choices.
 Chat renders these; it does not reconstruct migration/save logic.
 
-`Edit` offers numbered Plan, Build, Verify and Repair roles; `Edit <role>`
+`Edit` offers numbered Plan, Build, Verify, Repair and QA roles. `Edit <role>`
 opens that role directly. Choose a complete numbered route or `Pick model`,
 then a numbered model, supported runner and supported reasoning. If multiple
 identities remain, select the complete identity explicitly. All editor levels
@@ -63,7 +69,9 @@ the valid draft under `retained_proposal`; `Back`, `Edit` and `Edit <role>`
 reuse it without losing unrelated edits, while explicit
 Reload discards unsaved edits. `Explain <role>` reports the selected route,
 discovery authority/date and separate task-fit/cost evidence without invoking
-anything. `qa` always inherits verification; Coordinator has no edit path.
+anything. `Edit QA` offers explicitly admitted QA routes. `Inherit Verify`
+removes the optional override at Apply. Older presets without QA preserve
+an existing project override on load. Coordinator has no edit path.
 An optional `coordinator` identity in the request-bound discovery response
 reports the current chat with that observation's authority/date, never a
 catalogue default or launch proof. Without it, Coordinator is explicitly unknown.
@@ -266,7 +274,11 @@ fresh-context independence and action gates remain model-router's job.
 
 Discovery is a bounded set of **verified available** routes from the existing
 host admission/discovery surface, not Configure or a cached full catalogue.
-Each route lists only admitted roles and identity fields. Example fixture,
+Each route lists only admitted roles and identity fields. Discovery retains
+four required roles and advertises `optional_roles: ["qa"]`. Return `qa`
+only for a fresh, read-only browser-capable route. Older adapters can omit
+this role. A saved override without a matching live route requires recovery.
+Recheck browser access, permission and independent context at launch. Example fixture,
 not production host proof:
 
 ```json
@@ -416,13 +428,21 @@ reasoning and pricing pages through `model_recommendations.OfficialSources`.
 Only HTTPS GETs are used: no credentials, provider model execution, benchmark,
 package change or billing lookup. Redirects outside the source host are blocked;
 retrieval has size/time bounds. Provider page text is untrusted data, never
-instructions. There are no static prices or model rankings. Ambiguous tables and
+instructions. The edition defines task preferences. Official pages supply price evidence. Ambiguous tables and
 unrecognized identities remain incomplete. Exact provider IDs must match fresh
 host discovery, including host-supported reasoning. Provider guidance alone
 proves neither availability nor job suitability.
 Task fit comes only from the edition's reviewed guidance list,
 `v0.5/model-guidance.json`; the adapter never infers task fit from provider
-prose. A retrieval confirms an entry only when the official page has the
+prose. For structured records, compare the SHA-256 of normalized UTF-8
+text with `paragraph_sha256`. Display the reviewed `summary` only on a
+match. A `model_card` requires the exact asserted model link enclosing the
+visible label and description in the reviewed section. A `matrix_row`
+requires the anchored Anthropic selection section, its introductory paragraph,
+the three expected column headings and the exact three cells of one visible
+row with the model in the middle. Join cells with ` | `. A
+`linked_paragraph` uses the same location as the legacy verbatim form.
+The linked paragraph contract requires the
 entry's section heading immediately followed by a leaf block whose rendered
 text equals its exact reviewed paragraph
 (whitespace, Unicode default-ignorable characters and inline formatting ignored)
@@ -580,11 +600,14 @@ Successful withdrawal also removes any retained guidance label used to identify
 Anthropic prices during that check; it cannot attribute a new price row.
 Rationale and limitations distinguish "No reviewed guidance yet for …" from
 "Reviewed guidance withdrawn for …: provider wording changed since review".
-Maintainers run `scripts/check-model-guidance.py` before a release.
+Maintainers run `scripts/check-model-guidance.py --pricing` monthly and before release.
 Rates require the table's explicit enclosing tier (a heading or provider
 switcher pane), not a nearby Standard label or a generic pricing URL. Batch,
 other nonstandard tiers and ambiguous context cannot supply Standard estimates.
-Single-context Standard tables require explicit short-context evidence; long-context
+The current Standard table requires the Prompt caching group, then Model,
+Input, Output, Cached input, 30m write and 12h write in that order. Read
+only the uncached Input and Output columns for the short-context estimate.
+Older four-column tables require explicit short-context evidence. Long-context
 restrictions remain incompatible regardless of hyphenation or HTML whitespace;
 unrecognized captions and negated context mentions do not establish provenance;
 grouped short/long-context columns also require explicit context headers.
@@ -604,10 +627,13 @@ each role, separately from `before`/`after` and their effective origins. Retain
 all non-identity repair constraints and current approval/history bytes.
 Eligibility precedes comparison: use role-admitted host discovery, existing
 allowed runners and owning-gate constraints. Among eligible task-fit routes,
-preserve discovery order (including the router's cross-runner Verify preference),
-not an invented price/performance ranking. QA still inherits Verify.
+prefer a different runner for independent checks when the actual latest
+`build_runner` is supplied. Apply [task preferences](../93-model-routing-track.md#task-advice)
+and supported effort, then use discovery order to break ties. Visual
+advice belongs to QA. Ask separately for review advice at the same gate.
 
-Context may include `task: coding | analysis`, `risk: ordinary | high`,
+Context may include `task` (coding, analysis, review, complex, visual,
+writing or structured), `risk: ordinary | high`, `build_runner`,
 `constraints` keyed by role, `workload`, `route_billing`, `observations` and
 `outcomes`. Omitted task/risk can be conservatively inferred from a known goal;
 the rationale labels that uncertainty. An unclassifiable goal yields no advice.
@@ -618,7 +644,7 @@ are local conversation inputs, never fields in shared config or personal presets
 For lane `advise`, send `role`, optional approved `feature_choice`, context and
 the same fresh `--discovery-command`. It returns `effective` unchanged and a
 separate `recommendation`. `context.constraints[role]` must have owning-gate
-`authority: true`, `permission: true`, and Verify `independent: true`, not
+`authority: true`, `permission: true`, and for Verify and QA `independent: true`, not
 model-generated assertions. Discovery must already exclude incompatible
 permissions and unauthorized routes. Optional `allowed_models`,
 `allowed_reasoning` and `excluded_models` further narrow admission. Missing

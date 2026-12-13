@@ -116,7 +116,7 @@ Match verification depth to the cost of being wrong:
 | New behaviour across modules | TDD + integration test + report-only stage-09 browser/device pass + independent verifier (stage 08 verifier definition) |
 | Change at a boundary with a sibling app or external API | All of the above + contract test (consumer expectations pinned; provider verified where owned) |
 | Schema or data-shape change | TDD + integration test + manual smoke + stage-10 recovery gate + migration reversal rehearsal |
-| Anything touching auth, payments, user data, or public endpoints | All of the above + compatibility-gated or manual stage-08 security pass |
+| Anything touching auth, payments, user data, or public endpoints | All of the above + independent stage-08 security pass |
 | Production deploy | Applicable checks above + `/canary` post-deploy monitoring + rehearsed recovery where applicable; stage-10 backup/restore gate follows actual persistent-data risk |
 
 When in doubt, climb the ladder. The cost of over-verifying a small change is minutes; the cost of under-verifying a big one is hours or weeks.
@@ -188,7 +188,7 @@ A quick sanity check before doing something you're not sure about:
   would be misleading or impractical; cost or convenience is not enough.
 - About to mix a refactor with a feature in one commit? Stop. Split.
 - About to ship without the report-only stage-09 browser/device pass? Only if the verification ladder allows it for this change type.
-- About to merge a PR touching auth/payments without the compatibility-gated or manual stage-08 security pass? Stop. Run it.
+- About to merge a PR touching auth/payments without the independent stage-08 security pass? Stop. Run it.
 - About to read every file in the repo to "understand it first"? Stop. Read only what the requested scope needs.
 - About to use vocabulary that isn't in `GLOSSARY.md`? Stop. Add the term first, then code.
 - About to build or change UI? Stop — show the layout as a diagram the human approved first (`20-frontend-track.md`, UI preview gate).

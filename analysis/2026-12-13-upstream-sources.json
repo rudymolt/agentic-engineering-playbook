@@ -1,0 +1,1795 @@
+{
+  "reviewed": "2026-12-13",
+  "directory_hash": "SHA-256 of regular files sorted by path components, each encoded as lowercase SHA-256, two spaces, POSIX relative path and LF. Browser alias resolved within the tagged tree.",
+  "snapshots": {
+    "matt-released": {
+      "commit": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+      "archive": "https://codeload.github.com/mattpocock/skills/tar.gz/d1478fcb140db0b93c0c8df17bcfd311844749d0",
+      "archive_sha256": "46de4a4946e910edcf7af3d3b91761aa4ee5549e47caac8d4e7fff75972b516c",
+      "tag": "v1.3.2",
+      "tag_object": "85cbec972d7a79c278c793d272f7fc715850fad4",
+      "license_sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+    },
+    "gstack-released": {
+      "commit": "04fe900d96099ed9b5c499d22cf945ba72ff229b",
+      "archive": "https://codeload.github.com/garrytan/gstack/tar.gz/04fe900d96099ed9b5c499d22cf945ba72ff229b",
+      "archive_sha256": "11ee86887ad8f3df9ecea3a006a5a0acabf1f9c97ff5e600c2bde044ed1e77d5",
+      "tag": "v1.111.0.0",
+      "tag_object": "781379b721ee9e06d4463ddd5aa6b5d86019ff75",
+      "lock_sha256": "cf41c6c35cf98f2064f614d18ed8c4a2986e69214c6994a128ebf664e0b11512",
+      "notice_sha256": "d8e490ad58aa9cd6aa63d4d16985e42180a89a4a1ad7f659be0889bd376a3b51",
+      "license_sha256": "e56fbb5b3d95756f3fa1cfefa24732ec79f18ece1ad08a4e79e00df57e8b198c",
+      "licenses_directory_sha256": "ce68c4413299101f4cbbf66a925540603b34e342ac676597396e39a0775304ca",
+      "skill_start_sha256": "c2cbdb4fa27387113c13e892b6c248ae92e8bd7643291d6ab07f79dae4df562d",
+      "generator_sha256": "12179d33d5e2cbfeed6d8e783bd19454dc2987e45f90ed4ae229dd09cb384b46",
+      "git_archive_sha256": "4abe7ada13a456d617d90ba580d238e556eb3fcd314cda0c0841bb912b336d80",
+      "git_archive_entries": 5800
+    },
+    "pstack-observed": {
+      "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+      "archive": "https://codeload.github.com/cursor/plugins/tar.gz/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+      "archive_sha256": "bb0074968c78e15cbcd4dcd9f064d87e8cd205df02bfb2c28ed2d2e4dccc06b3",
+      "plugin_version": "0.15.51",
+      "license_sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
+    },
+    "gstack-pin": {
+      "commit": "2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d",
+      "archive": "https://codeload.github.com/garrytan/gstack/tar.gz/2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d",
+      "archive_sha256": "08e3f4e5b3a3cf76f21b0bf0ef95d066be0bc2a817efe1ddd425b1f8ac1c6604",
+      "tag": "v1.101.0.0",
+      "tag_object": "1e545505b32c1c86ab40011bfb352de7bee3b816",
+      "lock_sha256": "133b52823bc878a35f2e402baa9527377b40cafba2a67a83dec2f4fde1a7946c",
+      "notice_sha256": "bba8c7645c1e64e95b4c5d7faae7ac7d8f04f8b30cad39c6fd633e267495d962",
+      "license_sha256": "e56fbb5b3d95756f3fa1cfefa24732ec79f18ece1ad08a4e79e00df57e8b198c",
+      "licenses_directory_sha256": "03c31a76226a307ecb0198c28958f2b5f8732189670eac0f4be5827593a304e9",
+      "skill_start_sha256": "1b132eb5f4d22a27cd2d8d02b4d56c60c52ccd7c093ada30a6072521b82e2cda",
+      "generator_sha256": "c0896980fa6093e49390a0eda7273d32b5035ba1f83c43abbff00e1263490d7b",
+      "git_archive_sha256": "37fa4a1c56c89345854b37f334a5505d4fd6f48f53e8d6c38b6553d700add799",
+      "git_archive_entries": 5143
+    },
+    "pstack-pin": {
+      "commit": "93b00b89ef425a9c1bac0d0b317dfc49c930ac99",
+      "archive": "https://codeload.github.com/cursor/plugins/tar.gz/93b00b89ef425a9c1bac0d0b317dfc49c930ac99",
+      "archive_sha256": "99fdeb35b5afd49d36c1e250d9941a498146e5823a3c67d5bd9b73e81511f7d2",
+      "plugin_version": "0.14.8",
+      "license_sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
+    }
+  },
+  "commands": [
+    {
+      "name": "grill-with-docs",
+      "invocation": "user",
+      "stages": [
+        "01",
+        "02",
+        "10-process/README"
+      ],
+      "path": "skills/engineering/grill-with-docs",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+          "directory_sha256": "fbde78e687aef6065d040482e1de53fe7ea35e6e7f7f5c2b6891172e88bc3485"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "invocation": "user",
+      "stages": [
+        "00",
+        "03",
+        "05",
+        "10-process/README"
+      ],
+      "path": "skills/engineering/setup-matt-pocock-skills",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "b01e05bfe8c323171275c6ceec78b12f1bd4c62dfd26c2cfe8be806d3883f1ed",
+          "directory_sha256": "dd9cfce86049d3ac429d5bf830524c2e1b2ec9a5ddb13d6b29c07837cdaec28b"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "b01e05bfe8c323171275c6ceec78b12f1bd4c62dfd26c2cfe8be806d3883f1ed"
+    },
+    {
+      "name": "to-spec",
+      "invocation": "user",
+      "stages": [
+        "03",
+        "07",
+        "10-process/README",
+        "templates/planning-template/README"
+      ],
+      "path": "skills/engineering/to-spec",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+          "directory_sha256": "ec943f4623423aed3650b1b652d1c23ac0bc5be0645399a6da63ec0e46149325"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088"
+    },
+    {
+      "name": "to-tickets",
+      "invocation": "user",
+      "stages": [
+        "04",
+        "00-foundations",
+        "10-process/README",
+        "templates/planning-template/README"
+      ],
+      "path": "skills/engineering/to-tickets",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "56ec23c5b2782785d4e65bff9e315b6d3aeb4ef977c174a219e99489fada1995",
+          "directory_sha256": "b4e208ee2d77e7b66f06cf2fe67b3277ae324d238217605075132e6b4dc42d36"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "56ec23c5b2782785d4e65bff9e315b6d3aeb4ef977c174a219e99489fada1995"
+    },
+    {
+      "name": "implement",
+      "invocation": "user",
+      "stages": [
+        "07",
+        "10-process/README"
+      ],
+      "path": "skills/engineering/implement",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+          "directory_sha256": "a9edfd1d30a747bd3b05938334a2871a4c3a49642610f0dedfe604f7133d4478"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "name": "triage",
+      "invocation": "user",
+      "stages": [
+        "05",
+        "10-process/README"
+      ],
+      "path": "skills/engineering/triage",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
+          "directory_sha256": "61f0b3815e91929f6b1615736df826d305962cc7140b6b9e2d3f26e1ee18c5a7"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf"
+    },
+    {
+      "name": "tdd",
+      "invocation": "model",
+      "stages": [
+        "04",
+        "07",
+        "08",
+        "10-process/README",
+        "prereqs-capability-profiles"
+      ],
+      "path": "skills/engineering/tdd",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+          "directory_sha256": "79cbc1236d18061e66d4dce144f19f9b1a31494349a1bc48842f653d1624b89a"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "invocation": "model",
+      "stages": [
+        "11",
+        "10-process/README",
+        "prereqs-capability-profiles"
+      ],
+      "path": "skills/engineering/diagnosing-bugs",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+          "directory_sha256": "c010735d689e2a7c315f69335a74ff9464a5320a34179198806bb2b59efad63c"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "invocation": "user",
+      "stages": [
+        "04",
+        "06",
+        "10-process/README",
+        "templates/playbook-cadences"
+      ],
+      "path": "skills/engineering/improve-codebase-architecture",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "35b03a3db61e0f5aa333ea59b54963e45a3d2ace6649b2ef4f9576603e2582a6",
+          "directory_sha256": "c16bd7629780da17d40d0bfb1844c259c828aef8cbc1c3366664857b3225471c"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "35b03a3db61e0f5aa333ea59b54963e45a3d2ace6649b2ef4f9576603e2582a6"
+    },
+    {
+      "name": "prototype",
+      "invocation": "model",
+      "stages": [
+        "20-frontend-track",
+        "92-wayfinder-track",
+        "AGENT-DIGEST"
+      ],
+      "path": "skills/engineering/prototype",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3",
+          "directory_sha256": "ac55c2593bb78f57e5b8c4c895e004df3480dd49ab3f7e74428af5f790093e5c"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3"
+    },
+    {
+      "name": "domain-modeling",
+      "invocation": "model",
+      "stages": [
+        "02",
+        "10-process/README"
+      ],
+      "path": "skills/engineering/domain-modeling",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+          "directory_sha256": "3893125a434182ce7074765feda519e6b71abe18cafae97d818b586199110001"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3"
+    },
+    {
+      "name": "codebase-design",
+      "invocation": "model",
+      "stages": [
+        "06",
+        "00-foundations"
+      ],
+      "path": "skills/engineering/codebase-design",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+          "directory_sha256": "c630c423797e30c40fb552cb46eec03c0551de9a9350ec31db8e3ea635c03660"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2"
+    },
+    {
+      "name": "code-review",
+      "invocation": "model",
+      "stages": [
+        "07",
+        "08"
+      ],
+      "path": "skills/engineering/code-review",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+          "directory_sha256": "238274d26268d63882a8ea12e3ec440b5ec19140592556f0b8c85a9502a7ea9b"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd"
+    },
+    {
+      "name": "research",
+      "invocation": "model",
+      "stages": [
+        "03",
+        "92-wayfinder-track",
+        "10-process/README"
+      ],
+      "path": "skills/engineering/research",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33",
+          "directory_sha256": "11a7a052a022b062bbb96d099bd1c1231bfa2dc97e866f018842f1f40d90ee8a"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33"
+    },
+    {
+      "name": "wayfinder",
+      "invocation": "user",
+      "stages": [
+        "01",
+        "12",
+        "92-wayfinder-track",
+        "10-process/README",
+        "AGENT-DIGEST"
+      ],
+      "path": "skills/engineering/wayfinder",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "0c9fa96791aebf3b7d654cf35c6aadde97d81f57c17b07d13b27c14d9c46561f",
+          "directory_sha256": "751596ec54f35a7f5c57d684f40f07cb4476e8ef12759f29dc3fe193b143ca8b"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "0c9fa96791aebf3b7d654cf35c6aadde97d81f57c17b07d13b27c14d9c46561f"
+    },
+    {
+      "name": "grill-me",
+      "invocation": "user",
+      "stages": [
+        "prereqs-capability-profiles"
+      ],
+      "path": "skills/productivity/grill-me",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+          "directory_sha256": "388a9fd67b3b68841fd0a0f896833c35794f9a09db1b77101d7ae0406c36b817"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637"
+    },
+    {
+      "name": "handoff",
+      "invocation": "user",
+      "stages": [
+        "12",
+        "91-delegation-track"
+      ],
+      "path": "skills/productivity/handoff",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3",
+          "directory_sha256": "502f43b98c6571f224fb52be2dbe64c6ec67485e41e623545044d1a760dd3743"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3"
+    },
+    {
+      "name": "grilling",
+      "invocation": "model",
+      "stages": [
+        "01"
+      ],
+      "path": "skills/productivity/grilling",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "a146842ed93ca43d833550fa9adf02e58cb63c83fea9d4b4522995b82242d4e2",
+          "directory_sha256": "6ccb8d69e69a7ae699c228f8304f1fc27befba9cbf602b8d08a4df7734b16e6c"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "a146842ed93ca43d833550fa9adf02e58cb63c83fea9d4b4522995b82242d4e2"
+    },
+    {
+      "name": "writing-for-agents",
+      "invocation": "model",
+      "stages": [
+        "00",
+        "00-foundations",
+        "skills/README"
+      ],
+      "path": "skills/productivity/writing-for-agents",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+          "directory_sha256": "0ca116bc2f2db7f63e0bad1d7f979d97e51a0f55c530d381a73a200bf9151ca7"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a"
+    },
+    {
+      "name": "office-hours",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "10-process/README"
+      ],
+      "path": "office-hours",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "0e898ac8d2eb8bf022ef9b344a29c93d1fb0139f2e93afd7ff7fd34ddfc27963",
+          "directory_sha256": "05df84a3a39a3b09be10000a2888dcf80bc51e537e6ba6e936d38acc69dd2a97",
+          "codex_directory_sha256": "8f9f2f182a07fba94099ed0fb7696f80e166ecb6f85dca615af3e082ae3fd669",
+          "codex_name": "office-hours",
+          "codex_directory": "gstack-office-hours"
+        },
+        "gstack-released": {
+          "skill_sha256": "2fe5cb77aa06296bc64066006e802f9806cc41f7b54b20c3b334c25edee8af27",
+          "directory_sha256": "6db6a1df3d77e72457cd52be7bb082bbce7e2834ea1013b7860add857f7f971f",
+          "codex_directory_sha256": "66caee1662c500c70c62a9f6ffc4558f3fccedaa92891c5a03665929cb085b2d",
+          "codex_name": "office-hours",
+          "codex_directory": "gstack-office-hours"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "17ae3be597d57c137bb0ca70760834a07b2a5caad7eda9e3018be644f41905b8"
+    },
+    {
+      "name": "plan-ceo-review",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "10-process/README"
+      ],
+      "path": "plan-ceo-review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "028d15c07e39f3b5ae81c729646229830a58ae0ef60c3763e633ce27a30cfbaf",
+          "directory_sha256": "88e7e0f90c05b2a1133e7e655ea6716c453656d0573d13cd497a4fbd5c36ab33",
+          "codex_directory_sha256": "92e73b350105af24373c325e0d12108604b0c5721a90db211f9d6f1ba2f84e6a",
+          "codex_name": "plan-ceo-review",
+          "codex_directory": "gstack-plan-ceo-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "e1d3ac6b53d68fa6987da13bda06854ee5a82540b946f55de062f7d76323f612",
+          "directory_sha256": "db311df882a2b7e8c21dc83238e937cb5c0873b749a2c84bdd3d6993c9bc98d3",
+          "codex_directory_sha256": "2245101a97becfbf0c2630561d48c80948eac9a858585bb44d4b81c6d67ceacb",
+          "codex_name": "plan-ceo-review",
+          "codex_directory": "gstack-plan-ceo-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "3d1f5cd27f5f369293d5fdb91ecd93f648ee8719d1007d39ed4aa38d9f5326f4"
+    },
+    {
+      "name": "plan-eng-review",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "03",
+        "08",
+        "10-process/README"
+      ],
+      "path": "plan-eng-review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "947014493c0feb34b3a6487bb1e5ed01b0fa171d5a5a448e330a3e33e15b2561",
+          "directory_sha256": "80eab85eaf3e714d0693a28035bceddbbe855184db627b71d3c7356001d32c8d",
+          "codex_directory_sha256": "e2f58288039a5c2fd66a99b9a908dd066ec1e20dcf5a2da628ca47e44dc9abad",
+          "codex_name": "plan-eng-review",
+          "codex_directory": "gstack-plan-eng-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "4b417e5c7afc2cc286fd32c583d54b9f464aad12d5070911ac62f4c202958485",
+          "directory_sha256": "0ef636d7bd9d8301d644442fd5b8553687a6ab6d5e0d31786d957f2bb0606578",
+          "codex_directory_sha256": "9eec8308e9a47a4c3393e60bf50869953157e4e3fa45ce0fe25569e84e211cb9",
+          "codex_name": "plan-eng-review",
+          "codex_directory": "gstack-plan-eng-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "5b40100a3d8b61fc4ede085d06169e39d732e41ff09b9a1b4c2e797e1e8cd29f"
+    },
+    {
+      "name": "plan-design-review",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "08",
+        "10-process/README"
+      ],
+      "path": "plan-design-review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "eaab32e472b723a3ec1bcd77b3eea9c823c0d7707e228c0ecb133bdbb1ea4f6d",
+          "directory_sha256": "0c70e56ff7cb6c60c18c9386a81582586e3838e4a0900773af97c2971a56fde0",
+          "codex_directory_sha256": "39591d1a9d1cacefe50d42be064a260ce68d8128b93b0f9547de9dc4bf0aa63b",
+          "codex_name": "plan-design-review",
+          "codex_directory": "gstack-plan-design-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "0fefa8c550b67a29879326c9d357eed95a3a113fd1ce5d2bfcd2eeeea2f4706e",
+          "directory_sha256": "4e0e64afc4b3f35ce1e765dd7e384af4f899f1fed8389398b57a19decefe262f",
+          "codex_directory_sha256": "f4df70ea13b017eb742d7fbfe8a08240c9dd79f0e065fc9db1544cfd8a87f761",
+          "codex_name": "plan-design-review",
+          "codex_directory": "gstack-plan-design-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "824099f25a14f7c8c10da966d16fd686d39e36da94ce9d26731a5898f3e03dee"
+    },
+    {
+      "name": "plan-devex-review",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "08"
+      ],
+      "path": "plan-devex-review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "ae7ae271ca016c53496da6c37950e97a0a886f6747cba18ea15e263302129143",
+          "directory_sha256": "f16c6738f6be6e11f85644f8395fecc2ce72bea4a0bbe84b178f28d1c53877ed",
+          "codex_directory_sha256": "824bfc7de9656683384954c043e1f951b9f5ff03df294de6820da289e2f0abf7",
+          "codex_name": "plan-devex-review",
+          "codex_directory": "gstack-plan-devex-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "390a39c6cd2e6b0d306717acd813080dfb895da94bbcdd4906e8e3dd59663ec5",
+          "directory_sha256": "af32428eec70b9f20630dbe3a89ac13c1c26e4b9d214cc3fb638deb13a8c1e6b",
+          "codex_directory_sha256": "8016ae8a2067cd7c23f5a8dff740c4ffa29a0ada6a1c42a4048314e98383901d",
+          "codex_name": "plan-devex-review",
+          "codex_directory": "gstack-plan-devex-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "7fe6a105c1cd374e04e3b98dbc262eccca4af0d3cfdf51638a77582c14f11933"
+    },
+    {
+      "name": "autoplan",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "08"
+      ],
+      "path": "autoplan",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "c40203bbd68906d1535e49fe3fc3dc759c22ab3dff7fb7861fcb3313b69bdcfd",
+          "directory_sha256": "c4bab79185ae0147b041ad1552f20bff4db9f50dac8ac208660fab0794ecd475",
+          "codex_directory_sha256": "7b2e61029bf2564b8440408979e14849cceadc767f412bd0abb9dfdd4cb3ae14",
+          "codex_name": "autoplan",
+          "codex_directory": "gstack-autoplan"
+        },
+        "gstack-released": {
+          "skill_sha256": "b1a7b03b05b7d815da80e3ea1ca549b156823551c7e2c331c41c73173eb5e3d7",
+          "directory_sha256": "910624f754fa2efa8223b8d568eb43621d7fd67471bc422e7be9f5e16a6220b6",
+          "codex_directory_sha256": "1ebeb7a248536684cc8a4e22edb61e7002fa6da21965af031d0abdb7970ee8ed",
+          "codex_name": "autoplan",
+          "codex_directory": "gstack-autoplan"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "b4be68975f9e57e3ebf4fbdd6baa088fba2219a2f2a9d6dca5b6d1669e822e8d"
+    },
+    {
+      "name": "design-consultation",
+      "invocation": "model",
+      "stages": [
+        "20-frontend-track"
+      ],
+      "path": "design-consultation",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "cf86550a6bd0ece9825886b61ffbb52c6664c74ddcef1db5905ea589bafe8295",
+          "directory_sha256": "f24017b94d9a37b4e8ff7e32b338eb52fa3cbe09a1951d8a6eb270e84d409b61",
+          "codex_directory_sha256": "386ece3f32c4708e5f4031348fec7bf8c3bd21b9387dffac39de7693a8dcfee7",
+          "codex_name": "design-consultation",
+          "codex_directory": "gstack-design-consultation"
+        },
+        "gstack-released": {
+          "skill_sha256": "a0c255b546aa3a114eb662627dd4c57e1c2b81472fa024b7e32c74043b9ae25c",
+          "directory_sha256": "2ea7ff26ca8d485d5d337eab32e250464594e5db219309c54f9cec9afda48075",
+          "codex_directory_sha256": "004dbd0d14c3e7119c2935b8ed50b9de3f2609259521c1320245bc2f8a0908cc",
+          "codex_name": "design-consultation",
+          "codex_directory": "gstack-design-consultation"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "d25021a3948e480f02f811c72dee03ff665d25778c756a5bb01177ed053d6596"
+    },
+    {
+      "name": "design-shotgun",
+      "invocation": "model",
+      "stages": [
+        "20-frontend-track"
+      ],
+      "path": "design-shotgun",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "f1821f1255176740e026b797ff57ed12f47d10b9affc88c7275092ccf85a1548",
+          "directory_sha256": "cdd64c3c11173327512c9523a13d01e56ede58bcc201a361364e187616dc8bd8",
+          "codex_directory_sha256": "331ce6980bddc1b0e40bed12feded5bd317484009232fb4b8364c24fdde4fd1f",
+          "codex_name": "design-shotgun",
+          "codex_directory": "gstack-design-shotgun"
+        },
+        "gstack-released": {
+          "skill_sha256": "c1d54f821a3fe23148ba578ecd44e9ab6c23e616fbb8a27682117603f763bb38",
+          "directory_sha256": "fdfd9339a8043dcdda8ba11d5eacfa9ec8a68fce798a91c443044d12415f72e9",
+          "codex_directory_sha256": "bfcf07b24a9d4f81835d0dc1126d70a80b230efb6f88b7b377d4f40a908893c8",
+          "codex_name": "design-shotgun",
+          "codex_directory": "gstack-design-shotgun"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "ef6091344c7460a9c86bbb0f1c834b2160ab820771a82f42b92b9536c2155c3a"
+    },
+    {
+      "name": "design-html",
+      "invocation": "model",
+      "stages": [
+        "20-frontend-track"
+      ],
+      "path": "design-html",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "ed5bdb54c66b23fa5f34d6ac817c214a3cd681654196e466aa5407178b68f7cc",
+          "directory_sha256": "2de37e872bf9b1e8bd9096c904e289c5306c4c08fedab338509284f26e1509db",
+          "codex_directory_sha256": "24969896b4268cf2ef2c875ce3cfa8be3e10277bf44bafb2f3d48821252c4244",
+          "codex_name": "design-html",
+          "codex_directory": "gstack-design-html"
+        },
+        "gstack-released": {
+          "skill_sha256": "f326f22015a74fdb253bed841c4ef6548a2bb2bd471ef5d5a154af8021246cda",
+          "directory_sha256": "ac8ab22f7ab81a9673af82c3a671455f04420b8923b4a94af37b9a9880560f89",
+          "codex_directory_sha256": "d61a9026b7f873ab658d5f2fdc9c438d51c0a7460348424045850f10413b5614",
+          "codex_name": "design-html",
+          "codex_directory": "gstack-design-html"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "e6cf610904395a39d61e70417bd54f9f7e70282d223da82b6544c184a3e2c2a9"
+    },
+    {
+      "name": "design-review",
+      "invocation": "model",
+      "stages": [
+        "01",
+        "20-frontend-track"
+      ],
+      "path": "design-review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "b6ba476037877721474f0f09d48c9b6b1a5c36b6ba01df6d93cc6044cfb90372",
+          "directory_sha256": "385f172a00970041f085b2674d71344bc4672476ec82d7ab09eee6ee2dc56cb8",
+          "codex_directory_sha256": "c081740637005a5d276cc48806ddad05f7df3d5dedb95fe2a2484fb5eced4db7",
+          "codex_name": "design-review",
+          "codex_directory": "gstack-design-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "a56627bdd6e77c29667727cd9fa99e65466cbadb2987a3fdcd98fa5c330be9b8",
+          "directory_sha256": "080ec082a1737cfca39bb069875e4ef706900d7e3ec7267c1db1356844dc74ea",
+          "codex_directory_sha256": "93f61c2820aebefcf42a640dfcbb623af4573035394793260b7568570d7de5bb",
+          "codex_name": "design-review",
+          "codex_directory": "gstack-design-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "9e1b6c2e9fa85a33f78eaf703e2e40f1ca0a565caa93a0649526c076aa4079bc"
+    },
+    {
+      "name": "review",
+      "invocation": "model",
+      "stages": [
+        "08"
+      ],
+      "path": "review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "105e9b362fe357ae6ba5ae69fa63a09badc44f0837602a56dd1fab69a67e144a",
+          "directory_sha256": "c1955ac923fe9b51aa856c61de1f00b3b8f15d153b2044d4a56408a57f69c467",
+          "codex_directory_sha256": "a5491f915874d87914f5675123def8fdf70f0c0bdd7a7b66578b7bd55e53d2aa",
+          "codex_name": "review",
+          "codex_directory": "gstack-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "cb399cb594044e28b9b3abf41e895df4ed1389970434074cf18f2b85384aa529",
+          "directory_sha256": "9c7d73e5e9c9b94162bff181068339c2ddbc90ec12df57424631480893d3ec95",
+          "codex_directory_sha256": "5eca84bea849d81c891065e97646fdfea0bce6c56f52aa7b79c6142f2fa5a278",
+          "codex_name": "review",
+          "codex_directory": "gstack-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "4091aa41572887ded3aca14625a18c8c291b9f73ff3620e65d70ed7b29f63032"
+    },
+    {
+      "name": "devex-review",
+      "invocation": "model",
+      "stages": [
+        "08"
+      ],
+      "path": "devex-review",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "0e59d4ae07ddf8e08db1d7d5ab2f3796d7685fa22350930439a6f4b9118f333f",
+          "directory_sha256": "e80b52ecb11d412b55fb04552940741c2940832755c38cbe7e66d89e10b665f1",
+          "codex_directory_sha256": "ffeea1b05d0107335048a96b7ebb02b787a5379b84169dbba0e120227b266ac0",
+          "codex_name": "devex-review",
+          "codex_directory": "gstack-devex-review"
+        },
+        "gstack-released": {
+          "skill_sha256": "d29e5a81b4935dc542af67eb3fd2f08868a0cd66a85b9940c0806c8006e4cc87",
+          "directory_sha256": "2f110bc2e0821643c238707c3ea9b186144faf150a6f507ac679ccc844403446",
+          "codex_directory_sha256": "fc4a1dfd4afc06524862b5c3547bc20a5db99ad80e77184a34bff6440d332a22",
+          "codex_name": "devex-review",
+          "codex_directory": "gstack-devex-review"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "8dabca01c709e03bbcec70c9d8c18f5f0ba253ca0f6b4b58f69e1320619aaf9a"
+    },
+    {
+      "name": "cso",
+      "invocation": "model",
+      "stages": [],
+      "path": "cso",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "25d73379a112b37434a2160498accac893ef10e6041396f14f5a82f4dab7c2af",
+          "directory_sha256": "21c0073d877bee593a108919ce3a0f03f6879eb17434efb86b918b73788cdbab",
+          "codex_directory_sha256": "2079df2f44c7763b8ec34dfef3b445985c954113772193833e0d9ac127b4c99d",
+          "codex_name": "cso",
+          "codex_directory": "gstack-cso"
+        },
+        "gstack-released": null
+      },
+      "installed_entry": "missing"
+    },
+    {
+      "name": "qa",
+      "invocation": "model",
+      "stages": [
+        "09"
+      ],
+      "path": "qa",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "bfb3ea4ac941c1fc7f3f86089befde79f3ec4bcd509927d654d0b9a5e6bc1833",
+          "directory_sha256": "0b227f8ef83750314a1fead6c096a4673140c5a25f8ccc78ccd2cfb5ac62dd6b",
+          "codex_directory_sha256": "51014a75920699de58b0e257cfd778d96b6e563ada1d0e0c30fcce2a97bb9b40",
+          "codex_name": "qa",
+          "codex_directory": "gstack-qa"
+        },
+        "gstack-released": {
+          "skill_sha256": "d9ea0a2c0ecc33ca4a06acf0693afccce71f7f7ff853fc406f1962b930dceb05",
+          "directory_sha256": "5636369f9fa997efdba895cc7ddc6f937be766878a0823cd5b59e1567bfec61c",
+          "codex_directory_sha256": "8b9912be8c659d48885a010ae8b710bbe33a6b6044d2665b589983b93dffb639",
+          "codex_name": "qa",
+          "codex_directory": "gstack-qa"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "22864f33346c315c977a4cbaed7c46b0031f3227e28dbb02f5d355413f95a39b"
+    },
+    {
+      "name": "qa-only",
+      "invocation": "model",
+      "stages": [
+        "09",
+        "10-process/README"
+      ],
+      "path": "qa-only",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "fa293b10f023bd40573068a017910ad06cc8cb65e2f964f7319e5eef1441f56d",
+          "directory_sha256": "1661a8db901e83912e4dc506b07874b2befd3f2c56084c75b3a61afa6c7e1233",
+          "codex_directory_sha256": "bfbe85fbc1ab8df296cc2837c800c9bc2b445b738266f1ace648ceb0cdd4b61f",
+          "codex_name": "qa-only",
+          "codex_directory": "gstack-qa-only"
+        },
+        "gstack-released": {
+          "skill_sha256": "6745e6689c72b09319fde48fb7cd64b18de6fb77bd17a4147da9a5b267e1e748",
+          "directory_sha256": "be62082243e8961519f95f4e875224086f1e7a1abd2953e8b762391484c04a95",
+          "codex_directory_sha256": "7e02649561cdbc9dee6c6487aac79051167f7accf19a60aba2550eda6a03ffc1",
+          "codex_name": "qa-only",
+          "codex_directory": "gstack-qa-only"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "ac4949654c3a0b178d7bae0d1c8dc11860a56ab18eed682773ba623d695fe8b0"
+    },
+    {
+      "name": "ship",
+      "invocation": "model",
+      "stages": [
+        "10",
+        "10-process/README"
+      ],
+      "path": "ship",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "a91073b4dda543940b0a1a213d2d3826e9d5cb38c43e856eadb5463be26d1b5f",
+          "directory_sha256": "ee4c0aa412e8879e1ca8490a0b0da8b33591c6c09a92ba4fda7420c8d04668fe",
+          "codex_directory_sha256": "0ffeb9afacdd17d60d669dfd93c2f7a8db4c3d71ee1210dbfeea503ccf4e3dda",
+          "codex_name": "ship",
+          "codex_directory": "gstack-ship"
+        },
+        "gstack-released": {
+          "skill_sha256": "8f439c4d786b1f263b8171135df40c6a64bcaeddb2c13201db06e812fadef50c",
+          "directory_sha256": "1e0fcc4b7cdcb31b79a853f5daf28d635f011ede4d48ab639641a39366a50e23",
+          "codex_directory_sha256": "e5e8535a153565de24cf840526c68e3cb3df19a66f2d82974d95362f024b4b26",
+          "codex_name": "gstack-ship",
+          "codex_directory": "gstack-ship"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "3cfbaef4e9a5292442cf0e6aa9a19e10dbdd120ac9d12c341c929b6d299525fc"
+    },
+    {
+      "name": "land-and-deploy",
+      "invocation": "user",
+      "stages": [
+        "10",
+        "10-process/README"
+      ],
+      "path": "land-and-deploy",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "50c30f20e87079934b1c29eb38fa4ae8b045e6ee6fe2fad484acc7f5ef8ab89c",
+          "directory_sha256": "6d1ad0ffa18e43a492c90de9e243ccb07904abb1ca7142f304c6723fcf8c3a09",
+          "codex_directory_sha256": "d86d7d19eee0b34b67a81b96ff0544ca42b7adc4af5b2aa75537bc5f2215a2c0",
+          "codex_name": "land-and-deploy",
+          "codex_directory": "gstack-land-and-deploy"
+        },
+        "gstack-released": {
+          "skill_sha256": "ca4ae7f3bd8740f1290f20a7bf13d4e32158a37474c6f781c2dc9dcfd1ce6430",
+          "directory_sha256": "5b0cf48891e18b88d28c92dfe28f519ece62c1529aa32701f51cca91eb4d7747",
+          "codex_directory_sha256": "bac844f0d433f2057a5293588210116ea0b1370989617dea6244bd14ae0773ad",
+          "codex_name": "land-and-deploy",
+          "codex_directory": "gstack-land-and-deploy"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "201169352caff22cb250bfa4a27f8dc87209074427878081a17aaff8ea6736aa"
+    },
+    {
+      "name": "canary",
+      "invocation": "model",
+      "stages": [
+        "10",
+        "00-foundations",
+        "10-process/README"
+      ],
+      "path": "canary",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "698a8cf37c97401c5dc503517e038ca87f32432235bde979c26bfe3d0945318e",
+          "directory_sha256": "927d22b2c49770488dd3ccfbf198623bd2fdc68b8ee9350f204f0e589f6e3b29",
+          "codex_directory_sha256": "d2fee2e1400e429aedf97d87f023499738e12adf02b998b6727cd1fc76f9c5f5",
+          "codex_name": "canary",
+          "codex_directory": "gstack-canary"
+        },
+        "gstack-released": {
+          "skill_sha256": "228a3dbfbf49a2ae72558fe6c4c6204944107cdc415f2a2f08d7787fb4d5387f",
+          "directory_sha256": "2d7b950f18af2bad3a18fd86d8930979c1d4f53124ac0cecd7a839e02dc4ecc5",
+          "codex_directory_sha256": "9590f38f976aecd5083ae8a8bca6cfbcbf087b88c584dda64e216004b2643850",
+          "codex_name": "canary",
+          "codex_directory": "gstack-canary"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "1c68207fdd32b66e4ee07befb485badcbdd8ac0c0e29af9515ba617d31107a9b"
+    },
+    {
+      "name": "benchmark",
+      "invocation": "model",
+      "stages": [
+        "10",
+        "10-process/README"
+      ],
+      "path": "benchmark",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "791912963f5485c468d393a63bae60767fdfb8fe4562b1e23232de48a1a63e6e",
+          "directory_sha256": "ad026b017d40a048fb04ad7bf2a39313c1aeeab38964e56c9867be24bbcf1143",
+          "codex_directory_sha256": "ab7b3f63ae12e4307a52504e35ecd9fc6be33ba8ac0ec5cc0484511b2bb12ac3",
+          "codex_name": "benchmark",
+          "codex_directory": "gstack-benchmark"
+        },
+        "gstack-released": {
+          "skill_sha256": "d74b606a89497e79de383a3377019b74c6ac8b862bb5e52f18b4fd5d3f7b8442",
+          "directory_sha256": "7b5fcc8830b009dcda86f920fd354b2f8b5904e982ac43fdd995b1dee0312be6",
+          "codex_directory_sha256": "c6d1926098371e70d424d8eaeb4170c9ed4a96ea81eb240e4301ceaa9671defd",
+          "codex_name": "benchmark",
+          "codex_directory": "gstack-benchmark"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "b73305b817c81c687af5425df59062bd028b7210578ccc43907c0c709c4ac467"
+    },
+    {
+      "name": "browse",
+      "invocation": "model",
+      "stages": [
+        "11",
+        "10-process/README"
+      ],
+      "path": "browse",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "4bc1093f1fab299bfc059f60dee8812e2442dad2d70784f03820c9f39c55305d",
+          "directory_sha256": "3798189ded10ec7d6d4618fd8ea5086bbc78150ba310805b64bc8caca62f3af7",
+          "codex_directory_sha256": "4c9a0bae224d9c8d8e2eabb78c4f0e311138860c238cb163ec25e5f5d60030d5",
+          "codex_name": "browse",
+          "codex_directory": "gstack-browse"
+        },
+        "gstack-released": {
+          "skill_sha256": "9ac8f38f9a5ea7f05713a3dd4bee08e22385dea6b931f2da3fdf6d7ca90b9e5d",
+          "directory_sha256": "77d43dc8291405e4c3b54dfb62c5dfbe1fea45603e4dc9148b174294f63db998",
+          "codex_directory_sha256": "4b4ddb115d4b2987dbc328f864f76952ffe6c2de89e0a68df22816efc52e33de",
+          "codex_name": "browse",
+          "codex_directory": "gstack-browse"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "c172d5f60202ffdcc25525cd21484fe14c472a41cc547d41cc063b726e7a248f"
+    },
+    {
+      "name": "connect-chrome",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "connect-chrome",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "9cccb2ae13f0d50ae587e84135c3fc735c72734762065a35b368019a4a4b6c9c",
+          "directory_sha256": "d6d5874f1edc194edfd72673ae1fa39340ddcfb7a59db72ae7ae18aa9f1eee57",
+          "codex_directory_sha256": "d2af9d105ff4bce940e1ade8ffc5b0cdeb6493c5dff15dee7fe039a55b0a0c54",
+          "codex_name": "open-gstack-browser",
+          "codex_directory": "gstack-open-gstack-browser"
+        },
+        "gstack-released": {
+          "skill_sha256": "88c92af9338034546f58ebf347a71d8bd99409d61f247867d1d8fd2f5291e3d3",
+          "directory_sha256": "f45d89edafe5ea6d7f9e40068576aed77382fc322f42afaf4bd435f24beea69b",
+          "codex_directory_sha256": "a8d02020820e4b0eeca317bda28243ed428d6e4dbc404d19b8c4433a2618da41",
+          "codex_name": "open-gstack-browser",
+          "codex_directory": "gstack-open-gstack-browser"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "1855a8479c1254685aeda083175e242ecd894aaa1ea4239d9d14cd101236e903"
+    },
+    {
+      "name": "setup-browser-cookies",
+      "invocation": "model",
+      "stages": [
+        "00",
+        "09",
+        "11"
+      ],
+      "path": "setup-browser-cookies",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "99bad34823ff72609d6c7e88692c0273efe25e9d1a4b76c0848213af9285ce8d",
+          "directory_sha256": "06fea0dc159e2e8cc2ed4de3808712b5f55a6cdce81b13ecc223d31730300740",
+          "codex_directory_sha256": "87c311eae28d3d6fad2360d59b0eeb4cc4734cbd4215b5f8068a969f20e64470",
+          "codex_name": "setup-browser-cookies",
+          "codex_directory": "gstack-setup-browser-cookies"
+        },
+        "gstack-released": {
+          "skill_sha256": "520ce164ed34a721494e5a6f5e2726d219b238e8183c359a9caf1f3fe8a52c79",
+          "directory_sha256": "51e02cee0f458c6c45eadb82e4456476cf79c68e0212e5b8dcd450d96b98b208",
+          "codex_directory_sha256": "77190b7f22614df1bc902e3592bc3cb609ac1bc71cdbe8a6c200061881e6f8b2",
+          "codex_name": "setup-browser-cookies",
+          "codex_directory": "gstack-setup-browser-cookies"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "720a8121d37625f3f9bcd30198be5b098a32f9ac2b39d31dc7b6f4350d070ba3"
+    },
+    {
+      "name": "setup-deploy",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "setup-deploy",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "c5197251391be4e1b33e232ecb2515f59b318904cb561a2680aba05ad7009422",
+          "directory_sha256": "fe229d36f2c00e8ea20af493d95cf33c82d97f8e3eba56d8ad70dcd44b4ec70e",
+          "codex_directory_sha256": "b8746eb37f16244eae44110dfac3bd353a340ef3817a1c9b57d9837a2be398b9",
+          "codex_name": "setup-deploy",
+          "codex_directory": "gstack-setup-deploy"
+        },
+        "gstack-released": {
+          "skill_sha256": "c5898046fa7cec4d64ab377ab958ccad62d5b795897359c57a2b616162a509b1",
+          "directory_sha256": "36751bbdff81085fb1465a65a610376cc48b71b7f204dbf3643e6bdf831a88fc",
+          "codex_directory_sha256": "275e5a7d2d3e815f12ff674bf57d83bdc3b46d951c02cd273e70c0a9a46a1262",
+          "codex_name": "setup-deploy",
+          "codex_directory": "gstack-setup-deploy"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "0919f2d275ecf9e66f9a31b9bb03c2c26d81b6a2ac3a4c068a15dc7d0193f837"
+    },
+    {
+      "name": "setup-gbrain",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "setup-gbrain",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "a71d9ae3bb1df65244d07b18f9a9f8115f6abeda502b68a58d41c526a0530f2d",
+          "directory_sha256": "b748c6caec747fa0aa3ff72273b645380e924af09b15186bf9e83e0a8872279c",
+          "codex_directory_sha256": "97d78f1a05bb7fbd087290585053847e29044805df9a5d47bc8b9680750c707b",
+          "codex_name": "setup-gbrain",
+          "codex_directory": "gstack-setup-gbrain"
+        },
+        "gstack-released": {
+          "skill_sha256": "643c4678d562970b4b0558f4ced7b536129b1a7b6ca6ed4500362ef8c4dbd2e9",
+          "directory_sha256": "f90f199ce55581106a5cd2e58c07f1783298cb1813e350ddeccb9a61182d85a8",
+          "codex_directory_sha256": "7df23a7db205514395536fa93710f35a99fccadcb2001407a9963140200f6df4",
+          "codex_name": "setup-gbrain",
+          "codex_directory": "gstack-setup-gbrain"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "142520df7b985aea7b7c40fa7425b76418350dbe74f427267808b9c3400cef55"
+    },
+    {
+      "name": "retro",
+      "invocation": "model",
+      "stages": [
+        "12",
+        "10-process/README",
+        "templates/playbook-cadences"
+      ],
+      "path": "retro",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "c4a91abf7756b2b80b6c605174b812e671019a24dfc3e2308edad3ad5d2a3b19",
+          "directory_sha256": "bc1fc7e1cf4dc7008e7ef0f8d112afe0d14238c712ed429188e6e09d38f606b3",
+          "codex_directory_sha256": "023e28710b3dc8d7456e9ce3f6c6b85ca9fc5b18523fa8b298d400be7ed4e0ba",
+          "codex_name": "retro",
+          "codex_directory": "gstack-retro"
+        },
+        "gstack-released": {
+          "skill_sha256": "c4201f978e899e3da20fb90704ebb26f0a2886b997757b263420708d8c4b1b02",
+          "directory_sha256": "8feeafe75820e190fcf84ea9031acdbd73c90773292d1d1a9e33cb7577dc66d2",
+          "codex_directory_sha256": "a20309b9975db8a24f3f1c340bb5c45cf36b3c9095176740d9ae28e5f721aa8f",
+          "codex_name": "retro",
+          "codex_directory": "gstack-retro"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "0657e4c58942ea138b3aa1b67912d34a993f5082722be55ddf6b1dd3755c2deb"
+    },
+    {
+      "name": "document-release",
+      "invocation": "model",
+      "stages": [
+        "10-process/README",
+        "prereqs-capability-profiles"
+      ],
+      "path": "document-release",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "c3956b059eb3ad97b760c9673147e3eed2a0f9e6d531bdb2f038970d975aa165",
+          "directory_sha256": "f88de9fb7a8e67711b1ad910fda0c4ad0a2230ffcf81068addd1ee262d93531c",
+          "codex_directory_sha256": "fe05b98d46e756835c7a790608d62f774f079df6a2018394a6f967cbf1fe501a",
+          "codex_name": "document-release",
+          "codex_directory": "gstack-document-release"
+        },
+        "gstack-released": {
+          "skill_sha256": "bb1384624345ac9b27e7b0a1f4bb7cc9cecc29aeaa52de0594fabb73c6f5b0c1",
+          "directory_sha256": "39bc9e4d5881112dbb4b5fb23e75412f6107059183448cae59e971fcd304d3bc",
+          "codex_directory_sha256": "950ea442cf98c162cda3450639affabf051137f50d8a06a83d53c8b63d4bb813",
+          "codex_name": "document-release",
+          "codex_directory": "gstack-document-release"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "fca21f5699ff93930bd64cdc556ad2e4ef32f50ef526d3b37efdb92f6bee2b0a"
+    },
+    {
+      "name": "document-generate",
+      "invocation": "model",
+      "stages": [],
+      "path": "document-generate",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "8f9503785a1e26901c1f0364691cc91f826ee06f366edfe2d3a5a794db773275",
+          "directory_sha256": "d7e42b24158d4fa31cd3a4ca94fce2113090ef9c73b6edce8f5518465fd58872",
+          "codex_directory_sha256": "bc06447f129776cdcf95f5aeba3ebe4b241de8633892801a760b698e5269a170",
+          "codex_name": "document-generate",
+          "codex_directory": "gstack-document-generate"
+        },
+        "gstack-released": {
+          "skill_sha256": "a68f53a4ca7d259df71ccf1e21fc83f7c0f174bfd7d22875be67437978b5f25a",
+          "directory_sha256": "365301824ab24c818482965a3b77d514a4fbabcdcb8fe3f5156f5e230c491647",
+          "codex_directory_sha256": "2aeadf90ede84ea835722a7c3aa1344c4d168a2d39131abf5d97a3dad9a1205b",
+          "codex_name": "document-generate",
+          "codex_directory": "gstack-document-generate"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "9e539874f843d8fa730eecb17faba9f0e776e6aef505d49f4bc868ccdbe52948"
+    },
+    {
+      "name": "codex",
+      "invocation": "model",
+      "stages": [
+        "06",
+        "08",
+        "11",
+        "10-process/README"
+      ],
+      "path": "codex",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "7cd352cb57055d8f1f8f406a2da00f27ba2089f69b7fbd0c8c8799b30a2c2688",
+          "directory_sha256": "9745057ceee1a9c1e3e40e2ab650d4c579e5da95ba31349a25501be9c5c91e4e"
+        },
+        "gstack-released": {
+          "skill_sha256": "128b2505128ea16c960f28985b6bfcf408068e81be2f88d2d4f3b49e08ba922a",
+          "directory_sha256": "58b1708dd0799a7219d71a589c25ad698c9f78cdcc8162784c2f64b05827fca5"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "0f89d90a2e3433874eaf6bf73f7e047a7b4c070af3adfa5aa6b48d8fad42edf3"
+    },
+    {
+      "name": "careful",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "careful",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "1d54b9aa158fe4358ee3298e45b7cbe2f666f10840b53764a3949810806f3c5a",
+          "directory_sha256": "4f2a90d62e3d6c5a70bc47f308dddbc514eb2b8744e92476702e3fc62ff01a78",
+          "codex_directory_sha256": "4548536bb48671b7a2b42c26a3c70ef62d16913823bcc6b69c2d360d673e3c87",
+          "codex_name": "careful",
+          "codex_directory": "gstack-careful"
+        },
+        "gstack-released": {
+          "skill_sha256": "c1f9fe1babfb6f8bfba9112d0f0c34b9ec8ef37772e247394d1b8010dfc52458",
+          "directory_sha256": "eda62c04a9c4f42683fb94965e5b1589bd6829735363f382d32ad1626603ba02",
+          "codex_directory_sha256": "6d0012858fbd677f644d4cdadccd036784bbd4a159dfb254b6b6f1ffbbd96fa6",
+          "codex_name": "careful",
+          "codex_directory": "gstack-careful"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "a5b4b47b3921b4429211f29f95a97622239ff73312173549438650d493725c13"
+    },
+    {
+      "name": "freeze",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "freeze",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "1b6075906ecd0f6d859d352dfeeaeb7f76c4e09f471fe1ca347138b1cc2245f9",
+          "directory_sha256": "6d2121b1bb6510d423aa8aaa7e283aab10688b1576443c75cfd3ec3a2e77347a",
+          "codex_directory_sha256": "915e9255ebd53dbe72b25cf4016ce3c7551b418511f21f4bc28d1d7988cbed7b",
+          "codex_name": "freeze",
+          "codex_directory": "gstack-freeze"
+        },
+        "gstack-released": {
+          "skill_sha256": "1b6075906ecd0f6d859d352dfeeaeb7f76c4e09f471fe1ca347138b1cc2245f9",
+          "directory_sha256": "3c1333c3b43dfa91d3060b33c1333fc762508ecacfef86ef31baeb046d6753e6",
+          "codex_directory_sha256": "74f4db86618254737f45f480228e19ac57f539e2678a812a3c7b917b0dd8f09f",
+          "codex_name": "freeze",
+          "codex_directory": "gstack-freeze"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "1b6075906ecd0f6d859d352dfeeaeb7f76c4e09f471fe1ca347138b1cc2245f9"
+    },
+    {
+      "name": "guard",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "guard",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "44cdef7b59d559885fcddf66dcec0882b6346ea0675254193b9490276f0fd5e0",
+          "directory_sha256": "fd64350f8b722af440605e95ba5e32ed10e1ee0352d3e4807db380ca9ffb66d9",
+          "codex_directory_sha256": "ae14c45c1692743ec17691ec84a78f93e10a9b42eddfa7396b55ab4dd9ee3001",
+          "codex_name": "guard",
+          "codex_directory": "gstack-guard"
+        },
+        "gstack-released": {
+          "skill_sha256": "af70e14eaacd891d03993acbefefaf16368dff507ce8b35dd57f88e5518a6b61",
+          "directory_sha256": "9d5d3a3cf34d71b31f7c53836e029e7539c2dbce7d96c74cdbe41fcc6e71953e",
+          "codex_directory_sha256": "612169dd0565269b375322199fb46b223ba763fa6859a5743d286f08560cb90e",
+          "codex_name": "guard",
+          "codex_directory": "gstack-guard"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "af70e14eaacd891d03993acbefefaf16368dff507ce8b35dd57f88e5518a6b61"
+    },
+    {
+      "name": "unfreeze",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "unfreeze",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "8fe366f905039f28327617711412987637098ecc6f5a5c7eedfa3082a2e83ab9",
+          "directory_sha256": "bc2b5f3e34f135a7bcb5a9fce24949b027a1a987ccb4b035ab90991b847bf68b",
+          "codex_directory_sha256": "c32e3c42d799e53b52f9118c3e0985a3bc3815d477cc33adad2996a8d65acc3d",
+          "codex_name": "unfreeze",
+          "codex_directory": "gstack-unfreeze"
+        },
+        "gstack-released": {
+          "skill_sha256": "8fe366f905039f28327617711412987637098ecc6f5a5c7eedfa3082a2e83ab9",
+          "directory_sha256": "bc2b5f3e34f135a7bcb5a9fce24949b027a1a987ccb4b035ab90991b847bf68b",
+          "codex_directory_sha256": "c32e3c42d799e53b52f9118c3e0985a3bc3815d477cc33adad2996a8d65acc3d",
+          "codex_name": "unfreeze",
+          "codex_directory": "gstack-unfreeze"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "8fe366f905039f28327617711412987637098ecc6f5a5c7eedfa3082a2e83ab9"
+    },
+    {
+      "name": "gstack-upgrade",
+      "invocation": "model",
+      "stages": [
+        "00"
+      ],
+      "path": "gstack-upgrade",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "a00d17470099192459e2cbae1f7c7b55b95a9d30b6f16e06e19ebc0e47d8d4fd",
+          "directory_sha256": "df3093bdd9bd0333f302eac76a14405109f8323d3f3d20a376428b368d292f14",
+          "codex_directory_sha256": "bfbd3cb1dc529cde628ed27b2d883837d2fb507595872ef8aa4cec76e933fa69",
+          "codex_name": "gstack-upgrade",
+          "codex_directory": "gstack-upgrade"
+        },
+        "gstack-released": {
+          "skill_sha256": "55afd03a66374101ae031da1b09fdae1917a329e38c9cda17b5a9b071d9dbf0f",
+          "directory_sha256": "bd7469046bb99d277d7e1cbafb613638878d53bc1505f626a4461af36a105118",
+          "codex_directory_sha256": "6772d82130078ffee38b7b0182a429467cff4a6d8427504cc6f098f90f060103",
+          "codex_name": "gstack-upgrade",
+          "codex_directory": "gstack-upgrade"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "75d3f2552facc6420153b75578b5b47a1a767c9a758489d757fcb08c0205b77f"
+    },
+    {
+      "name": "learn",
+      "invocation": "model",
+      "stages": [
+        "12",
+        "10-process/README",
+        "templates/retro-template"
+      ],
+      "path": "learn",
+      "sources": {
+        "gstack-pin": {
+          "skill_sha256": "23bf3f2eb6dded778b3e7bb12e165a729bccb2b95897bc1b83b2987480d61a8b",
+          "directory_sha256": "4ad46dae24ab41f2cf1c478496d68c4797797c5cad1b8b4efde9b575200c062f",
+          "codex_directory_sha256": "c68896b3a504bbd7a1c51c569a5672c02b783e18c65ff6797325a609339d9ac6",
+          "codex_name": "learn",
+          "codex_directory": "gstack-learn"
+        },
+        "gstack-released": {
+          "skill_sha256": "09a5be3c77484792ac5c76e233e900448f4e54afa0f2db183d58bcd73dba5378",
+          "directory_sha256": "a50ffc874b31f18867e8ab8755e8e101c8faa672e76a0fd764941f3312fbe643",
+          "codex_directory_sha256": "9e442acbc7d68eefb675a64739ae91ed07b789881288c6553d844fc0df034c7e",
+          "codex_name": "learn",
+          "codex_directory": "gstack-learn"
+        }
+      },
+      "installed_entry": "differs from pin",
+      "installed_sha256": "e5c9510119884d8068ae414fe00dde7dff5351153f9cce4f14a36f46ac46fa42"
+    },
+    {
+      "name": "ai-playbook-verification-harness",
+      "invocation": "model",
+      "stages": [
+        "00",
+        "09",
+        "11"
+      ],
+      "path": "pstack/skills/create-verification-skill",
+      "sources": {
+        "pstack-pin": {
+          "skill_sha256": "644f2551403c1bca01a2855b34611b6e7be0ce0dc5b204514c376c0f6a6e6ac4",
+          "directory_sha256": "b61de17b15c90dae590cd060dd5c2d3c90ded81872bcd6a3ff50b9cc78b6917f"
+        },
+        "pstack-observed": {
+          "skill_sha256": "d353973547bf8ad8977eca645f4cd4feaed0d32f4b43d1448f906b0a76c4d694",
+          "directory_sha256": "5f08f618545dbb9f2988d7dbdff1a87763b08a5d7dabbdfd190d52ae958161a8"
+        }
+      }
+    },
+    {
+      "name": "ai-playbook-maintain-verification-harness",
+      "invocation": "model",
+      "stages": [
+        "08",
+        "09",
+        "30-document-lifecycle"
+      ],
+      "path": "pstack/skills/maintain-verification-skill",
+      "sources": {
+        "pstack-pin": {
+          "skill_sha256": "515c0eaa054b3f6be1b1fb06f2c2f173c80fddb58bbcac57576f89c479bc68e8",
+          "directory_sha256": "443c09cd96e6f2963ef6c686f84a91a98b4de1bcd2baffc3531a82a63dfac68c"
+        },
+        "pstack-observed": {
+          "skill_sha256": "515c0eaa054b3f6be1b1fb06f2c2f173c80fddb58bbcac57576f89c479bc68e8",
+          "directory_sha256": "443c09cd96e6f2963ef6c686f84a91a98b4de1bcd2baffc3531a82a63dfac68c"
+        }
+      }
+    },
+    {
+      "name": "ai-playbook-why",
+      "invocation": "model",
+      "stages": [
+        "02",
+        "06",
+        "08",
+        "11"
+      ],
+      "path": "pstack/skills/why",
+      "sources": {
+        "pstack-pin": {
+          "skill_sha256": "a9423bb7bab7c3280d17478ebe97bb283ea6ed12d9dcae590fc2f81f41660990",
+          "directory_sha256": "1ff06c4e5e3f9e36d91d89d4e50766033b4703e196a9734dd8e9662a4007a23f"
+        },
+        "pstack-observed": {
+          "skill_sha256": "6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd",
+          "directory_sha256": "e78ea02cc276de87c8df30193f1d4e2ee6abeff5fec5ebc8fe6242aa87b59ed8"
+        }
+      }
+    },
+    {
+      "name": "ai-playbook-how",
+      "invocation": "model",
+      "stages": [
+        "06",
+        "08",
+        "11"
+      ],
+      "path": "pstack/skills/how",
+      "sources": {
+        "pstack-pin": {
+          "skill_sha256": "3a554ff564d66a4200a07e20164558e820ea7a9795beb98a4a06546146c98f5f",
+          "directory_sha256": "89d78cb594cc1d7c827170eefaa0e727075226f4e6c5d7391a8a3017e94baefd"
+        },
+        "pstack-observed": {
+          "skill_sha256": "23d5cc79a449b9838242e7af5563aa8a4f0417bab136bbcc054b4bebc7284680",
+          "directory_sha256": "96c0d330acc8cb69d89fc25ceea5c88f37c3cd9ec66d81dadccd29fe3cae1846"
+        }
+      }
+    },
+    {
+      "name": "ai-playbook-blast-radius",
+      "invocation": "model",
+      "stages": [
+        "08"
+      ],
+      "path": "pstack/skills/blast-radius",
+      "sources": {
+        "pstack-pin": {
+          "skill_sha256": "b060df3ca85803eabbce9fab53f5cc024ca8d784bdde5513c1c1a784947523f8",
+          "directory_sha256": "30a6905c7d3032cb973b294d0b9e69308013989984f4b59106543abc3f89fec4"
+        },
+        "pstack-observed": {
+          "skill_sha256": "4248d03e22365207d2e5f90c9542720f80a88a6b42fd542ef88dde3cf9f9223f",
+          "directory_sha256": "8c1f1f208181781dc082da8c14aa5e485fa93168969899df354db227b3753436"
+        }
+      }
+    },
+    {
+      "name": "pr",
+      "invocation": "model",
+      "stages": [
+        "10"
+      ],
+      "path": "skills/engineering/pr",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
+          "directory_sha256": "9068062c156de2d60f43b65c9a411ce618624da911538b8b2bf309399dea18b3"
+        }
+      },
+      "installed_entry": "matches pin",
+      "installed_sha256": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd"
+    },
+    {
+      "name": "matt-retro",
+      "invocation": "user",
+      "stages": [
+        "12"
+      ],
+      "path": "skills/engineering/retro",
+      "sources": {
+        "matt-released": {
+          "skill_sha256": "33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696",
+          "directory_sha256": "b498ded35b010c232eb7a47ca273865597ad617cb82059d25891f3c7b92060e7"
+        }
+      }
+    }
+  ],
+  "checks": {
+    "implement": {
+      "matt-released": {
+        "status": "incompatible",
+        "actual_sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/07-implementation-tdd.md"
+      },
+      "installed": {
+        "status": "incompatible",
+        "actual_sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/07-implementation-tdd.md"
+      }
+    },
+    "code-review": {
+      "matt-released": {
+        "status": "incompatible",
+        "actual_sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md standards/spec axes"
+      },
+      "installed": {
+        "status": "incompatible",
+        "actual_sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md standards/spec axes"
+      }
+    },
+    "design-review": {
+      "gstack-pin": {
+        "status": "incompatible",
+        "actual_sha256": "b6ba476037877721474f0f09d48c9b6b1a5c36b6ba01df6d93cc6044cfb90372",
+        "may_invoke": false,
+        "fallback": "tool: /ai-playbook-design-review"
+      },
+      "gstack-released": {
+        "status": "drifted",
+        "actual_sha256": "a56627bdd6e77c29667727cd9fa99e65466cbadb2987a3fdcd98fa5c330be9b8",
+        "may_invoke": false,
+        "fallback": "tool: /ai-playbook-design-review"
+      },
+      "installed": {
+        "status": "drifted",
+        "actual_sha256": "9e1b6c2e9fa85a33f78eaf703e2e40f1ca0a565caa93a0649526c076aa4079bc",
+        "may_invoke": false,
+        "fallback": "tool: /ai-playbook-design-review"
+      },
+      "installed-codex": {
+        "status": "drifted",
+        "actual_sha256": "2ac7c6d3efcdc9ec4f729bcf32795f2b327dea4617b2587b3e814f42af71f8b6",
+        "may_invoke": false,
+        "fallback": "tool: /ai-playbook-design-review"
+      },
+      "gstack-pin-codex": {
+        "status": "drifted",
+        "actual_sha256": "cc261fca8f4cac0f6f498ac9976491169ecfcb8bf31a579742132a913b571346",
+        "may_invoke": false,
+        "fallback": "tool: /ai-playbook-design-review"
+      },
+      "gstack-released-codex": {
+        "status": "drifted",
+        "actual_sha256": "159e9158844b1b19a7705db7db742578c4aef4b7e048f2a572751e6501187cb0",
+        "may_invoke": false,
+        "fallback": "tool: /ai-playbook-design-review"
+      }
+    },
+    "review": {
+      "gstack-pin": {
+        "status": "incompatible",
+        "actual_sha256": "105e9b362fe357ae6ba5ae69fa63a09badc44f0837602a56dd1fab69a67e144a",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md adversarial lens"
+      },
+      "gstack-released": {
+        "status": "drifted",
+        "actual_sha256": "cb399cb594044e28b9b3abf41e895df4ed1389970434074cf18f2b85384aa529",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md adversarial lens"
+      },
+      "installed": {
+        "status": "drifted",
+        "actual_sha256": "4091aa41572887ded3aca14625a18c8c291b9f73ff3620e65d70ed7b29f63032",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md adversarial lens"
+      },
+      "installed-codex": {
+        "status": "drifted",
+        "actual_sha256": "a459a37cc68ede5790a52b4e2ee0e57220c71f4a798db5aa2e00a1142ef7064b",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md adversarial lens"
+      },
+      "gstack-pin-codex": {
+        "status": "drifted",
+        "actual_sha256": "6807282c280924405655a822c18a18ffdc1765de9defc1180451c2b33a1f6b3b",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md adversarial lens"
+      },
+      "gstack-released-codex": {
+        "status": "drifted",
+        "actual_sha256": "3a0fa39f1750616db077457a78668178c127851605e445408363554a2a7e0933",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md adversarial lens"
+      }
+    },
+    "devex-review": {
+      "gstack-pin": {
+        "status": "incompatible",
+        "actual_sha256": "0e59d4ae07ddf8e08db1d7d5ab2f3796d7685fa22350930439a6f4b9118f333f",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md developer review"
+      },
+      "gstack-released": {
+        "status": "drifted",
+        "actual_sha256": "d29e5a81b4935dc542af67eb3fd2f08868a0cd66a85b9940c0806c8006e4cc87",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md developer review"
+      },
+      "installed": {
+        "status": "drifted",
+        "actual_sha256": "8dabca01c709e03bbcec70c9d8c18f5f0ba253ca0f6b4b58f69e1320619aaf9a",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md developer review"
+      },
+      "installed-codex": {
+        "status": "drifted",
+        "actual_sha256": "466944fd8ea9ecc5770266e7e7328311ea1c64dd71e8e08415e0523900a76881",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md developer review"
+      },
+      "gstack-pin-codex": {
+        "status": "drifted",
+        "actual_sha256": "b299370400abd79eb1233ee8fd827bd81802bcb421918ff5a4298306bd080995",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md developer review"
+      },
+      "gstack-released-codex": {
+        "status": "drifted",
+        "actual_sha256": "c7c1144e9ad597e52639f8844acc6d10c7ce8d6d271b304016383b375cebcacc",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md developer review"
+      }
+    },
+    "cso": {
+      "gstack-pin": {
+        "status": "incompatible",
+        "actual_sha256": "25d73379a112b37434a2160498accac893ef10e6041396f14f5a82f4dab7c2af",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md security pass"
+      },
+      "gstack-released": {
+        "status": "missing",
+        "actual_sha256": null,
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md security pass"
+      },
+      "installed": {
+        "status": "missing",
+        "actual_sha256": null,
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md security pass"
+      },
+      "installed-codex": {
+        "status": "missing",
+        "actual_sha256": null,
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md security pass"
+      },
+      "gstack-pin-codex": {
+        "status": "drifted",
+        "actual_sha256": "737822b0dec238fe2cd7ccdc3adb4419be8e427e9679821d39d1d9fa5a7b696f",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md security pass"
+      },
+      "gstack-released-codex": {
+        "status": "missing",
+        "actual_sha256": null,
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/08-review.md security pass"
+      }
+    },
+    "qa": {
+      "gstack-pin": {
+        "status": "incompatible",
+        "actual_sha256": "bfb3ea4ac941c1fc7f3f86089befde79f3ec4bcd509927d654d0b9a5e6bc1833",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "gstack-released": {
+        "status": "drifted",
+        "actual_sha256": "d9ea0a2c0ecc33ca4a06acf0693afccce71f7f7ff853fc406f1962b930dceb05",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "installed": {
+        "status": "drifted",
+        "actual_sha256": "22864f33346c315c977a4cbaed7c46b0031f3227e28dbb02f5d355413f95a39b",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "installed-codex": {
+        "status": "drifted",
+        "actual_sha256": "f778fa9c181f5efd3b2e6c76594bdfeb5eb86ee0924f1051ea18a2fb8a70e714",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "gstack-pin-codex": {
+        "status": "drifted",
+        "actual_sha256": "6e1587edce6b0befdd226772d196e519040504ac6848a659237a2b208d331bf8",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "gstack-released-codex": {
+        "status": "drifted",
+        "actual_sha256": "bfd208bad76d6cffc2038b4f5ca9258c73655029c6c79266c3549e078456c72d",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      }
+    },
+    "qa-only": {
+      "gstack-pin": {
+        "status": "incompatible",
+        "actual_sha256": "fa293b10f023bd40573068a017910ad06cc8cb65e2f964f7319e5eef1441f56d",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "gstack-released": {
+        "status": "drifted",
+        "actual_sha256": "6745e6689c72b09319fde48fb7cd64b18de6fb77bd17a4147da9a5b267e1e748",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "installed": {
+        "status": "drifted",
+        "actual_sha256": "ac4949654c3a0b178d7bae0d1c8dc11860a56ab18eed682773ba623d695fe8b0",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "installed-codex": {
+        "status": "drifted",
+        "actual_sha256": "0529dbd90c373f9f47cbf0bc7bfadba1749380e4cd951ca3b918dcd572e1fb85",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "gstack-pin-codex": {
+        "status": "drifted",
+        "actual_sha256": "9c99f15f2702d4af210f3e1937ac6b6152a69c2350cace8e84d5dc0810a05e6a",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      },
+      "gstack-released-codex": {
+        "status": "drifted",
+        "actual_sha256": "38b6b7cd90cf81e2e16eb06116b8099ac7bfbf8d39b10afe3593b6b09b2d1cf3",
+        "may_invoke": false,
+        "fallback": "manual: v0.5/10-process/09-qa.md"
+      }
+    }
+  },
+  "installed_host_audit": {
+    "gstack_version": "1.109.0.0",
+    "gstack_commit": "5a0f2a3f69db9f9da6bdc092d9631d7f2afbcd1b",
+    "unregistered": {
+      "mattpocock-skills": [
+        "ask-matt",
+        "teach"
+      ],
+      "gstack": [
+        "benchmark-models",
+        "build-check",
+        "captain",
+        "ci-audit",
+        "context-restore",
+        "context-save",
+        "design-motion",
+        "deslop-shared-libs",
+        "diagram",
+        "digital-twin",
+        "eval-plan",
+        "health",
+        "ios-clean",
+        "ios-design-review",
+        "ios-fix",
+        "ios-qa",
+        "ios-sync",
+        "landing-report",
+        "make-pdf",
+        "modernize",
+        "open-gstack-browser",
+        "pair-agent",
+        "plan-tune",
+        "port",
+        "runaway-stopper",
+        "scrape",
+        "skillify",
+        "spec",
+        "sync-gbrain",
+        "test-audit",
+        "ubicloud",
+        "write-skill"
+      ],
+      "pstack": []
+    },
+    "stale_renamed": {
+      "mattpocock-skills": [],
+      "gstack": [],
+      "pstack": []
+    },
+    "removed_present": [
+      "resolving-merge-conflicts",
+      "caveman",
+      "zoom-out"
+    ],
+    "manifest_problems": [],
+    "claude_shipping": {
+      "directory": "gstack-ship",
+      "name": "gstack-ship",
+      "sha256": "3cfbaef4e9a5292442cf0e6aa9a19e10dbdd120ac9d12c341c929b6d299525fc"
+    },
+    "codex_shipping": {
+      "directory": "gstack-ship",
+      "name": "gstack-ship",
+      "sha256": "eda1bb5a3eebab5b39ccbce6465d1eac93d126b931085b8a41c9951504dfda75"
+    }
+  },
+  "gstack_source_changes": {
+    "added": [
+      "build-check",
+      "ci-audit",
+      "design-taste",
+      "digital-twin",
+      "port"
+    ],
+    "removed": [
+      "cso",
+      "verify"
+    ]
+  },
+  "pstack_source_changes": {
+    "added": [
+      "benchmark-checklist",
+      "correct",
+      "create-formal-verification-skill",
+      "in-your-own-words",
+      "ketchup",
+      "ketchup-video",
+      "maintain-formal-verification-skill",
+      "no-prose",
+      "poteto-help",
+      "principle-attack-the-premise",
+      "principle-explain-the-number",
+      "principle-test-behavior-not-implementation",
+      "reframe",
+      "sharpen",
+      "statechart"
+    ],
+    "removed": []
+  },
+  "checks_summary": {
+    "incompatible": 10,
+    "drifted": 26,
+    "missing": 4
+  },
+  "qualification": {
+    "bun": "1.4.4",
+    "frozen_locks_unchanged": true,
+    "candidate_design_auth_tests_passed": 18,
+    "candidate_uninstall": "reject: customized generated files deleted in both isolated host trees",
+    "host_resolution": "metadata and layout only, live dispatch unverified",
+    "gstack_decision": "retain pin",
+    "pstack_decision": "source only",
+    "matt_decision": "retain pin"
+  }
+}

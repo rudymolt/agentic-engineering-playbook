@@ -3,6 +3,7 @@ name: Playbook maintenance cadence
 on:
   schedule:
     - cron: "0 6 * * 1"
+    - cron: "0 7 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -18,3 +19,6 @@ jobs:
           python-version: "3.12"
       - name: Check monthly upstream comparison state
         run: python3 v0.5/scripts/check-upstream-drift.py
+      - name: Check reviewed model guidance and Standard rates
+        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 7 1 * *')
+        run: python3 v0.5/scripts/check-model-guidance.py --pricing

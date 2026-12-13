@@ -41,6 +41,7 @@ from convention_checks import (
     model_routing_track_contract_problems,
     ordinary_build_policy_problems,
     stage_membership_problems,
+    stage_identity_problems,
     upstream_contract_problems,
     upstream_version_problems,
 )
@@ -157,6 +158,8 @@ for missing in sorted(actual_stages - digest_stages):
 for extra in sorted(digest_stages - actual_stages):
     problems.append(f"AGENT-DIGEST.md: stage map lists non-existent {extra}")
 
+problems.extend(stage_identity_problems(STAGES, digest_text, PROCESS_MAP.read_text()))
+
 # 5 — cadence counters have state-template source keys
 cadences_text = CADENCES_TEMPLATE.read_text()
 state_text = STATE_TEMPLATE.read_text()
@@ -240,6 +243,9 @@ for md_file in sorted(ROOT.rglob("*.md")):
     text = md_file.read_text()
     for match in re.finditer(r"`/([a-z][a-z0-9-]+)`", text):
         command = match.group(1)
+        if md_file == SHIP_STAGE and command == "gstack-ship":
+            # Host-specific spelling documented alongside the pinned route.
+            continue
         if command in LEGACY_COMMANDS:
             line_start = text.rfind("\n", 0, match.start()) + 1
             line_end = text.find("\n", match.end())
@@ -614,7 +620,10 @@ problems.extend(architecture_issue_provenance_problems(ROOT))
 problems.extend(embedded_upstream_contract_problems(ROOT))
 
 # 19 — upstream behavior, names, versions, and stage memberships stay registry-driven
-problems.extend(upstream_contract_problems(ROOT, CHANGELOG, REGISTRY))
+warnings: list[str] = []
+problems.extend(upstream_contract_problems(ROOT, CHANGELOG, REGISTRY, warnings=warnings))
+for warning in warnings:
+    print(f"Advisory: {warning}")
 problems.extend(upstream_version_problems(ROOT, REGISTRY))
 problems.extend(stage_membership_problems(ROOT, REGISTRY))
 

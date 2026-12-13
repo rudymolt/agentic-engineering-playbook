@@ -8,27 +8,27 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_conductor_setup as fixtures
 
-class TransactionTests(unittest.TestCase):
+class TransactionTests(fixtures.SetupFixture):
     def setUp(self):
-        self.f=fixtures.ConductorSetupTest();self.f.setUp();self.addCleanup(self.f.doCleanups)
-        self.f.adopt()
+        super().setUp()
+        self.adopt()
     def run_local(self,action,hook=None,expected=0):
-        source=self.f.source; project=self.f.project
+        source=self.source; project=self.project
         def git(*args):
-            return self.f.run_command(['git','-C',str(source),*args]).stdout.strip()
+            return self.run_command(['git','-C',str(source),*args]).stdout.strip()
         command=[sys.executable,'-B',str(source/'v0.5/scripts/provision-skills.py')]
         if hook:
             command=[sys.executable,'-B','-c','import sys,runpy;sys.path.insert(0,'+repr(str(source/'v0.5/scripts'))+');exec('+repr(hook)+');runpy.run_path('+repr(str(source/'v0.5/scripts/provision-skills.py'))+',run_name="__main__")']
         command+=['--project',str(project),'--source',str(source),'--release','v0.5.999','--tag-object',git('rev-parse','v0.5.999'),'--commit',git('rev-parse','HEAD'),action+'-local']
-        result=subprocess.run(command,env=self.f.env,capture_output=True,text=True)
+        result=subprocess.run(command,env=self.env,capture_output=True,text=True)
         self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
         return json.loads(result.stdout) if result.stdout else None
     def relocate(self):
-        old=self.f.source;new=self.f.root/'recovered'
-        old.rename(new);self.f.source=new
-        self.f.env['GIT_CONFIG_KEY_0']='url.'+new.as_uri()+'.insteadOf'
+        old=self.source;new=self.root/'recovered'
+        old.rename(new);self.source=new
+        self.env['GIT_CONFIG_KEY_0']='url.'+new.as_uri()+'.insteadOf'
     def snapshot(self):
-        project=self.f.project
+        project=self.project
         return {str(p.relative_to(project)):p.read_bytes() for root in (project/'.agents/skills',project/'.playbook-base') for p in root.rglob('*') if p.is_file()}|{'.playbook-state.yml':(project/'.playbook-state.yml').read_bytes()}
     def test_interrupted_relocation_retries_and_can_recover(self):
         before=self.snapshot();self.relocate()
@@ -56,11 +56,11 @@ t.write_file=edit
 '''
         result=self.run_local('install',hook,2)
         self.assertTrue(result['transaction_pending']);self.assertTrue(result['changed'])
-        self.assertIn('concurrent user choice',(self.f.project/'.playbook-state.yml').read_text())
+        self.assertIn('concurrent user choice',(self.project/'.playbook-state.yml').read_text())
         self.run_local('recover',expected=2)
-        self.assertIn('concurrent user choice',(self.f.project/'.playbook-state.yml').read_text())
+        self.assertIn('concurrent user choice',(self.project/'.playbook-state.yml').read_text())
     def test_support_symlink_and_added_file_are_preserved(self):
-        path=self.f.project/'.agents/skills/model-router/references/chat-prompts.md'
+        path=self.project/'.agents/skills/model-router/references/chat-prompts.md'
         path.unlink();path.symlink_to('/missing-sentinel')
         self.run_local('install',expected=2)
         self.assertTrue(path.is_symlink())
@@ -87,11 +87,11 @@ t.preflight=race
         result = self.run_local('install', hook, expected=2)
         self.assertFalse(result['complete'])
         self.assertTrue(result['transaction_pending'])
-        self.assertIn('concurrent independent choice', (self.f.project/'.playbook-state.yml').read_text())
+        self.assertIn('concurrent independent choice', (self.project/'.playbook-state.yml').read_text())
 
     def test_hardlinked_skill_is_preserved_and_blocks_relocation(self):
-        path = self.f.project/'.agents/skills/model-router/SKILL.md'
-        peer = self.f.root/'shared-skill.md'
+        path = self.project/'.agents/skills/model-router/SKILL.md'
+        peer = self.root/'shared-skill.md'
         os.link(path, peer)
         before = path.read_bytes()
         self.relocate()
@@ -101,18 +101,18 @@ t.preflight=race
         self.assertEqual(path.read_bytes(), before)
 
     def test_different_clean_release_cannot_repair_adopted_skills(self):
-        source = self.f.source
+        source = self.source
         before = self.snapshot()
         (source/'fixture-marker').write_text('different release')
         for args in [('add','.'), ('commit','-qm','Different fixture release'),
                      ('tag','-fa','v0.5.999','-m','Different fixture release')]:
-            self.f.run_command(['git','-C',str(source),*args])
+            self.run_command(['git','-C',str(source),*args])
         result = self.run_local('install', expected=2)
         self.assertFalse(result['complete'])
         self.assertEqual(self.snapshot(), before)
 
     def test_delivery_lock_types_and_duplicate_keys_return_incomplete_json(self):
-        path = self.f.project/'.agents/skills/ai-playbook-deliver/manifest-lock.yml'
+        path = self.project/'.agents/skills/ai-playbook-deliver/manifest-lock.yml'
         original = path.read_text()
         for value in ('[]', 'null', 'true', '"bad"', '1', '{',
                       original.replace('"pack_digest":', '"pack_digest": "ignored", "pack_digest":', 1)):
@@ -124,9 +124,9 @@ t.preflight=race
 
     def test_unreadable_source_support_does_not_shrink_required_inventory(self):
         relative = '.agents/skills/model-router/references/chat-prompts.md'
-        target = self.f.project/relative
+        target = self.project/relative
         target.unlink()
-        source = self.f.source/'v0.5/skills/model-router/references/chat-prompts.md'
+        source = self.source/'v0.5/skills/model-router/references/chat-prompts.md'
         hook = f'''from pathlib import Path
 original=Path.read_text
 def read(path,*a,**kw):
@@ -140,7 +140,7 @@ Path.read_text=read
 
     def test_written_paths_remain_reported_after_final_read_failure(self):
         relative = '.agents/skills/model-router/references/chat-prompts.md'
-        path = self.f.project/relative
+        path = self.project/relative
         original = path.read_bytes(); path.unlink()
         hook = '''import local_skill_transaction as t
 original_write=t.write_file
@@ -174,7 +174,7 @@ def read(project,relative):
 t.atomic_move=move;t.read_regular=read
 '''
         result = self.run_local('install', hook, expected=2)
-        journal = json.loads((self.f.project/'.playbook/local-skill-history/operation.json').read_text())
+        journal = json.loads((self.project/'.playbook/local-skill-history/operation.json').read_text())
         first = sorted(journal['changes'], key=lambda p: (p == '.playbook-state.yml', p))[0]
         self.assertFalse(result['complete'])
         self.assertTrue(result['transaction_pending'])
@@ -183,7 +183,7 @@ t.atomic_move=move;t.read_regular=read
 
     def test_pending_operation_preserves_unknown_partial_staging(self):
         relative = '.agents/skills/model-router/references/chat-prompts.md'
-        path = self.f.project/relative
+        path = self.project/relative
         expected = path.read_bytes(); path.unlink()
         hook = '''import local_skill_transaction as t,os
 def stop(*a,**kw):os._exit(73)
@@ -216,7 +216,7 @@ else:t.os.replace=race
         result = self.run_local('install', hook, expected=2)
         self.assertFalse(result['complete'])
         self.assertTrue(result['transaction_pending'])
-        self.assertIn('concurrent publication choice', (self.f.project/'.playbook-state.yml').read_text())
+        self.assertIn('concurrent publication choice', (self.project/'.playbook-state.yml').read_text())
 
     def test_interruption_after_atomic_swap_replays_and_recovers(self):
         before = self.snapshot()
@@ -236,7 +236,7 @@ t.atomic_move=stop
 
     def test_unknown_staging_file_is_not_adopted(self):
         relative = '.agents/skills/model-router/references/chat-prompts.md'
-        path = self.f.project/relative
+        path = self.project/relative
         expected = path.read_bytes(); path.unlink()
         stage = path.with_name('.playbook-write-' + path.name)
         stage.write_bytes(expected)

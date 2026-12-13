@@ -99,6 +99,16 @@ class ProvenanceTest(unittest.TestCase):
         self.assertIn("# keep this top-level human comment", second)
         self.assertIn("trailing_key: kept", second)
 
+    def test_internal_comments_do_not_truncate_template_provenance(self):
+        entry = {"template": "v0.5/templates/CLAUDE.md", "version": "V0.5.0", "base_sha256": "b" * 64}
+        record = {"schema": 1, "files": {"CLAUDE.md": entry}}
+        text = template_base.render_provenance(record).replace("  files:", "# generated\n  files:")
+        text += "# preserve\ncustom: kept\n"
+        self.assertEqual(template_base.read_provenance(text), record)
+        updated = template_base.upsert_provenance(text, record)
+        self.assertEqual(updated.count("  files:"), 1)
+        self.assertTrue(updated.endswith("# preserve\ncustom: kept\n"))
+
     def test_absent_block_reads_as_empty(self):
         self.assertEqual(template_base.read_provenance(STATE), {})
 

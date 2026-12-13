@@ -21,6 +21,7 @@ class QueuedConductor:
     def __init__(self, approval, result, store=None):
         self.sent, self.polls, self.terminal = [], [], False
         self.result, self.store, self.approved = result, store, approval
+        self.launched_routes = {}
         self.adapter = ConductorHostAdapter(WORKSPACE, agent="codex", routes=approval["routes"], command=self.command)
 
     def command(self, argv):
@@ -31,6 +32,7 @@ class QueuedConductor:
                 durable = self.store.reload(initial_record(self.approved)).value
                 assert any(op["id"] == operation["id"] and op["status"] == "intent" for op in durable["usage"]["operations"])
             assert operation["id"] not in self.sent, "a durable operation was resent"
+            self.launched_routes[operation["phase"]] = (argv[argv.index("--model") + 1], argv[argv.index("--effort") + 1])
             self.sent.append(operation["id"])
             return {"id": session, "deepLink": "conductor://session", "initialMessage": {"messageId": operation["message_id"], "state": "queued"}}
         operation = next(op for op in self.adapter.operations.values() if op["session_id"] == argv[2])
@@ -424,6 +426,9 @@ class StackHostContinuationTests(unittest.TestCase):
         self.assertEqual(self.snapshot.value["stack"]["slices"][0]["findings"], [{"id": "retained"}])
 
     def test_final_qa_ci_and_review_are_sent_once_and_reloaded_between_phases(self):
+        self.check_final_workers("gpt-5.6-sol")
+
+    def check_final_workers(self, qa_model):
         self.observe_accept("S4", stack_tests.A, stack_tests.B)
         self.observe_accept("S5", stack_tests.C, stack_tests.A)
         self.observe_accept("S6", stack_tests.D, stack_tests.C)
@@ -436,7 +441,8 @@ class StackHostContinuationTests(unittest.TestCase):
             result["observation"] = {key: op[key] for key in ("id", "session_id", "message_id", "terminal_turn_id")}
             if op["phase"] == "stack-final-review":
                 result["binding_digest"] = digest({"candidates": result["candidates"], "runtime": result["runtime"], "artifact_id": result["artifact"]["id"], "operation_id": op["id"], "verification_environment_digest": result["verification_environment_digest"], "inputs": result["inputs"], "checks": result["checks"]})
-            result.update(runtime={"model": "gpt-5.6-sol", "effort": "medium", "runner": "verify-runner", "permissions": "read-only"}, wall_time_seconds=1, tools=["unit"])
+            model = qa_model if op["phase"] == "stack-final-qa" else "gpt-5.6-sol"
+            result.update(runtime={"model": model, "effort": "medium", "runner": "verify-runner", "permissions": "read-only"}, wall_time_seconds=1, tools=["unit"])
             return result
         host = QueuedConductor(self.approval, final_result)
         host.terminal = True
@@ -445,6 +451,9 @@ class StackHostContinuationTests(unittest.TestCase):
         self.assertEqual(self.snapshot.value["state"]["next_action"], "review-ready")
         self.assertEqual(len(host.sent), 3)
         self.assertEqual(set(self.snapshot.value["stack"]["final"]["evidence"].values()), set(host.sent))
+        self.assertEqual(host.launched_routes["stack-final-qa"], (qa_model, "medium"))
+        self.assertEqual(host.launched_routes["stack-final-ci"], ("gpt-5.6-sol", "medium"))
+        self.assertEqual(host.launched_routes["stack-final-review"], ("gpt-5.6-sol", "medium"))
         self.snapshot = self.coordinator.final_review(self.snapshot, host.adapter)
         self.assertEqual(len(host.sent), 3)
 
@@ -538,3 +547,29 @@ class StackHostContinuationTests(unittest.TestCase):
             self.assertFalse(entries[name]["accepted"])
             self.assertIsNone(entries[name]["review"])
         self.assertIsNone(self.snapshot.value["stack"]["final"])
+
+
+class OptionalQAHostTests(unittest.TestCase):
+    for _name in ("tearDown", "git", "clone", "observation", "review", "attach_verify", "observe_accept",
+                  "final_operation_id", "attach_final_receipts", "check_final_workers"):
+        locals()[_name] = StackHostContinuationTests.__dict__[_name]
+
+    def setUp(self):
+        from unittest.mock import patch
+        original = stack_tests.approval
+
+        def with_qa(*args):
+            approval = original(*args)
+            approval["routes"]["qa"] = {"model": "gpt-6.1-terra", "effort": "medium", "fallback": None}
+            return approval
+
+        with patch.object(stack_tests, "approval", with_qa):
+            StackHostContinuationTests.setUp(self)
+
+    def test_optional_qa_is_bound_only_to_qa_across_reload(self):
+        self.check_final_workers("gpt-6.1-terra")
+        record = deepcopy(self.snapshot.value)
+        qa = next(op for op in record["usage"]["operations"] if op["phase"] == "stack-final-qa")
+        qa["receipt"]["runtime"]["model"] = "gpt-5.6-sol"
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            validate_record(record)

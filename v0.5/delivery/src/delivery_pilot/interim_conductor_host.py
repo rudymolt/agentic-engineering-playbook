@@ -292,6 +292,10 @@ class ConductorHostAdapter:
                  "Run only the task's approved commands on its exact candidate. If restack_operation_id "
                  "is present, use the operation's candidate base as the effective Verify base. "
                  "Report observed runtime and evidence; never invent success or execution metadata.")
+        if phase == "stack-final-qa" and "qa" in self.routes:
+            brief += (" Start fresh with read-only product access. Exercise the approved browser journeys, "
+                      "capture screenshot evidence for visual criteria and report reproducible defects. "
+                      "Never edit the product or request builder chat.")
         if "escalated_slot" in operation:
             brief += (" This repair is one reserved escalated slot. Start with a fresh, evidence-based diagnosis "
                       "before implementation. Return diagnosis fields exactly as interim_repair._diagnosis validates: "

@@ -188,7 +188,7 @@ After alignment is settled, increment in `.playbook-state.yml`. If a verified pe
 
 ```yaml
 counters:
-  features_in_alignment: 1   # decrement when this moves to stage 03
+  features_in_alignment: +1   # decrement when this moves to stage 03
 active_features:
   - slug: {feature-slug}
     status: aligning

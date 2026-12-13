@@ -199,7 +199,7 @@ class RoleConversationTests(unittest.TestCase):
                 results.append(destination.read_bytes())
         self.assertEqual(results[0], results[1])
 
-    def test_explain_all_roles_is_read_only_and_qa_coordinator_are_not_editable(self):
+    def test_explain_all_roles_is_read_only_and_coordinator_is_not_editable(self):
         proposal = self.service.read()
         for role in ("Plan", "Build", "Verify", "Repair"):
             with self.subTest(role=role):
@@ -208,11 +208,41 @@ class RoleConversationTests(unittest.TestCase):
                 self.assertEqual(explanation["explanation"]["choice"], proposal["after"][ROLES[("Plan", "Build", "Verify", "Repair").index(role)]])
                 self.assertIn("unknown", explanation["explanation"]["limitations"])
                 self.assertFalse((self.project / ".playbook-config.json").exists())
-        for label in ("QA", "Coordinator"):
-            self.assertEqual(self.service.reply(proposal, "Edit " + label)["state"], "blocked")
+        self.assertEqual(self.service.reply(proposal, "Edit Coordinator")["state"], "blocked")
+        self.assertIn("Inherit Verify", self.service.reply(proposal, "Edit QA")["choices"])
         preview = self.service.reply(self.service.reply(proposal, "Edit Verify"), "2")
         self.assertEqual(preview["qa"]["choice"], preview["after"]["verification"])
         self.assertEqual(preview["coordinator"], proposal["coordinator"])
+
+    def test_optional_qa_round_trip_inheritance_and_disappearing_route(self):
+        selected = {"model_id": "feature-verify", "runner": "codex", "reasoning": "high"}
+        self.assertEqual(self.service.resolve("qa", verify_choice=selected)["choice"], selected)
+        terra = {"model_id": "gpt-6.1-terra", "runner": "codex", "reasoning": "medium"}
+        self.routes.append({**terra, "roles": ["qa"]})
+        original = self.service.read()
+        draft = self.service.reply(self.service.reply(original, "Edit QA"), "1")
+        self.assertEqual(draft["qa"], {"inherits": None, "choice": terra})
+        self.assertEqual(draft["after"]["verification"], original["before"]["verification"])
+        self.assertFalse(self.service.path.exists())
+        self.routes.pop()
+        blocked = self.service.reply(draft, "Apply")
+        self.assertEqual(blocked["replacement"]["role"], "qa")
+        self.assertIsNone(blocked["replacement"]["saved"])
+        self.assertFalse(self.service.path.exists())
+        self.routes.append({**terra, "roles": ["qa"]})
+        self.assertEqual(self.service.reply(draft, "Apply")["state"], "applied")
+        self.assertEqual(self.service.resolve("qa", verify_choice=selected)["choice"], terra)
+        self.assertEqual(self.service.resolve("qa", feature_choice=selected)["choice"], selected)
+        loaded = self.service.read()
+        self.assertEqual(self.service.reply(loaded, "Explain QA")["explanation"]["choice"], terra)
+        self.routes.pop()
+        reset = self.service.reply(self.service.read(), "Inherit Verify")
+        self.assertEqual(reset["qa"]["choice"], reset["after"]["verification"])
+        self.assertEqual(self.service.reply(reset, "Apply")["state"], "applied")
+        self.assertNotIn("qa", json.loads(self.service.path.read_text())["models"])
+        self.assertEqual(self.service.resolve("qa", verify_choice=selected)["choice"], selected)
+        self.assertEqual(self.state.read_bytes(), self.runtime)
+        self.assertEqual(self.approval.read_bytes(), b'{"approved":true}\n')
 
     def test_every_edited_role_rechecks_availability_and_constraints(self):
         for label, role in zip(("Plan", "Build", "Verify", "Repair"), ROLES):

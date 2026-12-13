@@ -1,6 +1,5 @@
 """Isolation checks through existing recovery fixtures and real Git stores."""
 import hashlib
-import os
 import subprocess
 import shutil
 import sys

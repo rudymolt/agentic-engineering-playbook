@@ -78,6 +78,53 @@ class BindingTests(ConfigurationFixture):
         self.service = Configuration(self.project, self.discover, lambda: "2026-09-29T12:00:00Z",
                                      bindings=self.bindings)
 
+    def test_missing_skill_checks_parent_without_resolving_every_absent_path(self):
+        skill = self.bindings.registry.skills["code-review"]
+        root = self.project / self.bindings.registry.packages[skill.package].install["roots"][0]
+        root.mkdir(parents=True, exist_ok=True)
+        (root / "empty").mkdir()
+        (root / "broken").symlink_to(self.project / "absent", target_is_directory=True)
+        with patch.object(Path, "home", return_value=self.project.parent / "other"), \
+             patch.object(Path, "resolve", side_effect=AssertionError("no installed skill to resolve")):
+            paths = self.bindings.source_paths(skill)
+        broken = root / "broken" / skill.name / "SKILL.md"
+        self.assertEqual(paths, [broken])
+        self.assertIn(broken, self.bindings.source_failures[f"{skill.package}:{skill.name}"])
+
+    def test_discovery_scans_shared_root_once_and_refreshes_nested_aliases(self):
+        root = self.project / ".agents/skills"
+        bucket = root / "collection"
+        bucket.mkdir(parents=True)
+        skill = self.bindings.registry.skills["code-review"]
+        identity = f"{skill.package}:{skill.name}"
+        with patch("os.scandir", wraps=os.scandir) as scan:
+            self.bindings._installed()
+            self.assertEqual(sum(call.args[0] == root for call in scan.call_args_list), 1)
+        link = bucket / "code-review"
+        link.symlink_to(self.project / "missing")
+        self.assertIn(link / "SKILL.md", self.bindings._installed()[identity])
+        self.assertIn(link / "SKILL.md", self.bindings.source_failures[identity])
+
+    def test_one_stage_hash_per_options_read_and_fresh_validation(self):
+        import skill_bindings
+        with patch.object(skill_bindings, "fingerprint", wraps=skill_bindings.fingerprint) as digest:
+            self.bindings.options("alignment")
+            self.assertEqual(digest.call_count, 1)
+        draft = self.service.read()
+        with patch.object(self.bindings, "_installed", wraps=self.bindings._installed) as scan:
+            for _ in range(2):
+                self.service._validate_selected_skills(draft["skill_after"], JOBS, draft)
+            self.assertEqual(scan.call_count, 2)
+
+    def test_dangling_root_is_one_unresolved_entry(self):
+        root = self.project / ".agents/skills"
+        root.parent.mkdir(parents=True, exist_ok=True)
+        root.symlink_to(self.project / "missing")
+        key = "mattpocock-skills:code-review"
+        source = root / "code-review/SKILL.md"
+        self.assertEqual(self.bindings._installed()[key], [source])
+        self.assertIn(source, self.bindings.source_failures[key])
+
     def test_live_inventory_is_fresh_between_reads_and_shared_within_each_read(self):
         with patch.object(self.bindings, "_installed", wraps=self.bindings._installed) as scan:
             first = self.service.read()

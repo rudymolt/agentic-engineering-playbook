@@ -15,7 +15,7 @@ Turn an idea into a clear specification, build it in manageable pieces, verify t
 
 **Current release:** V0.5.9 · [Release notes](v0.5/CHANGELOG.md#v059--2026-11-19)
 
-**Humans:** [Get started](#get-started) · **Agents:** [Read the agent digest](v0.5/AGENT-DIGEST.md)
+**Humans:** [Get started](#get-started) · [Glossary](GLOSSARY.md#language) · **Agents:** [Read the agent digest](v0.5/AGENT-DIGEST.md)
 
 **Explore the [interactive guides](https://rudymolt.github.io/agent-engineering-playbook)** for practical examples, the stage map, cloud build options and explanations of technical terms.
 

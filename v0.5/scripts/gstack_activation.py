@@ -15,7 +15,7 @@ import host_transaction
 from host_skill_name import declared_name
 import upstream_bundle as bundle
 
-ADAPTER_REVISION = 3
+ADAPTER_REVISION = 4
 SAFETY = {'careful', 'freeze', 'guard', 'unfreeze'}
 
 
@@ -126,7 +126,21 @@ def adapt_skill(data, support, host, name, launchers, user_only):
             'Installation grants no embedded review compatibility or permission to ship, merge or deploy. '
             'Read sections/ relative to this installed SKILL.md. Invoke nested workflows through their installed host endpoints; raw support SKILL.md files are provenance, not alternate execution routes. '
             'Browser/display, external services and host-specific tools still require capability checks.\n\n')
+    if name == 'ship':
+        note += ('Require explicit user intent and verified host ownership before shipping. '
+                 'Use manual stage 10 if the alias is ambiguous, shadowed or unverified. '
+                 'Never infer publication or merge authority from the upstream prompt.\n\n')
     return (header + note + body).encode()
+
+
+def shipping_invocation(files, host):
+    """Describe the installed bytes, even when recovery restores an old adapter."""
+    if host == 'claude':
+        header = files['SKILL.md'].split(b'\n---\n', 1)[0].splitlines()
+        explicit = b'disable-model-invocation: true' in header
+    else:
+        explicit = b'  allow_implicit_invocation: false' in files.get('agents/openai.yaml', b'').splitlines()
+    return 'user' if explicit else 'model'
 
 
 def materials(record, target, host):
@@ -139,6 +153,8 @@ def materials(record, target, host):
             rows.append({'name': name, 'host': host, 'installation': 'excluded',
                          'reason': spec.get('reason', 'excluded by pinned upstream host inventory')})
             continue
+        # Host metadata may advertise proactive shipping even on a reviewed pin.
+        user_only = row['invocation'] == 'user' or name == 'ship'
         directory = spec['directory']
         source = support / ('.agents/skills/' + directory if host == 'codex' else directory)
         source_files = dict(spec['files'])
@@ -153,7 +169,7 @@ def materials(record, target, host):
             if bundle.digest(data) != expected['sha256'] or len(data) != expected['size']:
                 raise bundle.BundleError('pinned host source differs before activation')
             if relative == 'SKILL.md':
-                data = adapt_skill(data, support, host, name, launchers, row['invocation'] == 'user')
+                data = adapt_skill(data, support, host, name, launchers, user_only)
             elif name == 'cso':
                 # The managed endpoint publishes only the static-review notice.
                 continue
@@ -165,10 +181,17 @@ def materials(record, target, host):
             files[relative] = data
         files['LICENSE'] = (support / 'LICENSE').read_bytes()
         header = files['SKILL.md'].split(b'\n---\n', 1)[0].splitlines()
-        explicit = (row['invocation'] == 'user' or b'disable-model-invocation: true' in header
+        explicit = (user_only or b'disable-model-invocation: true' in header
                     or name == 'gstack-upgrade' or (host == 'codex' and name in SAFETY))
         if explicit:
             metadata = files.get('agents/openai.yaml', b'').decode()
+            if name == 'ship':
+                # Upstream prompts can refer to a different command than the
+                # actual frontmatter, including another installation's alias.
+                metadata = ('interface:\n  display_name: "Release engineer"\n'
+                            '  short_description: "Check release authority and command ownership"\n'
+                            '  default_prompt: "Follow Playbook stage 10. Verify explicit approval and host ownership '
+                            'before shipping. Use the manual procedure when uncertain."\n')
             if not metadata.strip():
                 metadata = f'interface:\n  display_name: "{name}"\n  short_description: "Explicit invocation of {name}"\n'
             if 'allow_implicit_invocation:' in metadata:
@@ -196,6 +219,9 @@ def materials(record, target, host):
 def duplicates(project, host, rows):
     """Inspect same-host project/user endpoints without recursive source discovery."""
     names = {r['declared_name'] for r in rows if 'declared_name' in r}
+    shipping = any(r.get('name') == 'ship' and 'declared_name' in r for r in rows)
+    if shipping:
+        names.update(('ship', 'gstack-ship'))
     managed = {Path(r['path']) for r in rows if 'path' in r}
     roots = ([project / '.agents/skills', project / '.codex/skills',
               Path.home() / '.agents/skills', Path.home() / '.codex/skills'] if host == 'codex' else
@@ -217,7 +243,7 @@ def duplicates(project, host, rows):
                 # An unclassified declaration could shadow the managed name.
                 found.append(str(skill))
                 continue
-            if name in names:
+            if name in names or (shipping and child.name in {'ship', 'gstack-ship'}):
                 found.append(str(skill))
     commands = [project / '.claude/commands', Path.home() / '.claude/commands'] if host == 'claude' else []
     for root in commands:
@@ -287,6 +313,10 @@ def _provision(edition, project, store, action, identity):
                         if saved is None:
                             raise bundle.BundleError('restored inventory lacks a recorded host endpoint')
                         provenance = json.loads(saved['PLAYBOOK-PROVENANCE.json'])
+                        if row['name'] == 'ship':
+                            row['invocation'] = shipping_invocation(saved, host)
+                            if row['invocation'] != 'user' or provenance['adapter_revision'] != ADAPTER_REVISION:
+                                row['fallback'] = 'manual stage 10 until shipping controls are requalified'
                         row.update(adapted_sha256=bundle.digest(saved['SKILL.md']),
                                    source_sha256=provenance['source_files']['SKILL.md']['sha256'],
                                    restored_source=restored,

@@ -2,10 +2,12 @@
 
 ## Active
 
-- [Matt v1.3.1 adoption](2026-10-08-matt-migration.md) — selected source and
-  migration implementation; host rollout and gstack qualification remain separate.
+No open comparisons.
 
 ## Deferred exploration
+
+- [Skill evaluation proposal](2026-12-12-security-review.md#future-proposal-only)
+  — broader retirement criteria remain a proposal.
 
 - [Pstack prevention and performance additions](2026-10-09-pstack-future-additions.md)
   — for further exploration; no implementation selected. Evaluate `correct`
@@ -17,6 +19,12 @@
   — optional metadata, bounded startup claims, interview friction and verified
   permission semantics for the test runner.
 
+- [2026-11-09 — Consumer workflow reliability](field-reports/2026-11-09-consumer-workflow-reliability.md)
+  — checkpoint estimates, publication checks and startup qualification.
+
+- [2026-10-27 — Cloud skill provisioning](field-reports/2026-10-27-cloud-skill-provisioning.md)
+  — maintainer rollout, review evidence and consumer qualification limits.
+
 - [2026-10-25 — Capability and authority](field-reports/2026-10-25-capability-and-authority.md)
   — verifier-route escalation, scoped review exception and CI environment repair.
 
@@ -27,6 +35,16 @@
   — completed feature retro evidence; historical failures and proof gaps retained.
 
 ## Completed comparisons
+
+- [2026-12-13 monthly upstream review](2026-12-13-upstream-drift.md) — pins
+  retained after an uninstall failure. [Source ledger](2026-12-13-upstream-sources.json).
+  Next due 2027-01-13.
+
+- [2026-12-12 security review](2026-12-12-security-review.md) — both procedures
+  matched four expected verdicts. The comparison remains inconclusive.
+
+- [Matt v1.3.1 adoption](2026-10-08-matt-migration.md) — migration shipped.
+  Host rollout and gstack qualification remain separate.
 
 - [2026-11-08 monthly upstream drift](2026-11-08-upstream-drift.md): released
   sources and current installed commands accounted for; pins and manual fallbacks

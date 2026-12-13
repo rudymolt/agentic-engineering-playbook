@@ -24,6 +24,39 @@ class PublicStatusTest(unittest.TestCase):
             shutil.copyfile(ROOT / "v0.5" / "templates" / name, project / name)
         return project
 
+    def test_refresh_keeps_neighboring_fields_and_replaces_entire_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.project(Path(tmp))
+            state = project / ".playbook-state.yml"
+            text = state.read_text().replace("last_updated: null", "last_updated:\ncustom: kept")
+            text = text.replace("\nstatus:\n", "\nstatus:  # generated\n")
+            text = text.replace("  headline: null", "\n# status note\n  headline: null")
+            state.write_text(text)
+            result = MODULE.recompute_project(project, NOW)
+            self.assertIn("\ncustom: kept", result)
+            self.assertEqual(result.count("  headline:"), 1)
+            self.assertIn("status:  # generated", result)
+            self.assertIn("# Edition stamp", result)
+            self.assertTrue(MODULE.check_project(project, NOW)[0])
+            self.assertEqual(MODULE.recompute_project(project, NOW), result)
+
+    def test_equivalent_offsets_have_the_same_cadence_age(self):
+        cadences = (ROOT / "v0.5/templates/playbook-cadences.yml").read_text()
+        def status(stamp):
+            state = f"status:\n  computed_at: null\nlast_run:\n  retro: {stamp}\n  feature_ship: {stamp}\n"
+            return MODULE.compute_status(state, cadences, NOW)
+        self.assertEqual(status("2026-09-20T00:15:00+03:00"), status("2026-09-19T21:15:00Z"))
+
+    def test_invalid_route_status_reports_field_without_crashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.project(Path(tmp))
+            state = project / ".playbook-state.yml"
+            state.write_text(state.read_text().replace("pending_model_routes: []",
+                "pending_model_routes:\n  - route_id: x\n    status: []"))
+            ok, problems = MODULE.check_project(project, NOW)
+            self.assertFalse(ok)
+            self.assertTrue(any("pending_model_routes[0].status" in p for p in problems))
+
     def test_fresh_v05_project_has_current_empty_status(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.project(Path(tmp))

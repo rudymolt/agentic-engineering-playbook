@@ -104,6 +104,32 @@ class RawLayerTest(unittest.TestCase):
         self.assertIn("schema_version: 4\n", replaced)
         self.assertEqual(ps.replace_top_level_scalar(STATE, "absent", "x"), STATE)
 
+    def test_scalar_edit_stays_on_one_line_and_preserves_comments(self):
+        for raw, value, suffix in [
+            ("", "", ""), ("   # keep", "", "   # keep"),
+            (' "v # one"  # keep', '"v # one"', "  # keep"),
+        ]:
+            state = f"version:{raw}\ncustom: keep\n"
+            with self.subTest(raw=raw):
+                self.assertEqual(ps.top_level_scalar_value(state, "version"), value)
+                self.assertEqual(ps.replace_top_level_scalar(state, "version", "new"),
+                                 f"version: new{suffix}\ncustom: keep\n")
+
+    def test_empty_sequences_report_schema_problems(self):
+        state = "pending_model_routes:\n  - route_id: a\n    status: []\n"
+        self.assertIn("pending_model_routes[0].status", {p.path for p in ps.validate_state(state)})
+        for field in ("type", "severity"):
+            fields = "type: []" if field == "type" else "type: event\n    severity: []"
+            errors = ps.validate_cadences(f"cadences:\n  - id: test\n    {fields}\n")
+            self.assertTrue(any(p.path.endswith("." + field) for p in errors))
+
+    def test_malformed_cadence_containers_are_not_empty_lists(self):
+        for text in ("cadences: bogus", "cadences:\n  - bogus", "cadences:\n  broken: yes",
+                     "cadences:\n- id: foo\n  type: bogus\n", "cadences:\n"):
+            with self.subTest(text=text):
+                self.assertTrue(ps.validate_cadences(text))
+        self.assertEqual(ps.validate_cadences("cadences: []"), [])
+
     def test_insertion_helpers(self):
         text, ok = ps.insert_before("a\ncounters:\n", "counters:\n", "new: 1\n")
         self.assertTrue(ok)

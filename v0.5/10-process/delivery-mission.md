@@ -22,7 +22,15 @@ For a new interim escalation approval, bind the approved seed with
 `routes.escalated_verify: {model: gpt-6.2-sol, effort: high, fallback: null}`
 before its immutable approval digest is issued. Existing approvals retain their
 explicit verifier or the historical GPT-6 Sol/high policy if the field is absent.
-GPT-6 Astra/high remains the escalated-repair seed.
+GPT-6.3 Astra/high remains the escalated-repair seed.
+
+For separate final stack QA, bind optional `routes.qa` before approval,
+for example `{model: gpt-6.1-terra, effort: medium, fallback: null}`.
+Use the approved read-only Verify runner and a fresh session. This overrides
+only `stack-final-qa`. Missing `qa` inherits Verify. Combined Verify operations,
+CI, code review and escalated verification keep their approved identities.
+If the host cannot enforce the requested split, stop before approval and
+surface the incompatible run mode. Never amend a running approval.
 
 V0.5.0 ships two process-attested routes:
 

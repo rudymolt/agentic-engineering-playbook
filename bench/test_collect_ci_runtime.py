@@ -123,6 +123,17 @@ class ParallelRuntimeTests(unittest.TestCase):
         return collect(self.head, 37138186128, self.logs["edition"], self.logs["delivery"],
                        suite_manifest=kwargs.get("manifest", self.manifest))
 
+    def test_current_delivery_workflow_and_historical_command(self):
+        workflow = (self.root.parents[1] / ".github/workflows/playbook-ci.yml").read_text()
+        command, = [line.strip().removeprefix("run: ") for line in workflow.splitlines()
+                    if line.strip().startswith("run: sudo ") and "delivery/scripts/verify.py --set K4.1" in line]
+        original = self.row()["jobs"]["delivery"]["command"]
+        self.logs["delivery"] = self.logs["delivery"].replace(original, command)
+        self.assertEqual(self.row()["jobs"]["delivery"]["command"], command)
+        self.logs["delivery"] = self.logs["delivery"].replace(command, command + " --other")
+        with self.assertRaises(ValueError):
+            self.row()
+
     def test_real_parallel_excerpts_are_complete(self):
         row = self.row()
         self.assertEqual(row["executions"], 1153)

@@ -402,6 +402,9 @@ class ContractRegistry:
         for service in value["services"]:
             cls._exact_nested(service, {"id", "start", "restart", "stop", "port", "healthcheck", "log_paths"}, "readiness-profile.services[]")
         data = cls._exact_nested(value["data"], {"migrate", "reset", "seed", "fixture_digest", "test_accounts_ref"}, "readiness-profile.data")
+        for step in ("reset", "migrate", "seed"):
+            if not isinstance(data[step], str) or not data[step].strip():
+                raise ContractError("readiness-profile.data: nonempty command selector required")
         if not SHA256.fullmatch(str(data["fixture_digest"])) or not str(data["test_accounts_ref"]).startswith("secret-ref:"):
             raise ContractError("readiness-profile.data bindings are invalid")
         cls._exact_nested(value["verification"], {"commands"}, "readiness-profile.verification")

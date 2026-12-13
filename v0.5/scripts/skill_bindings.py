@@ -55,7 +55,7 @@ JOBS = {
 }
 AUTHORITY = ["human confirmation", "tests", "independent review/QA evidence", "commits",
              "launches", "permission boundaries", "configuration", "maintenance opt-in"]
-for job_name, job_contract in JOBS.items():
+for job_contract in JOBS.values():
     job_contract["fallback"] = "manual: stage " + job_contract["owner"] + " " + job_contract["stage"]
     job_contract["prohibited_effects"] = ["unowned commits or launches", "configuration changes", "self-upgrade", "permission expansion"]
 PREFIXES = {"mattpocock-skills": "Matt Pocock", "gstack": "gstack"}
@@ -153,7 +153,38 @@ class JobBindings:
             self._check_single_link(os.fstat(stream.fileno()))
             return stream.read()
 
-    def source_paths(self, skill):
+    def _discovery_root(self, base, root):
+        """Index only immediate buckets. Keep named lookups for alias and case semantics."""
+        path = base
+        try:
+            for part in Path(root).parts:
+                path = path / part
+                try:
+                    metadata = path.lstat()
+                except FileNotFoundError:
+                    return None
+                if stat.S_ISLNK(metadata.st_mode):
+                    path.resolve(strict=True)
+        except (OSError, RuntimeError):
+            return False
+        try:
+            buckets = []
+            with os.scandir(path) as entries:
+                for child in entries:
+                    if child.name in self.registry.skills or (
+                            child.name.startswith("gstack-") and child.name[7:] in self.registry.skills):
+                        continue
+                    try:
+                        if child.is_dir(follow_symlinks=False) or child.is_symlink():
+                            buckets.append((path / child.name, False))
+                    except OSError:
+                        buckets.append((path / child.name, True))
+            return buckets
+        except (OSError, RuntimeError):
+            # The named entries may still be searchable when listing fails.
+            return [(path, True)]
+
+    def source_paths(self, skill, *, roots=None, parents=None):
         """Inspect bounded named locations; errors are sources, never absence.
 
         Resolve complete directory aliases only. Keep the lexical entry name
@@ -162,6 +193,8 @@ class JobBindings:
         package = self.registry.packages[skill.package]
         identity = f"{skill.package}:{skill.name}"
         found, failures = set(), {}
+        roots = {} if roots is None else roots
+        parents = set() if parents is None else parents
 
         def add(directory, uncertain=False):
             source = directory / "SKILL.md"
@@ -173,7 +206,11 @@ class JobBindings:
                 except FileNotFoundError:
                     # A missing named child is absence only when its bucket
                     # parent resolves; broken aliases are unresolved inputs.
-                    directory.parent.resolve(strict=True)
+                    # stat follows aliases and surfaces lookup failures in one
+                    # system call. No canonical path is needed for a miss.
+                    if directory.parent not in parents:
+                        directory.parent.stat()
+                        parents.add(directory.parent)
                     return
                 resolved = directory.resolve(strict=True)
                 source = resolved / "SKILL.md"
@@ -194,61 +231,29 @@ class JobBindings:
         for base in (self.project, Path.home()):
             for root in package.install.get("roots", []):
                 directory = base / root
-                # Check each named component so a dangling/cyclic parent cannot
-                # be mistaken for an absent child by an existence predicate.
-                location = base
-                absent, uncertain = False, False
-                for part in Path(root).parts:
-                    location = location / part
-                    try:
-                        location.lstat()
-                        if location.is_symlink():
-                            location.resolve(strict=True)
-                    except FileNotFoundError:
-                        if location.is_symlink():
-                            uncertain = True
-                        else:
-                            absent = True
-                        break
-                    except (OSError, RuntimeError):
-                        uncertain = True
-                        break
-                if absent:
+                if directory not in roots:
+                    roots[directory] = self._discovery_root(base, root)
+                buckets = roots[directory]
+                if buckets is None:
                     continue
-                if uncertain:
+                if buckets is False:
                     add(directory / skill.name, uncertain=True)
                     continue
                 add(directory / skill.name)
                 add(directory / ("gstack-" + skill.name))
-                try:
-                    with os.scandir(directory) as entries:
-                        children = sorted(entries, key=lambda entry: entry.name)
-                    for child in children:
-                        # Named skill directories are not package buckets. An
-                        # unreadable sibling skill must not poison every job.
-                        if child.name in self.registry.skills or (
-                                child.name.startswith("gstack-")
-                                and child.name[len("gstack-"):] in self.registry.skills):
-                            continue
-                        try:
-                            bucket = child.is_dir(follow_symlinks=False) or child.is_symlink()
-                        except OSError:
-                            add(directory / child.name / skill.name, uncertain=True)
-                            continue
-                        if bucket:
-                            add(directory / child.name / skill.name)
-                except OSError:
-                    add(directory / skill.name, uncertain=True)
+                for bucket, uncertain in buckets:
+                    add(bucket / skill.name, uncertain)
         self.source_failures[identity] = failures
         return sorted(found)
 
     def _installed(self):
         self.source_failures = {}
-        return {f"{skill.package}:{skill.name}": self.source_paths(skill)
+        roots, parents = {}, set()
+        return {f"{skill.package}:{skill.name}": self.source_paths(skill, roots=roots, parents=parents)
                 for skill in self.registry.skills.values()
                 if skill.status == "current" and (skill.manifest_key or skill.project_bundle)}
 
-    def _candidate(self, identity, source, form, label, invocation, provenance=None):
+    def _candidate(self, identity, source, form, label, invocation, provenance=None, *, source_digest=None):
         from playbook_config import encoded
         if not portable_identity(identity):
             raise ConfigError("Canonical portable source identity required; repair the local inventory "
@@ -256,7 +261,7 @@ class JobBindings:
         provenance = provenance or {"kind": "playbook-" + form, "source": "Playbook stage"}
         evidence = {"version": VERSION, "jobs": JOBS, "authority": AUTHORITY,
                     "provenance": provenance, "invocation": invocation}
-        return {"binding": {"source_id": identity, "source_sha256": fingerprint(source),
+        return {"binding": {"source_id": identity, "source_sha256": source_digest or fingerprint(source),
                             "contract_sha256": hashlib.sha256(encoded(evidence)).hexdigest()},
                 "label": label, "form": form, "invocation": invocation, "provenance": provenance}
 
@@ -298,11 +303,13 @@ class JobBindings:
         choices = [manual]
         if job != "application_qa":
             choices.append(self._candidate(f"playbook:{job}-adapter", source, "adapter",
-                                          f"(Playbook adapter) {job}", manual["invocation"]))
+                                          f"(Playbook adapter) {job}", manual["invocation"],
+                                          source_digest=manual["binding"]["source_sha256"]))
         if job == "alignment":
             for suffix, axis in (("context", "facts vs decisions"), ("decisions", "confirmation gate")):
                 choices.append(self._candidate(f"playbook:alignment-{suffix}", source, "adapter",
-                                              f"(Playbook adapter) alignment {suffix}", manual["invocation"] + "; " + axis))
+                                              f"(Playbook adapter) alignment {suffix}", manual["invocation"] + "; " + axis,
+                                              source_digest=manual["binding"]["source_sha256"]))
         if job == "code_review":
             for skill in self.registry.skills.values():
                 if skill.status == "current" and skill.manifest_key == "code-review":
@@ -485,7 +492,7 @@ class JobBindings:
         return self._candidate(f"{skill.package}:{skill.name}", source, "single",
                                f"({PREFIXES[skill.package]}) {skill.name}", decision.embedded_invocation,
                                {"kind": "unmodified-upstream", "collection": package.source,
-                                "pin": package.pin, "evidence": entry})
+                                "pin": package.pin, "evidence": entry}, source_digest=decision.actual_sha256)
 
     def _owned(self, locator):
         if not isinstance(locator, str) or not locator or "\\" in locator:

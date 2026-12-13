@@ -28,13 +28,13 @@ from playbook_state import (  # noqa: E402
     parse_top_level_list,
     parse_top_level_map,
     replace_top_level_scalar,
+    RESUMABLE_PLAN_ROUTE_STATUSES,
     top_level_scalar_value,
     validate_cadences,
     validate_state,
 )
 
 CURRENT_VERSION = template_base.CURRENT_VERSION
-LAST_AUTOMATIC_VERSION = "V0.3.33"
 DELIVERY_SKILL = Path(".agents/skills/ai-playbook-deliver")
 AUTHORITATIVE_EVIDENCE_KINDS = {
     "provider_metadata",
@@ -70,11 +70,6 @@ PRE_V062_MODEL_DEFAULTS = """    planning: { model_id: gpt-6.1-sol, runner: code
     implementation: { model_id: gpt-6.1-sol, runner: codex, reasoning: medium }
     verification: { model_id: gpt-6.1-sol, runner: codex, reasoning: high }"""
 
-OBSERVATIONAL_TEMPLATE_CONTRACTS = {
-    "retro-template.md": "Time-to-merge (med/max)",
-    "field-report.md": "## Observational eval baseline",
-}
-
 WAYFINDER_BLOCK = """# Pre-spec Wayfinder maps currently in discovery. The tracker is canonical.
 active_wayfinding_maps: []
 
@@ -96,29 +91,6 @@ WAYFINDER_STATUS_SECTION = """## Open Wayfinder maps
 *(none — while pre-spec discovery is open, add `- [{map title}]({locator}) — {one-line destination}`, mirroring `active_wayfinding_maps` without increasing `active_features`)*
 """
 
-AGENT_ROUTE_ROW = "| Choose a Plan, Build, or Verify model | `{playbook-path}/v0.5/93-model-routing-track.md`, then `/model-router` |"
-AGENT_HANDOFF_RULE = "- Don't treat `.playbook-routing/` handoffs as durable feature docs; use them only to resume the named pending route."
-CLAUDE_ROUTING_RULE = "- **Model routing:** gated — use `{path-to-playbook}/v0.5/93-model-routing-track.md` at Plan, Build, and Verify. The normal typed action accepts the resolved project/feature preference with origin; `models` shows verified alternatives; every route states current tab, sidecar, or Conductor new-tab behavior."
-CLAUDE_PACE_RULE = "- **Codex pace:** standard by default. When the human is waiting, they may append `fast` to a Build action (for example `build all fast`); carry fast pace through returned fixes and the fresh Verify handoff for that run only. Fast changes generation pace and usage, never the selected model, reasoning, tests, permissions, or safety gates."
-PRE_V040_CLOSEOUT_RULE = "- Any pending feature closeout — recommend its next missing action: production verification, doc-close, then feature retro. Never say “ready for new work” while one exists."
-V040_CLOSEOUT_RULE = PRE_V040_CLOSEOUT_RULE + " When doc-close and the feature retro will run in the same session, recommend them as one closeout branch and PR (stage 10's closeout mechanics), not a docs PR per step."
-V041_MANAGED_MERGE_SENTENCE = (
-    " Managed prose files upgrade by three-way merge against the committed "
-    "`.playbook-base/` snapshots (V0.3.41): `note:` lines are informational; "
-    "a reported merge conflict is tier 3 — merge it by hand with the user, "
-    "then re-run with `--adopt-current {file}` to reset that file's recorded base."
-)
-V041_SKILL_ANCHOR = (
-    "Earlier versions continue through the listed file-by-file deltas. "
-    "Completion criterion:"
-)
-V041_TAG_RULE = (
-    "- **Tag every released version.** When one release train ships several changelog "
-    "versions, create a tag per version on the release commit — template provenance and "
-    "upgrade archaeology resolve versions to commits through these tags, so a skipped tag "
-    "is a permanent hole."
-)
-V041_TAG_ANCHOR = "- Tag convention: lowercase version, e.g. `V0.3.31` becomes `v0.3.31`."
 VERIFICATION_MAP_CADENCE = """  - id: verification-map-drift
     type: time
     counter: days_since_last_verification_map_maintenance
@@ -589,13 +561,12 @@ def migrate_planning_status(text: str, state: str, report: UpgradeReport) -> str
     if "## Open Wayfinder maps" not in text:
         text = text.rstrip() + "\n\n"
         text += WAYFINDER_STATUS_SECTION
-    resumable = {"selected", "running", "waiting_manual", "blocked"}
     # The typed parser returns unquoted scalars (and None for null), so titles
     # arrive ready for the containment check — including fields that carry an
     # inline comment, which the old raw parser silently dropped.
     for route in parse_top_level_list(state, "pending_model_routes"):
         title = str(route.get("request_title") or "")
-        if route.get("status") in resumable and title and title not in text:
+        if route.get("status") in RESUMABLE_PLAN_ROUTE_STATUSES and title and title not in text:
             report.manual_reviews.append(
                 f"planning/STATUS.md: mirror pending Plan route '{title}' before certification"
             )
@@ -606,60 +577,6 @@ def migrate_planning_status(text: str, state: str, report: UpgradeReport) -> str
             report.manual_reviews.append(
                 f"planning/STATUS.md: mirror open Wayfinder map '{title}' before certification"
             )
-    return text
-
-
-def valid_routing_path(value: str) -> bool:
-    return value in {
-        "{playbook-path}/v0.5/93-model-routing-track.md",
-        "{path-to-playbook}/v0.5/93-model-routing-track.md",
-    } or (
-        value.startswith("/") and value.endswith("/v0.5/93-model-routing-track.md")
-    )
-
-
-def migrate_agents(text: str, report: UpgradeReport) -> str:
-    route_match = re.search(
-        r"(?m)^\| Choose a Plan, Build, or Verify model \| `([^`]+)`, then `/model-router` \|$",
-        text,
-    )
-    route_ok = bool(route_match and valid_routing_path(route_match.group(1)))
-    route_present = "| Choose a Plan, Build, or Verify model |" in text
-    if not route_ok and not route_present:
-        text, route_ok = insert_after_line(text, r"^\| New feature \|[^\n]*$", AGENT_ROUTE_ROW)
-    text, handoff_ok = insert_after_line(text, r"^- Don't read `archive/`\.$", AGENT_HANDOFF_RULE)
-    if not route_ok:
-        report.manual_reviews.append("AGENTS.md: place the Plan/Build/Verify model-routing row in the customized task table")
-    if not handoff_ok:
-        report.manual_reviews.append("AGENTS.md: place the .playbook-routing handoff rule in the customized guardrails")
-    return text
-
-
-def migrate_claude(text: str, report: UpgradeReport) -> str:
-    policy_match = re.search(r"(?m)^- \*\*Model routing:\*\* ([^\n]+)$", text)
-    policy = policy_match.group(1) if policy_match else ""
-    path_match = re.search(r"`([^`]*93-model-routing-track\.md)`", policy)
-    required_tokens = (
-        "gated",
-        "at Plan, Build, and Verify",
-        "`models`",
-        "current tab",
-        "sidecar",
-        "Conductor",
-    )
-    ok = bool(
-        path_match
-        and valid_routing_path(path_match.group(1))
-        and all(token in policy for token in required_tokens)
-    )
-    if not ok and policy_match is None:
-        text, ok = insert_after_line(text, r"^- \*\*State file:\*\*[^\n]*$", CLAUDE_ROUTING_RULE)
-    if not ok:
-        report.manual_reviews.append("CLAUDE.md: place the model-routing policy beside the customized state settings")
-    if CLAUDE_PACE_RULE not in text:
-        text, pace_ok = insert_after_line(text, r"^- \*\*Model routing:\*\*[^\n]*$", CLAUDE_PACE_RULE)
-        if not pace_ok:
-            report.manual_reviews.append("CLAUDE.md: place the Codex pace rule beside the customized model-routing policy")
     return text
 
 
@@ -698,50 +615,6 @@ def install_or_upgrade_delivery(project: Path, report: UpgradeReport) -> None:
         report.changed_files.append(str(lock))
 
 
-def migrate_observational_templates(
-    project: Path, report: UpgradeReport, tracked: set[str] | None = None
-) -> None:
-    tracked = tracked or set()
-    template_root = Path(__file__).resolve().parents[1] / "templates"
-    for name, contract in OBSERVATIONAL_TEMPLATE_CONTRACTS.items():
-        if name in tracked:
-            continue
-        target = project / name
-        if not target.exists():
-            write_if_changed(target, (template_root / name).read_text(), report)
-        else:
-            try:
-                text = target.read_text()
-            except UnicodeDecodeError:
-                continue  # the provenance merge reports one typed tier-3 review
-            if contract in text:
-                continue
-            report.manual_reviews.append(
-                f"{name}: merge the V0.3.39 observational eval contract into the customized template"
-            )
-
-
-def migrate_whats_next_skill(project: Path, report: UpgradeReport, starting_patch: int) -> None:
-    """Patch the installed V0.3.39 closeout boilerplate when that local skill exists."""
-    if starting_patch >= 40:
-        return
-    target = project / ".agents" / "skills" / "whats-next" / "SKILL.md"
-    if not target.exists():
-        return
-    try:
-        text = target.read_text()
-    except UnicodeDecodeError:
-        return  # the provenance merge reports one typed tier-3 review
-    if V040_CLOSEOUT_RULE in text:
-        return
-    if PRE_V040_CLOSEOUT_RULE not in text:
-        report.manual_reviews.append(
-            ".agents/skills/whats-next/SKILL.md: merge the V0.3.40 one-closeout-PR rule into the customized skill"
-        )
-        return
-    write_if_changed(target, text.replace(PRE_V040_CLOSEOUT_RULE, V040_CLOSEOUT_RULE, 1), report)
-
-
 def recover_project_name(project: Path) -> str:
     """Backfill name source for pre-provenance projects. Bootstrap rendered
     `{project name}` into the CLAUDE.md heading, so that heading — not the
@@ -764,120 +637,6 @@ def write_managed(path: Path, text: str, report: UpgradeReport) -> None:
     path.write_text(text)
     if str(path) not in report.changed_files:
         report.changed_files.append(str(path))
-
-
-def migrate_v041_provenance_rollout(
-    project: Path,
-    state: str,
-    report: UpgradeReport,
-    starting_patch: int,
-) -> set[str]:
-    """Bridge managed-file changes made by the provenance release itself.
-
-    Projects before V0.3.41 have no recorded base, so the new merge mechanism
-    cannot distinguish the release's own template deltas from customisation.
-    Apply the three known uncustomised V0.3.41 deltas once using narrow anchors.
-    A customised surface remains tier 3 and is deliberately excluded from
-    provenance backfill so it re-presents on the next run.
-    """
-    if starting_patch >= 41:
-        return set()
-    try:
-        record = template_base.read_provenance(state)
-    except ValueError:
-        return set()  # migrate_templates reports the malformed block once
-    tracked = set(record.get("files", {}))
-    blocked: set[str] = set()
-
-    def read_rollout_target(relative: str, target: Path) -> str | None:
-        try:
-            return target.read_text()
-        except UnicodeDecodeError:
-            report.add_provenance_review(
-                f"{relative}: managed file is not UTF-8 text — repair its encoding "
-                "before the V0.3.41 rollout can update it"
-            )
-            blocked.add(relative)
-            return None
-
-    relative = ".agents/skills/ai-playbook-upgrade-project/SKILL.md"
-    target = project / relative
-    if relative not in tracked and target.exists():
-        text = read_rollout_target(relative, target)
-        if text is None:
-            text = ""
-        if V041_MANAGED_MERGE_SENTENCE not in text:
-            if relative in blocked:
-                pass
-            elif V041_SKILL_ANCHOR in text:
-                write_if_changed(
-                    target,
-                    text.replace(
-                        V041_SKILL_ANCHOR,
-                        "Earlier versions continue through the listed file-by-file deltas."
-                        + V041_MANAGED_MERGE_SENTENCE
-                        + " Completion criterion:",
-                        1,
-                    ),
-                    report,
-                )
-            else:
-                report.add_provenance_review(
-                    f"{relative}: merge the V0.3.41 provenance-upgrade instructions into "
-                    "the customized skill"
-                )
-                blocked.add(relative)
-
-    relative = ".agents/skills/ai-playbook-upgrade-project/MIGRATIONS.md"
-    target = project / relative
-    if relative not in tracked and target.exists():
-        text = read_rollout_target(relative, target)
-        if text is None:
-            text = ""
-        row = next(
-            line for line in (
-                Path(__file__).resolve().parents[1]
-                / "skills" / "ai-playbook-upgrade-project" / "MIGRATIONS.md"
-            ).read_text().splitlines()
-            if line.startswith("| Template provenance (V0.3.41)")
-        )
-        if row not in text and relative not in blocked:
-            anchor = next(
-                (line for line in text.splitlines()
-                 if line.startswith("| One closeout PR (V0.3.40)")),
-                None,
-            )
-            if anchor:
-                write_if_changed(target, text.replace(anchor, anchor + "\n" + row, 1), report)
-            else:
-                report.add_provenance_review(
-                    f"{relative}: add the V0.3.41 template-provenance migration row to "
-                    "the customized reference"
-                )
-                blocked.add(relative)
-
-    relative = ".agents/skills/ship-release/PLAYBOOK-PROFILE.md"
-    target = project / relative
-    if relative not in tracked and target.exists():
-        text = read_rollout_target(relative, target)
-        if text is None:
-            text = ""
-        if V041_TAG_RULE not in text:
-            if relative in blocked:
-                pass
-            elif V041_TAG_ANCHOR in text:
-                write_if_changed(
-                    target,
-                    text.replace(V041_TAG_ANCHOR, V041_TAG_ANCHOR + "\n" + V041_TAG_RULE, 1),
-                    report,
-                )
-            else:
-                report.add_provenance_review(
-                    f"{relative}: add the V0.3.41 every-version tag rule to the "
-                    "customized release profile"
-                )
-                blocked.add(relative)
-    return blocked
 
 
 def recorded_playbook_root(project: Path, state: str, fallback: Path) -> Path:
@@ -909,8 +668,6 @@ def migrate_templates(
     state: str,
     report: UpgradeReport,
     adopt_current: set[str],
-    starting_patch: int,
-    blocked_backfills: set[str] | None = None,
     render_root_override: Path | None = None,
 ) -> str:
     """Recorded-base three-way merge for managed prose files (V0.3.41).
@@ -929,7 +686,7 @@ def migrate_templates(
             f".playbook-state.yml: {error} — repair the machine-owned template_provenance block"
         )
         return state
-    if not record and starting_patch >= 41:
+    if not record:
         report.add_provenance_review(
             ".playbook-state.yml: template_provenance is missing from a V0.3.41+ project "
             "— restore the block and .playbook-base/ from version control, or explicitly "
@@ -966,15 +723,12 @@ def migrate_templates(
         entry = files.get(relative)
 
         if entry is None:
-            if relative in (blocked_backfills or set()):
-                continue
             # Backfill: bases recorded at the current render; older deltas stay
             # with the legacy migration rows this one time.
             if not target.exists():
                 parts = Path(relative).parts
                 is_new_default_skill = (
-                    starting_patch >= 41
-                    and parts[:2] == (".agents", "skills")
+                    parts[:2] == (".agents", "skills")
                     and len(parts) > 2
                     and parts[2] not in known_skill_dirs
                     and bool(known_skill_dirs)
@@ -1108,8 +862,8 @@ def upgrade_project(
 
     state_path = project / ".playbook-state.yml"
     original_state = state_path.read_text()
-    starting_version_match = re.search(r"(?m)^playbook_version:\s*([^\s#]+)", original_state)
-    starting_version = starting_version_match.group(1) if starting_version_match else "unknown"
+    edition = parse_scalar(top_level_scalar_value(original_state, "playbook_version") or "")
+    starting_version = edition if isinstance(edition, str) else "unknown"
     starting_release = parse_scalar(top_level_scalar_value(original_state, "playbook_release") or "null")
     recorded_release = starting_release if isinstance(starting_release, str) else None
     recorded_tag_object = parse_scalar(
@@ -1149,20 +903,16 @@ def upgrade_project(
             raise ValueError(
                 f"{starting_version} is newer than this playbook ({CURRENT_VERSION}); refusing to downgrade it"
             )
-        # Current-edition projects have already passed the legacy migration floor.
-        starting_patch = 41
         cross_major = False
     elif previous_version:
         # A private V0.4 project needs the public-edition transition. The
         # provenance merge below must certify every managed file before stamp.
-        starting_patch = 41
         cross_major = True
     else:
         raise ValueError(
             "the deterministic migrator supports V0.4 and V0.5 projects; "
             "use the explicit file-by-file migration plan for older editions"
         )
-    current_patch = 41
     try:
         glossary_changes = glossary_migration.migrate(
             project, accept_renamed="GLOSSARY.md" in (adopt_current or set())
@@ -1181,7 +931,8 @@ def upgrade_project(
         state_for_migration = state_for_migration.replace(
             f"{prior_root}/v0.4/", f"{playbook_root}/v0.5/"
         )
-    migrated_state = migrate_state(state_for_migration, report, starting_patch)
+    # Both supported editions are past the last legacy model-default migration.
+    migrated_state = migrate_state(state_for_migration, report, starting_patch=41)
 
     cadences_path = project / "playbook-cadences.yml"
     if cadences_path.exists():
@@ -1194,51 +945,13 @@ def upgrade_project(
     planning_before = planning_path.read_text() if planning_path.exists() else "# Planning status\n\n## Active features\n\n*(none)*\n"
     write_if_changed(planning_path, migrate_planning_status(planning_before, migrated_state, report), report)
 
-    # Once a file has provenance it is exclusively merge-owned, even when a
-    # different unresolved rollout file keeps the project stamp below V0.3.41.
-    # Malformed provenance blocks also forbid legacy edits until repaired.
-    provenance_malformed = False
-    try:
-        existing_provenance = template_base.read_provenance(migrated_state)
-    except ValueError:
-        existing_provenance = {}
-        provenance_malformed = True
-    tracked_prose = set(existing_provenance.get("files", {}))
-
-    if starting_patch < 41 and not provenance_malformed:
-        agents_path = project / "AGENTS.md"
-        if "AGENTS.md" not in tracked_prose:
-            try:
-                agents_text = agents_path.read_text()
-            except UnicodeDecodeError:
-                agents_text = None
-            if agents_text is not None:
-                write_if_changed(agents_path, migrate_agents(agents_text, report), report)
-
-        claude_path = project / "CLAUDE.md"
-        if "CLAUDE.md" not in tracked_prose:
-            try:
-                claude_text = claude_path.read_text()
-            except UnicodeDecodeError:
-                claude_text = None
-            if claude_text is not None:
-                write_if_changed(claude_path, migrate_claude(claude_text, report), report)
-
-        migrate_observational_templates(project, report, tracked_prose)
-        if ".agents/skills/whats-next/SKILL.md" not in tracked_prose:
-            migrate_whats_next_skill(project, report, starting_patch)
-    blocked_backfills = migrate_v041_provenance_rollout(
-        project, migrated_state, report, starting_patch
-    )
     migrated_state = migrate_templates(
         project,
         playbook_root,
         migrated_state,
         report,
         adopt_current or set(),
-        starting_patch,
-        blocked_backfills,
-        playbook_root if previous_version else None,
+        render_root_override=playbook_root if previous_version else None,
     )
     install_or_upgrade_delivery(project, report)
 
@@ -1261,7 +974,6 @@ def upgrade_project(
 
     needs_cold_path = (
         cross_major
-        or starting_patch < current_patch
         or migrated_state != original_state
         or bool(report.changed_files)
         or bool(report.manual_reviews)

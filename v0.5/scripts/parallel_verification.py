@@ -7,7 +7,10 @@ import subprocess
 
 def test_files(directory: Path) -> tuple[str, ...]:
     """Mirror unittest discovery's top-level test_*.py files in stable order."""
-    return tuple(path.name for path in sorted(directory.glob("test_*.py")))
+    # Queue long setup and publication fixtures first to avoid a long final shard.
+    priority = ("test_conductor_setup.py", "test_skill_publication.py", "test_personal_presets.py")
+    names = {path.name for path in directory.glob("test_*.py")}
+    return tuple(name for name in priority if name in names) + tuple(sorted(names.difference(priority)))
 
 
 def _label(command: tuple[str, ...]) -> str:

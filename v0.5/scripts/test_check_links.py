@@ -26,7 +26,7 @@ def make_repo(tmp: Path) -> Path:
     )
     (root / "index.html").write_text(
         '<html><body><a href="v0.5/guide.md">guide</a>'
-        '<a href="#local-anchor">anchor</a></body></html>\n'
+        '<a id="local-anchor" href="#local-anchor">anchor</a></body></html>\n'
     )
     (root / "v0.5" / "guide.md").write_text("# Guide\n")
     (root / "v0.5" / "templates" / "CLAUDE.md").write_text("# CLAUDE template\n")
@@ -81,14 +81,66 @@ class CheckLinksTest(unittest.TestCase):
             self.assertEqual(len(problems), 1)
             self.assertIn("broken link 'assets/ghost.png'", problems[0])
 
-    def test_anchor_only_and_external_targets_are_skipped(self):
+    def test_local_anchors_and_external_targets(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_repo(Path(tmp))
             (root / "v0.5" / "guide.md").write_text(
-                "[a](#section) [b](https://example.com/x.md) [c](mailto:x@y.z)\n"
+                "## Section\n[a](#section) [b](https://example.com/x.md) [c](mailto:x@y.z)\n"
             )
             problems, _, _ = self.check(root)
             self.assertEqual(problems, [])
+
+    def test_fragment_targets_use_rendered_headings_and_real_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            guide = root / "v0.5/guide.md"
+            guide.write_text(
+                "# `My` Guide!\n## Café\n## Café\n"
+                "~~~text\n## Fake\n[example](#missing)\n~~~\n"
+                "[here](#caf%C3%A9-1) [missing](#fake)\n"
+            )
+            (root / "README.md").write_text(
+                "[guide](v0.5/guide.md#my-guide) [gone](v0.5/guide.md#old-title)\n"
+                "[ok](index.html#local-anchor) [missing](index.html#nonexistent)\n"
+            )
+            problems = self.check(root)[0]
+            self.assertEqual(len(problems), 3, problems)
+            for error in ("guide.md:8:", "#fake", "#old-title", "#nonexistent"):
+                self.assertIn(error, str(problems))
+
+    def test_setext_code_and_placeholder_fragments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            (root / "README.md").write_text(
+                "Guide\n=====\n## `<name>`\n"
+                "[one](#guide) [two](#name) [variable](#{placeholder})\n"
+                "Ignore `[example](#missing)` and `<a id='fake'>`.\n"
+                "[broken](#fake)\n"
+            )
+            problems = self.check(root)[0]
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("#fake", problems[0])
+
+    def test_missing_index_with_published_pages_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            pages = root / "docs/cloud-skill-provisioning"
+            pages.mkdir(parents=True)
+            (pages / "setup.md").write_text("# Setup")
+            self.assertIn("docs/README.md", str(self.check(root)[0]))
+
+    def test_indexes_require_actual_links_and_ignore_archived_examples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_repo(Path(tmp))
+            (root / "analysis/field-reports").mkdir(parents=True)
+            (root / "analysis/field-reports/demo.md").write_text("[old](gone.md)")
+            index = root / "analysis/STATUS.md"
+            index.write_text("field-reports/demo.md\n")
+            self.assertIn("field-reports/demo.md", str(self.check(root)[0]))
+            index.write_text("[Demo](field-reports/demo.md#missing)\n")
+            self.assertIn("#missing", str(self.check(root)[0]))
+            index.write_text("[Demo](field-reports/demo.md)\n")
+            self.assertEqual(self.check(root)[0], [])
 
     def test_renamed_template_breaks_skill_reference(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -184,6 +236,7 @@ class CheckLinksTest(unittest.TestCase):
             (root / "bench" / "results").mkdir()
             (root / "bench" / "results" / "SUMMARY.md").write_text("[gone](nope.md)\n")
             (root / "analysis").mkdir()
+            (root / "analysis/STATUS.md").write_text("[old](old-plan.md)")
             (root / "analysis" / "old-plan.md").write_text("[gone](nope.md)\n")
             (root / "v0.1").mkdir()
             (root / "v0.1" / "README.md").write_text("[gone](nope.md)\n")

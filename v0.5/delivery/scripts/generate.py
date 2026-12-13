@@ -346,6 +346,7 @@ def _k41_handback_schema(result: dict[str, Any]) -> None:
 def _cloud_profile_schema(properties: dict[str, Any]) -> None:
     digest_value = {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
     text = {"type": "string", "minLength": 1}
+    properties["guard_ref"] = text
     cloud_fields = ["build_epoch_name", "expected_build_epoch", "setup_epoch_name", "expected_setup_epoch", "repository_setup_ref", "repository_setup_digest", "os_family", "required_environment", "tool_probes"]
     properties["cloud"] = _object(cloud_fields, {
         **{field: text for field in cloud_fields[:5]}, "repository_setup_digest": digest_value, "os_family": text,

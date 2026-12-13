@@ -14,6 +14,11 @@ from playbook_config import Configuration, ConfigError
 
 class ConfigurationFixture(unittest.TestCase):
     def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        isolated = patch.dict(os.environ, HOME=home.name)
+        isolated.start()
+        self.addCleanup(isolated.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.project = Path(self.temporary.name)
@@ -42,7 +47,7 @@ class ConfigurationFixture(unittest.TestCase):
                        {'model_id': 'custom-verify', 'runner': 'claude-code', 'reasoning': 'high', 'roles': ['verification']},
                        {'model_id': 'custom-repair', 'runner': 'codex', 'reasoning': 'xhigh', 'roles': ['escalated_repair']},
                        {'model_id': 'gpt-6.2-sol', 'runner': 'codex', 'reasoning': 'high', 'roles': ['planning', 'verification']},
-                       {'model_id': 'gpt-6-astra', 'runner': 'codex', 'reasoning': 'high', 'roles': ['escalated_repair']}],
+                       {'model_id': 'gpt-6.3-astra', 'runner': 'codex', 'reasoning': 'high', 'roles': ['escalated_repair']}],
         }
         self.service = Configuration(self.project, self.discover, lambda: "2026-09-29T12:00:00Z")
 

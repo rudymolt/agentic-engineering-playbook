@@ -12,13 +12,15 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playbook_state import (  # noqa: E402
+    map_bounds,
     parse_datetime,
     is_canonical_relative_path,
     parse_scalar,
     parse_top_level_list,
     parse_top_level_map,
     quote_yaml_string,
-    strip_inline_comment,
+    replace_top_level_scalar,
+    RESUMABLE_PLAN_ROUTE_STATUSES,
     top_level_scalar_value,
     validate_cadences,
     validate_state,
@@ -30,7 +32,6 @@ SEVERITY_ORDER = {"insist": 0, "nudge": 1}
 COUNT_LABELS = {
     "slices_since_last_architecture_review": "slices since last review",
 }
-RESUMABLE_PLAN_ROUTE_STATUSES = {"selected", "running", "waiting_manual", "blocked"}
 
 
 def iso_now(now: datetime) -> str:
@@ -79,7 +80,7 @@ def days_since(value: Any, today: date) -> int | None:
     timestamp = parse_datetime(value)
     if timestamp is None:
         return None
-    return max(0, (today - timestamp.date()).days)
+    return max(0, (today - timestamp.astimezone(timezone.utc).date()).days)
 
 
 def severity_for(value: int, nudge: int | None, insist: int | None) -> str | None:
@@ -224,7 +225,7 @@ def compute_status(
                 doc_close = parse_datetime(last_run.get("doc_close"))
                 if ship is None or (doc_close is not None and doc_close >= ship):
                     continue
-                value = max(0, (today - ship.date()).days)
+                value = max(0, (today - ship.astimezone(timezone.utc).date()).days)
                 detail_subject = f"{plural(value, 'day')} since feature ship without doc-close"
             elif counter.startswith("days_since_last_"):
                 source = counter.removeprefix("days_since_last_")
@@ -278,9 +279,9 @@ def compute_status(
     }
 
 
-def render_status_block(status: dict[str, Any], timestamp: str) -> str:
+def render_status_block(status: dict[str, Any], timestamp: str, header: str = "status:") -> str:
     lines = [
-        "status:",
+        header,
         f"  computed_at: {timestamp}",
         f"  headline: {quote_yaml_string(status['headline'])}",
     ]
@@ -302,35 +303,26 @@ def render_status_block(status: dict[str, Any], timestamp: str) -> str:
 
 
 def find_status_region(text: str) -> tuple[int, int]:
-    match = re.search(r"(?m)^status:\n", text)
+    match = re.search(r"(?m)^status:[ \t]*(?:#.*)?\n", text)
     if not match:
         raise ValueError(".playbook-state.yml has no status: block")
-    start = match.start()
-    pos = match.end()
-    while pos < len(text):
-        line_end = text.find("\n", pos)
-        if line_end == -1:
-            line_end = len(text)
-            next_pos = len(text)
-        else:
-            next_pos = line_end + 1
-        line = text[pos:line_end]
-        if line == "" or not line.startswith(" "):
-            return start, pos
-        pos = next_pos
-    return start, len(text)
+    # Blank lines and comments may separate generated fields. Stop before
+    # trailing separators and documentation belonging to the next key.
+    end = pos = match.end()
+    for line in text[pos:].splitlines(keepends=True):
+        pos += len(line)
+        if not line.strip() or line.startswith("#"):
+            continue
+        if not line.startswith(" "):
+            break
+        end = pos
+    return match.start(), end
 
 
 def replace_last_updated(text: str, timestamp: str) -> str:
-    pattern = re.compile(r"(?m)^(last_updated:\s*)([^#\n]*?)(\s+#.*)?$")
-
-    def replacement(match: re.Match[str]) -> str:
-        return f"{match.group(1)}{timestamp}{match.group(3) or ''}"
-
-    updated, count = pattern.subn(replacement, text, count=1)
-    if count != 1:
+    if top_level_scalar_value(text, "last_updated") is None:
         raise ValueError(".playbook-state.yml has no last_updated: line")
-    return updated
+    return replace_top_level_scalar(text, "last_updated", timestamp)
 
 
 def rewrite_state_text(
@@ -343,7 +335,8 @@ def rewrite_state_text(
     timestamp = iso_now(now)
     status = compute_status(state_text, cadences_text, now, has_ui, harness_available)
     start, end = find_status_region(state_text)
-    rewritten = state_text[:start] + render_status_block(status, timestamp) + "\n" + state_text[end:]
+    header = state_text[start:state_text.index("\n", start)]
+    rewritten = state_text[:start] + render_status_block(status, timestamp, header) + "\n" + state_text[end:]
     return replace_last_updated(rewritten, timestamp)
 
 
@@ -398,9 +391,8 @@ def status_is_current(
         if actual.get(key) != expected.get(key):
             problems.append(f"status.{key} is stale or wrong")
 
-    last_updated_match = re.search(r"(?m)^last_updated:\s*([^#\n]+)", state_text)
     computed_at = parse_datetime(actual.get("computed_at"))
-    last_updated = parse_datetime(parse_scalar(last_updated_match.group(1)) if last_updated_match else None)
+    last_updated = parse_datetime(parse_scalar(top_level_scalar_value(state_text, "last_updated") or ""))
     if computed_at is None:
         problems.append("status.computed_at is missing or invalid")
     if last_updated is None:
@@ -430,19 +422,9 @@ def verification_harness_available(project_root: Path, state_text: str) -> bool 
         return False
 
 
-def _top_level_block_bounds(text: str, block_name: str) -> tuple[int, int]:
-    match = re.search(rf"(?m)^{re.escape(block_name)}:\s*(?:#.*)?$", text)
-    if match is None:
-        raise ValueError(f".playbook-state.yml has no {block_name}: block")
-    start = match.end() + (1 if match.end() < len(text) and text[match.end()] == "\n" else 0)
-    next_block = re.search(r"(?m)^[A-Za-z0-9_-]+:", text[start:])
-    end = start + next_block.start() if next_block else len(text)
-    return start, end
-
-
 def _replace_map_value(text: str, block_name: str, key: str, value: str) -> str:
     """Replace one managed map scalar without disturbing adjacent custom text."""
-    start, end = _top_level_block_bounds(text, block_name)
+    start, end = map_bounds(text, block_name)
     block = text[start:end]
     # YAML permits an empty null after the colon. Whitespace here must stay
     # on this line, including before a comment, or the next field is consumed.

@@ -33,7 +33,7 @@ If nothing is overdue, no feature closeout is pending, no pending Plan route exi
 
 ### Step 1 — Read project state and check freshness
 
-Read `.playbook-state.yml` from the project root. **It is the only file the fast path needs.**
+Read `.playbook-state.yml` from the project root. Use the generated block for count and time cadences. Event rules still need current project evidence.
 
 If it is missing, the project isn't bootstrapped. Tell the user:
 
@@ -43,7 +43,7 @@ Stop the skill.
 
 `.playbook-state.yml` opens with a `status:` block — `headline`, `overdue[]`, `features_by_stage`, `pending_closeouts`, `pending_plan_routes`, `computed_at` — plus the corresponding `pending_closeouts` records, `pending_model_routes`, and a separate `active_wayfinding_maps` list. The tracker remains canonical for Wayfinder; pending routes remain canonical for interrupted pre-feature Plan work. When `{playbook-path}/v0.5/scripts/compute-status.py` is available, run `python3 {playbook-path}/v0.5/scripts/compute-status.py . --check` first; if it reports stale or wrong deterministic state, run it without `--check` before continuing. Hand reconciliation remains the fallback when the project cannot run Python.
 
-**Fast path (fresh status):** if `computed_at` is present and not older than `last_updated`, the block is current. Use `overdue[]`, `pending_closeouts`, `pending_plan_routes`, `pending_model_routes`, `active_wayfinding_maps`, `features_by_stage`, and `active_features` directly from this one file. Run branch hygiene (`git status -sb`) and query the host PR state for the current branch. Skip reading `playbook-cadences.yml`, `planning/`, `archive/`, and `CLAUDE.md`. Proceed to Step 4.
+**Fast path (fresh status):** if `computed_at` is present and not older than `last_updated`, the block is current. Use `overdue[]`, `pending_closeouts`, `pending_plan_routes`, `pending_model_routes`, `active_wayfinding_maps`, `features_by_stage`, and `active_features` directly from this one file. Run branch hygiene (`git status -sb`) and query the host PR state for the current branch. Read only the event rules in `playbook-cadences.yml` and evaluate them in Step 3 before Step 4. Skip the full planning and archive reconciliation.
 
 **Full path (stale or missing status):** read the five remaining files before Step 2:
 
@@ -65,7 +65,7 @@ Completion criterion: the project is reported unbootstrapped, or its status is f
 
 Some counters in `.playbook-state.yml` can drift if a stage was completed without updating state. Reconcile:
 
-- `slices_shipped_total` — count commits matching the project's slice-tag convention (`/setup-matt-pocock-skills` configures this) since the timestamp at `last_run.architecture_review`.
+- `slices_since_last_architecture_review` — count shipped slices since `last_run.architecture_review` using the project's recorded slice convention. Preserve the lifetime `slices_shipped_total`. If the baseline or slice evidence is missing, flag the uncertainty and retain the recorded counts.
 - `days_since_last_retro` — diff today's date against `last_run.retro`.
 - `days_since_last_doc_close` — diff today's date against `last_run.doc_close`.
 - `active_features` — should match the folders in `planning/`. If they disagree, the planning folders are the source of truth.
@@ -103,13 +103,14 @@ For each entry in `playbook-cadences.yml`, check whether it's triggered. If `com
   execution. The calculator never runs an audit, creates receipt/transcript
   state, or infers a selection transition.
 
-**Event cadences** (e.g. `pr_touches_auth_or_payments`):
+**Event cadences** (e.g. `pr_touches_paths`):
 
 - Check the trigger condition (typically a git diff or file pattern).
 - If matched, fire at the configured severity.
 
 Known event triggers:
 
+- `pr_touches_paths` — compare changed paths against each rule’s `trigger_args.paths` and apply its configured severity.
 - `dirty_or_diverged_main` — current branch is `main` and `git status -sb` shows uncommitted changes, ahead, behind, or diverged remote state.
 - `current_branch_pr_merged` — the host reports the current branch's PR merged; follow-up implementation requires updated `main` and a fresh branch.
 - `git_hotspot_paths` — recent git history shows matching files touched at or above `min_touches` within `since_days`; use this to surface architecture review when churn concentrates in the same files.

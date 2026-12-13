@@ -51,7 +51,7 @@ routes{user_says,open}:
 
 1. Run stage 00's warm/cold router. Normal sessions use the bounded warm path; bootstrap, upgrades, host/tool changes, and failed prerequisites take the cold capability-profile path.
 2. Read the `status:` block, `pending_model_routes`, and `active_wayfinding_maps` in `.playbook-state.yml`. **Trust them; re-derive only when `status.computed_at` predates `last_updated` or the block is missing.**
-3. Resume the oldest resumable pending Plan route before proposing new work; show its saved model/runner and exact current-tab, sidecar, or Conductor handoff action. If a portable pickup brief is supplied, reconcile its branch, revision, tracker, evidence, dependencies, budgets, and gates first; it never replaces current-state checks or fresh verification. Then surface the oldest open Wayfinder map — offer `/wayfinder {locator}` and wait for the human to invoke it; finishing an in-flight feature ranks first (`/whats-next` defines the full order). Otherwise raise `nudge` items as a one-line PS and `insist` items before new work, then route the request.
+3. Follow `/whats-next` Step 5. Address `insist` items first, then the oldest pending feature closeout, oldest resumable pending Plan route, active feature work and oldest open Wayfinder map. Show the saved Plan model/runner and exact current-tab, sidecar or Conductor handoff action. Offer `/wayfinder {locator}` and wait for the human to invoke it. Surface nudges after those priorities. If a portable pickup brief is supplied, reconcile its branch, revision, tracker, evidence, dependencies, budgets and gates first. It never replaces current-state checks or fresh verification.
 
 ## Session start (project not yet bootstrapped)
 
@@ -62,7 +62,7 @@ Missing `.playbook-state.yml` means not bootstrapped (the file states this expli
 ```
 files{path,role}:
   .playbook-state.yml,      counters, timestamps, status block; stages + /whats-next update it
-  playbook-cadences.yml,    cadence rules (thresholds); tuned at retro, read rarely
+  playbook-cadences.yml,    cadence rules and event triggers, tuned at retro
   planning/STATUS.md,       index of active features + open Wayfinder maps ("0 active features" is definitive)
   planning/{slug}/,         one folder per in-flight feature (spec, slices, notes)
   archive/STATUS.md,        count of shipped features; do NOT read archive contents
@@ -110,7 +110,7 @@ Empty-state rule: a `STATUS.md` saying "0 active features" is an answer, not an 
 
 Project model defaults: user-invoked `/ai-playbook-configure` provides guided
 or expert typed read/edit/preview/Apply for all four roles without launching.
-QA inherits Verify; Coordinator is display-only. Presentation, billing,
+QA inherits Verify unless explicitly overridden. Coordinator is display-only. Presentation, billing,
 personal defaults and named presets stay local. Loading edits only a draft;
 Apply preference saves reusable data only, while explicit project Apply uses
 paired recovery when both destinations change. New projects seed only through

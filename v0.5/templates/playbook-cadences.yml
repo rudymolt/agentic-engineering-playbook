@@ -86,9 +86,9 @@ cadences:
         - "**/payments/**"
         - "**/sessions/**"
         - "**/api/public/**"
-    action: security pass from stage 08 (compatibility-gated tool or manual route)
+    action: independent stage 08 security pass with extended coverage
     stage: 08-review
-    rationale: Auth, payments, sessions, and public endpoints are the highest-blast-radius surfaces. Always run STRIDE + OWASP Top 10 review before merge without transferring transaction ownership.
+    rationale: Auth, sessions, payments, user data and public endpoints require extended review even outside these paths. Always run STRIDE + OWASP Top 10 review before merge without transferring transaction ownership.
     severity: insist
 
   - id: design-review-on-ui-pr

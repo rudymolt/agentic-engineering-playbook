@@ -12,6 +12,7 @@ from .canonical import digest
 from .interim import validate_record
 from .interim_coordinator import InterimDispatchError, _append, _at, _handback, _limit, _observed, _receipt, _task
 from .interim_identity import operation_identities
+from .interim_routes import configured_route
 from .interim_worker_limits import cancel_expired
 from .interim_semantics import _expected_id, restack_bound_verify_task, validate_worker_result
 from .interim_stack import StackPolicyError, _final_operation_id, _final_phase_evidence, _final_review_evidence, _review_task
@@ -30,16 +31,18 @@ def _intent(record, operation_id, phase, slice_id, task, now, **context):
     return {"id": operation_id, "phase": phase, "slice": slice_id, "task": deepcopy(task),
             **operation_identities(record["approval"]["run_id"], operation_id, phase),
             "status": "intent", "issued_at": _at(now), "elapsed_seconds": 0,
-            "route": {key: record["approval"]["routes"]["verify"][key] for key in ("model", "effort")}, **deepcopy(context)}
+            "route": configured_route(record["approval"]["routes"], {"phase": phase}), **deepcopy(context)}
 
 
 def _final_runtime(record, operation, receipt):
     """New dispatched final workers carry the same bounded runtime proof as Verify."""
     runtime = receipt.get("runtime")
-    route = record["approval"]["routes"]["verify"]
+    route = configured_route(record["approval"]["routes"], {"phase": operation["phase"]})
     tasks = operation["task"]["tasks"]
     if not isinstance(runtime, dict) or set(runtime) != {"model", "effort", "runner", "permissions"}:
         raise StackPolicyError("final worker lacks its complete approved runtime")
+    if operation["phase"] == "stack-final-qa" and "qa" in record["approval"]["routes"] and runtime["permissions"] != "read-only":
+        raise StackPolicyError("QA override requires a read-only worker")
     if any(runtime.get(key) != route[key] for key in ("model", "effort")) or any({key: runtime[key] for key in ("runner", "permissions")} != task["runtimes"]["verify"] for task in tasks):
         raise StackPolicyError("final worker runtime differs from approved Verify route/tasks")
     limits = operation["task"]["limits"]
@@ -183,6 +186,8 @@ def final_review(coordinator, snapshot, adapter):
         return _advance(coordinator, snapshot, prior, adapter)
     tasks = [_review_task(record, entry)[0] for entry in entries]
     evidence = {}
+    if "qa" in record["approval"]["routes"] and any(task["runtimes"]["verify"]["permissions"] != "read-only" for task in tasks):
+        raise StackPolicyError("QA override requires read-only Verify permissions")
     for kind in ("qa", "ci", "review"):
         phase = "stack-final-" + kind
         operation_id = _final_operation_id(record, "cross-slice-review" if kind == "review" else "final-" + kind, candidates, bound_inputs=True)
@@ -205,6 +210,8 @@ def validate_dispatch(record):
     """Validate new final intents and historical results from frozen review inputs."""
     from .interim_stack import _entry, _review_binding, _slice_map
     for operation in record["usage"]["operations"]:
+        if operation["phase"] == "stack-final-qa" and "qa" in record["approval"]["routes"] and "final_context" not in operation:
+            raise StackPolicyError("QA override requires bound review inputs and runtime evidence")
         if operation["phase"] not in FINAL_PHASES or "final_context" not in operation:
             continue  # Legacy fixture evidence is still checked by finalise.
         context = operation["final_context"]
@@ -222,7 +229,11 @@ def validate_dispatch(record):
         expected_id = _final_operation_id(projected, kind, candidates, bound_inputs=True)
         identities = operation_identities(record["approval"]["run_id"], expected_id, operation["phase"])
         tasks = [_review_task(projected, entry)[0] for entry in context]
-        if operation["id"] != expected_id or operation["slice"] != "stack" or operation.get("candidates") != candidates or operation.get("task") != _final_task(expected_id, tasks) or operation.get("route") != {key: record["approval"]["routes"]["verify"][key] for key in ("model", "effort")} or any(operation[key] != value for key, value in identities.items()):
+        expected_route = configured_route(record["approval"]["routes"], {"phase": operation["phase"]})
+        if (operation["id"] != expected_id or operation["slice"] != "stack"
+                or operation.get("candidates") != candidates or operation.get("task") != _final_task(expected_id, tasks)
+                or operation.get("route") != expected_route
+                or any(operation[key] != value for key, value in identities.items())):
             raise StackPolicyError("final worker intent differs from its immutable reviewed inputs")
         receipt = operation.get("receipt")
         if operation["status"] in {"result", "reconciled"}:

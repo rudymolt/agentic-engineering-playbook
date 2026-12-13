@@ -34,10 +34,17 @@ class ParallelVerificationTests(unittest.TestCase):
                 expected = delivery if jobs == 1 else (*delivery, "--jobs", "3")
                 self.assertEqual(calls, [expected])
 
+    def test_benchmark_tests_run_outside_timed_edition_command(self):
+        workflow = (ROOT / ".github/workflows/playbook-ci.yml").read_text()
+        edition = workflow.split("  edition:", 1)[1].split("  delivery:", 1)[0]
+        self.assertIn("run: python3 -m unittest discover -s bench", edition)
+        self.assertNotIn('"-s", "bench"', (ROOT / "v0.5/scripts/verify-playbook.py").read_text())
+
     def test_file_shards_match_the_whole_public_suite(self):
         directory = ROOT / "v0.5/scripts"
         files = test_files(directory)
         self.assertTrue(files)
+        self.assertEqual(files[0], "test_conductor_setup.py")
         self.assertEqual(len(files), len(set(files)))
         loader = unittest.TestLoader()
         whole = loader.discover(str(directory), pattern="test_*.py").countTestCases()

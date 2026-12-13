@@ -664,3 +664,14 @@ support claims. A newer local choice never implicitly advances the Cloud pin.
 Review launcher compatibility at the same maintenance/adoption checkpoints.
 Export a refreshed launcher to a separate path, preserve customized bytes, and
 requalify the affected public interface before deliberately replacing it.
+
+## Shipping after a host change
+
+Adapter revision 4 marks managed shipping skills as user-invoked on both
+hosts. Preview changes to older installations and preserve local edits through
+the existing adoption and recovery flow. The host prompt points to stage 10 without naming another skill.
+A restored revision can have earlier invocation defaults. Recovery reports
+the restored policy and flags the manual fallback for legacy adapters. Apply the [stage 10 ownership check](../10-process/10-ship-and-deploy.md#1-release-engineer-and-command-ownership)
+on every host. Do not run upstream uninstall against a managed tree. Even a
+generated file can contain user customisations. Keep design setup disabled
+when the account home is missing or relative on older installations.

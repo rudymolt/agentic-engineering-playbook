@@ -1,4 +1,5 @@
 """Setup composition through the public launcher, in disposable projects/homes."""
+import errno
 import hashlib
 import json
 import os
@@ -22,7 +23,9 @@ def snapshot(root):
             for p in root.rglob('*')}
 
 
-class ConductorSetupTest(unittest.TestCase):
+class SetupFixture(unittest.TestCase):
+    """One release per suite and an independent writable clone per test."""
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -39,14 +42,26 @@ class ConductorSetupTest(unittest.TestCase):
                     'GIT_CONFIG_VALUE_0': PUBLIC}
         for name in ('CONDUCTOR_WORKSPACE_NAME', 'CONDUCTOR_WORKSPACE_ID'):
             self.env.pop(name, None)
-        shutil.copytree(ROOT / 'v0.5', self.source / 'v0.5',
+        self.run_command(['git', 'clone', '-q', '--no-hardlinks', str(self.seed), str(self.source)])
+        for args in (('remote', 'remove', 'origin'), ('config', 'user.name', 'Fixture'),
+                     ('config', 'user.email', 'fixture@users.noreply.github.com')):
+            self.run_command(['git', '-C', str(self.source), *args])
+
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.seed = Path(temporary.name)
+        env = {**os.environ, 'HOME': temporary.name, 'GIT_CONFIG_NOSYSTEM': '1',
+               'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_COUNT': '0'}
+        shutil.copytree(ROOT / 'v0.5', cls.seed / 'v0.5',
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        shutil.copy2(ROOT / 'LICENSE', self.source / 'LICENSE')
+        shutil.copy2(ROOT / 'LICENSE', cls.seed / 'LICENSE')
         for args in (('init', '-q'), ('config', 'user.name', 'Fixture'),
                      ('config', 'user.email', 'fixture@users.noreply.github.com'),
                      ('add', '.'), ('commit', '-qm', 'Synthetic reviewed release'),
-                     ('tag', '-a', 'v0.5.999', '-m', 'Synthetic release')):
-            self.run_command(['git', '-C', str(self.source), *args])
+                     ('tag', '-a', 'v0.5.999', '-m', 'Synthetic release'), ('repack', '-adq')):
+            subprocess.run(['git', '-C', str(cls.seed), *args], check=True, env=env, timeout=45)
 
     def run_command(self, command, *, env=None, cwd=None, code=0):
         run = subprocess.run(command, env=env or self.env, cwd=cwd or self.root,
@@ -78,6 +93,17 @@ class ConductorSetupTest(unittest.TestCase):
         plan = json.loads(next(line.split(': ', 1)[1] for line in preview.stdout.splitlines()
                                if line.startswith('Skill inventory adoption: ')))
         self.run_command([*bootstrap, '--inventory-revision', plan['inventory_revision'], '--apply'])
+
+
+class ConductorSetupTest(SetupFixture):
+    def test_release_fixture_cannot_modify_seed_or_share_objects(self):
+        self.assertFalse((self.source / "LICENSE").samefile(self.seed / "LICENSE"))
+        self.run_command(["git", "-C", str(self.source), "tag", "-d", "v0.5.999"])
+        self.run_command(["git", "-C", str(self.seed), "rev-parse", "v0.5.999"])
+        self.assertFalse((self.source / ".git/objects/info/alternates").exists())
+        for entry in (self.source / ".git/objects").rglob("*"):
+            if entry.is_file():
+                self.assertEqual(entry.stat().st_nlink, 1)
 
     def test_explicit_gstack_adoption_replays_only_in_cloud_and_reports_incomplete_offline(self):
         self.adopt('--adopt-gstack')
@@ -312,10 +338,17 @@ class ConductorSetupTest(unittest.TestCase):
         record = next(s for s in state.read_text().splitlines() if s.startswith('skill_provisioning:'))
         command = [sys.executable, '-B', str(self.source / 'v0.5/scripts/upgrade-project.py'),
                    str(self.project), '--adopt-skills', '--conductor-setup']
+        # Privileged Linux qualification can override mode 0444. Drop those
+        # capabilities in the CLI subprocess so the write really does fail.
+        if sys.platform == 'linux' and os.access(settings, os.W_OK):
+            command = ['setpriv', '--bounding-set=-all', '--inh-caps=-all',
+                       '--ambient-caps=-all', *command]
         preview = self.run_command([*command, '--plan'])
         plan = json.loads(next(line.split(': ', 1)[1] for line in preview.stdout.splitlines()
                                if line.startswith('Skill inventory adoption: ')))
-        self.run_command([*command, '--apply-safe', '--inventory-revision', plan['inventory_revision']], code=2)
+        failed = self.run_command(
+            [*command, '--apply-safe', '--inventory-revision', plan['inventory_revision']], code=2)
+        self.assertRegex(failed.stdout, rf'\[Errno {errno.EACCES}\].*settings\.toml')
         self.assertEqual(snapshot(settings.parent), before)
         self.assertEqual(launcher.read_bytes(), launcher_before)
         self.assertIn(record, state.read_text())

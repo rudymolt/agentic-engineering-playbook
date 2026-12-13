@@ -84,6 +84,50 @@ class ManagedInvocationTest(unittest.TestCase):
             self.assertIn(b'manual static-review procedure', notice)
             self.assertNotIn(b'Run the original workflow', notice)
 
+    def test_shipping_requires_explicit_invocation_across_host_layouts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp).resolve()
+            build = target / 'payload/build'
+            codex = build / '.agents/skills'
+            (build / 'ship').mkdir(parents=True)
+            (codex / 'gstack-ship/agents').mkdir(parents=True)
+            (build / 'LICENSE').write_text('MIT License')
+            (codex / 'gstack-ship/agents/openai.yaml').write_text('interface:\n  default_prompt: "Use $gstack-ship"\npolicy:\n  allow_implicit_invocation: true\n')
+            for declared in ('ship', 'gstack-ship'):
+                head = f'---\nname: {declared}\ndescription: Release engineer\n---\n'
+                for path in (build / 'ship', codex / 'gstack-ship'):
+                    (path / 'SKILL.md').write_text(head)
+                row = {'invocation': 'model', 'claude': gstack_package.endpoint(build, 'ship'),
+                       'codex': gstack_package.endpoint(codex, 'gstack-ship')}
+                record = {'source_files': {}, 'package': 'gstack', 'commit': 'fixture', 'version': 'fixture',
+                          'skills': {'ship': row}}
+                for host in ('claude', 'codex'):
+                    outputs, rows = gstack_activation.materials(record, target, host)
+                    files = outputs[row[host]['directory']]
+                    self.assertEqual(rows[0]['invocation'], 'user')
+                    self.assertEqual(rows[0]['declared_name'], declared)
+                    self.assertEqual(rows[0]['discovery'], 'unverified')
+                    self.assertIn(b'allow_implicit_invocation: false', files['agents/openai.yaml'])
+                    if host == 'claude':
+                        self.assertIn(b'disable-model-invocation: true', files['SKILL.md'])
+                    self.assertIn(b'manual stage 10', files['SKILL.md'])
+                    self.assertNotIn(b'$gstack-ship', files['agents/openai.yaml'])
+                    self.assertIn(b'stage 10', files['agents/openai.yaml'])
+                    self.assertEqual(gstack_activation.shipping_invocation(files, host), 'user')
+                    legacy = {'SKILL.md': head.encode(), 'agents/openai.yaml': b'policy:\n  allow_implicit_invocation: true\n'}
+                    self.assertEqual(gstack_activation.shipping_invocation(legacy, host), 'model')
+
+    def test_competing_shipping_aliases_require_reconciliation(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch.object(Path, 'home', return_value=Path(tmp)):
+            root = Path(tmp)
+            for host, folder in (('codex', '.codex'), ('claude', '.claude')):
+                other = root / folder / 'skills/other/SKILL.md'
+                other.parent.mkdir(parents=True)
+                other.write_text('---\nname: gstack-ship\n---\n')
+                rows = [{'name': 'ship', 'declared_name': 'ship'}]
+                self.assertEqual(gstack_activation.duplicates(root / 'project', host, rows), [str(other)])
+
     def test_review_installs_and_reads_verified_checklist_on_both_hosts(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp).resolve()

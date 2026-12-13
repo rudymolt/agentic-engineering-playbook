@@ -26,7 +26,7 @@ def discover(request):
             "routes": [
                 {"model_id": "gpt-6.2-sol", "runner": "codex", "reasoning": "high", "roles": ["planning", "verification"]},
                 {"model_id": "gpt-6.2-sol", "runner": "codex", "reasoning": "medium", "roles": ["implementation"]},
-                {"model_id": "gpt-6-astra", "runner": "codex", "reasoning": "high", "roles": ["escalated_repair"]},
+                {"model_id": "gpt-6.3-astra", "runner": "codex", "reasoning": "high", "roles": ["escalated_repair"]},
                 {"model_id": "fixture-plan", "runner": "codex", "reasoning": "high", "roles": ["planning"]},
                 {"model_id": "fixture-build", "runner": "codex", "reasoning": "medium", "roles": ["implementation"]},
             ]}

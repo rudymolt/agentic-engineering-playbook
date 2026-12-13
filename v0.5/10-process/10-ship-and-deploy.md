@@ -35,13 +35,34 @@ planning folder, because **doc-close fires on feature ship, not slice ship**
 
 ## The sequence
 
-### 1. `/ship` — Release Engineer
+### 1. Release engineer and command ownership
+
+Start with explicit user intent from the menu above. Verify what the active
+host resolves before invoking any release workflow. Check the project and
+user skills, host commands, built-ins, selected version and the exact installed
+source against the reviewed installation record. Record the host, command,
+source digest and ownership result. A directory name or default prompt
+cannot establish ownership.
+
+| Observed route | Decision |
+| --- | --- |
+| A separately reviewed prefixed installation uniquely owns the resolved endpoint | Use `/gstack-ship` in Claude or `$gstack-ship` in Codex only within the approved scope. |
+| A reviewed legacy installation uniquely owns `/ship` | Use it only when the host confirms that no built-in, command or second skill shadows it. |
+| Missing command, competing aliases, changed source, unsupported version or unknown resolution | Use manual stage 10 below. Never guess which alias wins. |
+
+The pinned package declares `ship` in both host files even though its Codex
+directory is named `gstack-ship`. Newer versions can declare the prefixed name
+on both hosts. Recheck resolution after a host, package or settings change.
+Installation, implicit invocation settings and a green review grant no
+publication, merge or deployment authority.
+
+**Manual stage 10**
 
 Confirm the feature branch is based on current `main`, run tests, audit coverage, push, open PR.
 
 Commit messages and PR descriptions lead with the value or why, then the what. Never submit a bare file changelog. This reinforces the dependency rule: every new dependency is named and justified in the PR description.
 
-After `/ship` opens the PR, the human project owner reviews and merges it manually in GitHub. See `../50-how-to-write-code-with-ai.html` (interactive HTML — open in a browser) for the human-side workflow.
+After the PR opens, the human project owner reviews and merges it manually in GitHub. See `../50-how-to-write-code-with-ai.html` (interactive HTML — open in a browser) for the human-side workflow.
 
 An agent-authored PR body carries a short structured trail: risk assessment, what was tested (commands/flows), and findings fixed plus how each was verified — not just a summary.
 

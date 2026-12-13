@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import os
 import hashlib
 from pathlib import Path
 import subprocess
@@ -17,6 +18,11 @@ from skill_bindings import JobBindings, JOBS, AUTHORITY, fingerprint
 
 class PersonalPresetTests(unittest.TestCase):
     def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        isolated = patch.dict(os.environ, HOME=home.name)
+        isolated.start()
+        self.addCleanup(isolated.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)

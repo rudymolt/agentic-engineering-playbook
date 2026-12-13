@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "digest": "sha256:81e176af268bb24d39a246f2144e26d8220e2e0288ce432eb62152f598691b66",
+      "digest": "sha256:a5d136ab69f9800fa1ba9c9d38efdf246dddaf6b17bbf08556061748c961e326",
       "install_path": null,
       "source": "README.md"
     },
@@ -186,7 +186,7 @@
       "source": "contracts/generated/examples/question.json"
     },
     {
-      "digest": "sha256:d32238ab8cb2fb4326e6c7f210cb3c2fc8c57e7d5c11feed8e24471593b9e7eb",
+      "digest": "sha256:ec3b73aa476fcf03014ba8197da499d10335df769d065aa68ef2b131dd431a35",
       "install_path": "contracts/generated/examples/readiness-profile.json",
       "source": "contracts/generated/examples/readiness-profile.json"
     },
@@ -401,7 +401,7 @@
       "source": "contracts/generated/schemas/question.schema.json"
     },
     {
-      "digest": "sha256:90c0feb9d800283faad5d9f27edaac0b59a82fb15da36f637e41132f3f9f9d1f",
+      "digest": "sha256:ac65a90995cdcf626ebdd9b3911a43bb3259fbab78fcdd57f68eb619876ac5d7",
       "install_path": "contracts/generated/schemas/readiness-profile.schema.json",
       "source": "contracts/generated/schemas/readiness-profile.schema.json"
     },
@@ -436,17 +436,17 @@
       "source": "contracts/generated/schemas/verdict.schema.json"
     },
     {
-      "digest": "sha256:f8d82962b45f4fac374f96588a249d519897328b5afcddaf2595bfc2ee3a12d9",
+      "digest": "sha256:757e357c73ae4855ea75f4b27a51a2d595521c19c76339082a90bf7207cd2dbf",
       "install_path": "contracts/generated/spec-rule-index.yml",
       "source": "contracts/generated/spec-rule-index.yml"
     },
     {
-      "digest": "sha256:32641b95140a6388a68b7948be0fb9b0658cece348c7a2a9bc9e59831a3ae330",
+      "digest": "sha256:0ab95623f1766d3d32eaef68b310f32337070057b3e93d25a82e0ff6ee2abeae",
       "install_path": "contracts/generated/test-manifest.json",
       "source": "contracts/generated/test-manifest.json"
     },
     {
-      "digest": "sha256:efde154467d673dbcfda80061802a9f2ab4e3d2868601e5f1884fcb62eef9c19",
+      "digest": "sha256:05ff812c93af36421c84238f98719828c2f447f18fbe3d6f845fd8dc77debb57",
       "install_path": "contracts/registry.yml",
       "source": "contracts/registry.yml"
     },
@@ -456,7 +456,7 @@
       "source": "scripts/descriptor_delete.py"
     },
     {
-      "digest": "sha256:9b596bf64ca8a33ca702d84c8f6f6e0b2947f8dfb495ea776709f2259ffd4a6d",
+      "digest": "sha256:83a044e7edd2eb7e780ea1c852bca62347a32a76f52d3c63f93ab8a99293affe",
       "install_path": null,
       "source": "scripts/generate.py"
     },
@@ -526,7 +526,7 @@
       "source": "src/delivery_pilot/budget.py"
     },
     {
-      "digest": "sha256:ad587743048b473611019e5983179124938201218fedc0c8c6eed7c80e4b1617",
+      "digest": "sha256:16f728643c895ec933a43ccc38aa6365a1cb5d34a406f538fcc16e45bb8707cc",
       "install_path": "runtime/delivery_pilot/canonical.py",
       "source": "src/delivery_pilot/canonical.py"
     },
@@ -536,12 +536,12 @@
       "source": "src/delivery_pilot/checker.py"
     },
     {
-      "digest": "sha256:8f3eaa76817e01f8146b54db1582fece3557183707141d59e84e0378b17ed519",
+      "digest": "sha256:0633fdbe65483b91ea6d5ced6b784c4a238a7b236939148e414dfb1337dd1e2c",
       "install_path": "runtime/delivery_pilot/cloud.py",
       "source": "src/delivery_pilot/cloud.py"
     },
     {
-      "digest": "sha256:f66fd8cb022a3e384d1bd23eb743aeb59ac5d76d77a70fbad1092db8e8967f56",
+      "digest": "sha256:a5ecf55bcd2f36f37ce51f4b32c15a42626a1bac98dad1f64283fd4ed1747377",
       "install_path": "runtime/delivery_pilot/cloud_runner.py",
       "source": "src/delivery_pilot/cloud_runner.py"
     },
@@ -561,7 +561,7 @@
       "source": "src/delivery_pilot/continuation.py"
     },
     {
-      "digest": "sha256:b36ca004b4a21f770de52399ad7fa520e79a61b005311b1329f215d8f7f1c367",
+      "digest": "sha256:736223ba89af81c60a3cdf1ef6cc2f47e11f774ea7a600f79a908adc5b3b9e51",
       "install_path": "runtime/delivery_pilot/contracts.py",
       "source": "src/delivery_pilot/contracts.py"
     },
@@ -591,7 +591,7 @@
       "source": "src/delivery_pilot/interfaces.py"
     },
     {
-      "digest": "sha256:de8cb7acffc7d1ebde052063257f3a6913a70ef6c56a0a5de2e624164be40948",
+      "digest": "sha256:ad4c2c23784a6bae6f4e74254e2c5924920263abbfa318a5ad223b64a10d9206",
       "install_path": "runtime/delivery_pilot/interim.py",
       "source": "src/delivery_pilot/interim.py"
     },
@@ -601,7 +601,7 @@
       "source": "src/delivery_pilot/interim_advance.py"
     },
     {
-      "digest": "sha256:700c31661f942f63827589b6a5ce8d7b9ec9f7097057546fe41142c1f4c0d92a",
+      "digest": "sha256:9320e9f88b8322af2073a422ce833ed54af83bdc310310051600ad0d5555204d",
       "install_path": "runtime/delivery_pilot/interim_conductor_host.py",
       "source": "src/delivery_pilot/interim_conductor_host.py"
     },
@@ -656,7 +656,7 @@
       "source": "src/delivery_pilot/interim_repair_coordinator.py"
     },
     {
-      "digest": "sha256:e69fa879438a1eeb1167f839d1c70a9c77770da323042265000fba5de2001235",
+      "digest": "sha256:b0e39f858001bf43847b413e843ef56cc1df6141335fbf43f0f31a2f053bafd9",
       "install_path": "runtime/delivery_pilot/interim_routes.py",
       "source": "src/delivery_pilot/interim_routes.py"
     },
@@ -671,7 +671,7 @@
       "source": "src/delivery_pilot/interim_stack.py"
     },
     {
-      "digest": "sha256:655631f76e80b39037ece0fe938e0518a1ce07f18528d416c346afbcedcb692e",
+      "digest": "sha256:9219ac41b1e32583c18f8c5bef83df5e64842830da041a98683da301e95bc76e",
       "install_path": "runtime/delivery_pilot/interim_stack_dispatch.py",
       "source": "src/delivery_pilot/interim_stack_dispatch.py"
     },
@@ -701,7 +701,7 @@
       "source": "src/delivery_pilot/state.py"
     },
     {
-      "digest": "sha256:334daeab0983d217f91c6c91e7a3003c02f367820f7b78da4952aa3d2ac5c897",
+      "digest": "sha256:69a1baed79c4eef39d04446c420885700b12b35f8891100a09e67fc20ba7ced2",
       "install_path": "runtime/delivery_pilot/verification.py",
       "source": "src/delivery_pilot/verification.py"
     },
@@ -741,7 +741,7 @@
       "source": "tests/test_checker_monitor.py"
     },
     {
-      "digest": "sha256:d05f972e577796b33170c84eeff7ee2be5d1f96ee2885692c6a63f5c3841b174",
+      "digest": "sha256:56cf8351e8d3acd40000a0ad05b01bbf8a71c06f947907429a4381471c4c87ee",
       "install_path": null,
       "source": "tests/test_cloud.py"
     },
@@ -751,7 +751,7 @@
       "source": "tests/test_continuation.py"
     },
     {
-      "digest": "sha256:7f0cbc3b5ef34394b21b4707967f69328c34af63cfbc040f1146bb5c0b097e1b",
+      "digest": "sha256:d1e831264f6df301b5ecebfac6ae429176560cdebd6c6d533e1e96bbfcbee806",
       "install_path": null,
       "source": "tests/test_core.py"
     },
@@ -776,7 +776,7 @@
       "source": "tests/test_interim_coordinator.py"
     },
     {
-      "digest": "sha256:6f490229c0ce352f6e0da044e6f0a0a3ba653c32cf8b7b6c59c5be7c80d25801",
+      "digest": "sha256:6dfe60cfeb944a0da7c911e9bb7c2003aeead46d37721656b146895f1c90ffd8",
       "install_path": null,
       "source": "tests/test_interim_host_continuation.py"
     },
@@ -813,5 +813,5 @@
   ],
   "manifest_schema_version": 1,
   "manifest_self_rule": "pack_digest covers the complete non-manifest source inventory",
-  "pack_digest": "sha256:1c6eab93b5a166686cacee701ec8df87a2aeaa219ce1d6886cf92af25f5cfdbc"
+  "pack_digest": "sha256:c7bdc4be36bd554ee24e33aa1403be4f95a576a945d0153a1c8e5ed98f3c0078"
 }

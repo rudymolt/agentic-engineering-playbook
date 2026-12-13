@@ -47,7 +47,7 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertIn("planning: { model_id: gpt-6.2-sol, runner: codex, reasoning: high }", state)
             self.assertIn("implementation: { model_id: gpt-6.2-sol, runner: codex, reasoning: medium }", state)
             self.assertIn("verification: { model_id: gpt-6.2-sol, runner: codex, reasoning: high }", state)
-            self.assertIn("escalated_repair: { model_id: gpt-6-astra, runner: codex, reasoning: high,", state)
+            self.assertIn("escalated_repair: { model_id: gpt-6.3-astra, runner: codex, reasoning: high,", state)
             self.assertIn("no_ui: true", state)
             self.assertIn("prereqs_required: true", state)
             self.assertIn("retro: 2026-07-10", state)
@@ -241,6 +241,22 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertIn("Gitignore: add .playbook-routing/", completed.stdout)
             self.assertEqual(list(project.iterdir()), [])
 
+    def test_invalid_existing_cadences_withhold_stamp_until_repaired(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            cadences = project / "playbook-cadences.yml"
+            cadences.write_text("cadences:\n  - id: demo\n    type: bogus\n")
+            def install():
+                return bootstrap_project.bootstrap_project(
+                    project, PLAYBOOK_ROOT, project_name="Fixture", ui="no", ci="copy")
+            report = install()
+            self.assertTrue(any("cadences" in review for review in report.manual_reviews))
+            state = project / ".playbook-state.yml"
+            self.assertIn("playbook_version: null", state.read_text())
+            cadences.write_text((PLAYBOOK_ROOT / "v0.5/templates/playbook-cadences.yml").read_text())
+            self.assertEqual(install().manual_reviews, [])
+            self.assertIn("playbook_version: V0.5.0", state.read_text())
+
     def test_existing_project_content_is_preserved_and_blocks_certification(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "existing-project"
@@ -331,7 +347,7 @@ class ModelDefaultsUpgradeTest(unittest.TestCase):
                 migrated = upgrade_project.migrate_state(original, upgrade_project.UpgradeReport(), 0)
                 self.assertIn(upgrade_project.CURRENT_MODEL_DEFAULTS, migrated)
                 self.assertTrue(migrated.endswith(history))
-                self.assertIn("escalated_repair: { model_id: gpt-6-astra, runner: codex, reasoning: high,", migrated)
+                self.assertIn("escalated_repair: { model_id: gpt-6.3-astra, runner: codex, reasoning: high,", migrated)
                 self.assertEqual(migrated, upgrade_project.migrate_state(migrated, upgrade_project.UpgradeReport(), 0))
 
     def test_customized_defaults_and_historical_default_tuple_are_preserved(self):
@@ -415,6 +431,19 @@ class BootstrapProvenanceTest(unittest.TestCase):
                     relative,
                 )
             self.assertTrue((project / template_base.BASE_DIR / "README.md").exists())
+
+    def test_quoted_edition_and_blank_nested_fields(self):
+        state = 'playbook_version: "V0.5.0"  # current\ncustom:\n  retro:\n    policy: keep\nlast_run:\n  retro:\n  custom: keep\n'
+        self.assertEqual(bootstrap_project.state_version(state), "V0.5.0")
+        updated = bootstrap_project.replace_nested_state_scalar(state, "last_run", "retro", "2026-11-11", only_null=True)
+        self.assertIn("custom:\n  retro:\n    policy: keep", updated)
+        self.assertIn("  retro: 2026-11-11\n  custom: keep", updated)
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            bootstrap_project.bootstrap_project(project, PLAYBOOK_ROOT, project_name="Quoted", ui="no", ci="copy")
+            path = project / ".playbook-state.yml"
+            path.write_text(path.read_text().replace("playbook_version: V0.5.0", 'playbook_version: "V0.5.0"'))
+            self.assertEqual(upgrade_project.upgrade_project(project).manual_reviews, [])
 
     def test_fresh_bootstrap_is_already_current_for_same_day_upgrade(self):
         with tempfile.TemporaryDirectory() as tmp:

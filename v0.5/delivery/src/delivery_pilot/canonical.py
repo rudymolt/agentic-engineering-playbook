@@ -194,11 +194,22 @@ def _mapping_pair(content: str) -> tuple[str, str]:
 
 def _load_yaml_subset(text: str) -> Any:
     lines: list[tuple[int, str, int]] = []
+    started = ended = False
     for number, raw_line in enumerate(text.splitlines(), 1):
         clean = _commentless(raw_line).rstrip()
-        if not clean.strip() or clean.lstrip().startswith("---") or clean.lstrip().startswith("..."):
+        if not clean.strip():
             continue
-        prefix = clean[: len(clean) - len(clean.lstrip(" "))]
+        if re.match(r"^(?:---|\.\.\.)\s", clean):
+            raise CanonicalError(f"inline YAML document markers are unsupported at line {number}")
+        if ended or (clean == "---" and (started or lines)):
+            raise CanonicalError(f"expected a single YAML document at line {number}")
+        if clean == "---":
+            started = True
+            continue
+        if clean == "...":
+            ended = True
+            continue
+        prefix = clean[: len(clean) - len(clean.lstrip(" \t"))]
         if "\t" in prefix:
             raise CanonicalError(f"tabs are forbidden in YAML indentation at line {number}")
         lines.append((len(prefix), clean.lstrip(" "), number))
@@ -227,7 +238,7 @@ def _load_yaml_subset(text: str) -> Any:
                     value, index = parse_block(index + 1, lines[index + 1][0])
                     container.append(value)
                     continue
-                if ":" in rest and not rest.startswith(("{", "[", "'", '"')):
+                if re.search(r":(?:\s|$)", rest) and not rest.startswith(("{", "[", "'", '"')):
                     key, raw_value = _mapping_pair(rest)
                     item: dict[str, Any] = {}
                     if raw_value:

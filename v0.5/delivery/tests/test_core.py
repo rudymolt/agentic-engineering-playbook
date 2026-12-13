@@ -244,6 +244,18 @@ class CanonicalTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(CanonicalError):
                 load_strict(raw)
 
+    def test_yaml_preserves_reference_scalars_and_marker_like_keys(self) -> None:
+        raw = "---\n---new: kept\n...other: kept\nrefs:\n  - tracker:issue-42\n  - https://example.org\n...\n"
+        self.assertEqual(load_strict(raw), {"---new": "kept", "...other": "kept",
+                                           "refs": ["tracker:issue-42", "https://example.org"]})
+        self.assertEqual(load_strict("item: a:b"), {"item": "a:b"})
+
+    def test_yaml_rejects_tab_indents_and_multiple_documents(self) -> None:
+        for raw in ("a: b\n\tc: d", "a: b\n---\nc: d", "a: b\n...\nc: d",
+                    "a: b\n--- tracker:42", "a: b\n... more: bad"):
+            with self.subTest(raw=raw), self.assertRaises(CanonicalError):
+                load_strict(raw)
+
     def test_strict_yaml_supports_block_and_flow_forms(self) -> None:
         raw = b"""schema_version: 1
 feature: {slug: example, tracker_ref: TASK-000}
@@ -285,12 +297,13 @@ class RegistryTests(unittest.TestCase):
         self.assertTrue(required <= set(self.registry.schema_ids))
         self.assertEqual(2, self.registry.schema_version("envelope"))
         self.assertEqual(2, self.registry.schema_version("approval"))
+        self.assertEqual(2, self.registry.schema_version("readiness-profile"))
         self.assertEqual(2, self.registry.schema_version("launcher"))
         self.assertEqual(3, self.registry.schema_version("launcher-v3"))
         self.assertEqual(4, self.registry.schema_version("launcher-v4"))
         self.assertEqual(3, self.registry.schema_version("pilot-attempt"))
         self.assertEqual(4, self.registry.schema_version("pilot-observation"))
-        self.assertTrue(all(self.registry.schema_version(name) == 1 for name in required - {"envelope", "approval", "launcher", "launcher-v3", "launcher-v4", "pilot-attempt", "pilot-observation"}))
+        self.assertTrue(all(self.registry.schema_version(name) == 1 for name in required - {"readiness-profile", "envelope", "approval", "launcher", "launcher-v3", "launcher-v4", "pilot-attempt", "pilot-observation"}))
 
     def test_examples_validate_and_unknown_values_fail_closed(self) -> None:
         for schema_id in self.registry.schema_ids:
