@@ -199,6 +199,7 @@ counters:
   slices_open: -1
 active_features:
   - slug: {feature-slug}
+    slices_open: -1      # decrement this feature and the aggregate once per shipped slice
     status: in-flight       # in-flight from the first slice onward (idempotent — set it if not already set)
 ```
 

@@ -7,6 +7,7 @@ Read [the totals](TOTAL-RUNTIME.md) alongside [the review ledger](REVIEW-LEDGER.
 
 For a selected completed run, get its edition and delivery job IDs from GitHub.
 Confirm both jobs succeeded and delivery actually ran the full K4.1 command.
+For parallel jobs, prepare the reviewed inventory described below for that exact head.
 Use the connected GitHub tool to download each job log, or use the CLI:
 
 ```sh
@@ -16,6 +17,7 @@ gh run view RUN_ID --log --job DELIVERY_JOB_ID > .context/runtime-logs/delivery.
 python3 bench/collect_ci_runtime.py collect \
   --edition-log .context/runtime-logs/edition.log \
   --delivery-log .context/runtime-logs/delivery.log \
+  --suite-manifest bench/test-runtime/manifests/FULL_HEAD_SHA.json \
   --repository OWNER/REPOSITORY \
   --head-sha FULL_HEAD_SHA --run-id RUN_ID \
   --edition-job-id EDITION_JOB_ID --delivery-job-id DELIVERY_JOB_ID \
@@ -32,6 +34,11 @@ logs and the job/step-prefixed `gh run view --log` format are supported. It reje
 partial commands, failed/skipped unittest groups, missing success markers,
 unexpected group counts, mismatched checkouts and conflicting duplicate run IDs.
 Legacy commands keep the default of one edition group and 15 delivery groups.
+The edition job also tests benchmark tooling in a separate step. Keep those
+counts outside the timed edition command. For new parallel manifests use
+`parallel_verification.test_files` on the checked-out scripts directory to
+capture the actual scheduling order, including long fixtures queued first.
+
 Commands with the reviewed `--jobs N` suffix (1–4) require `--suite-manifest`:
 a JSON inventory bound to the exact head, with ordered module names and expected
 execution counts for each suite. Parallel runs must contain exactly one schedule,
@@ -99,7 +106,7 @@ A new head requires a freshly reviewed manifest; copying an old head field or
 inferring expected counts from the log under admission is not verification.
 
 To prepare an inventory without a timing run, inspect the exact revision in an
-isolated source checkout. Enumerate edition `test_*.py` files in sorted order and
+isolated source checkout. Use that revision’s `parallel_verification.test_files` order and
 read delivery `verify.py`'s `SETS["K4.1"]`. For each module, use a fresh Python
 process with `unittest.TestLoader().discover(directory, pattern=module)`, require
 no loader errors, and call `countTestCases()` without running the suite. Review

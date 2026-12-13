@@ -16,6 +16,9 @@ COMMANDS = {
     "edition": "python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery",
     "delivery": 'sudo "$(command -v python3)" v0.5/delivery/scripts/verify.py --set K4.1',
 }
+# Retain the original command for historical logs. Current CI also pins
+# setup-python on PATH for the privileged runner's child processes.
+DELIVERY_WITH_PATH = 'sudo env "PATH=$pythonLocation/bin:$PATH" "$pythonLocation/bin/python3" v0.5/delivery/scripts/verify.py --set K4.1'
 MARKERS = {"edition": "Playbook release-readiness checks passed.",
            "delivery": "V0.5 delivery K4.1 checks passed."}
 
@@ -45,7 +48,11 @@ def parse_job(raw, suite, head_sha, expected_groups, *, suite_manifest=None):
     lines = [(m[1], m[2]) for line in raw.splitlines() if (m := STAMP.match(line))]
     if not lines:
         raise ValueError("timestamped GitHub job log required")
-    pattern = re.compile(re.escape("##[group]Run " + COMMANDS[suite]) + r"(?: --jobs ([1-4]))?$")
+    allowed = [COMMANDS[suite]]
+    if suite == "delivery":
+        allowed.append(DELIVERY_WITH_PATH)
+    prefixes = "|".join(re.escape("##[group]Run " + command) for command in allowed)
+    pattern = re.compile(r"(?:" + prefixes + r")(?: --jobs ([1-4]))?$")
     commands = [(stamp, text, match) for stamp, text in lines if (match := pattern.fullmatch(text))]
     starts = [stamp for stamp, _, _ in commands]
     ends = [stamp for stamp, text in lines if text == MARKERS[suite]]
@@ -83,7 +90,7 @@ def parse_job(raw, suite, head_sha, expected_groups, *, suite_manifest=None):
             target.add(number)
         match = SUMMARY.fullmatch(text)
         if match:
-            following = next((t for _, t in body[index + 1:] if t.strip()), "")
+            following = next((body[i][1] for i in range(index + 1, len(body)) if body[i][1].strip()), "")
             if following != "OK":
                 raise ValueError(f"{suite}: failed/skipped/ambiguous unittest group")
             group = {"executions": int(match[1]), "test_seconds": float(match[2])}

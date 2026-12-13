@@ -27,6 +27,7 @@ COMMANDS = (
     (sys.executable, "v0.5/scripts/check-md-conventions.py"),
     (sys.executable, "v0.5/scripts/check-skill-metadata.py"),
     (sys.executable, "v0.5/scripts/check-links.py"),
+    (sys.executable, "v0.5/scripts/check-glossary.py", "check-adr", "docs/adr"),
     (sys.executable, "v0.5/scripts/check-public-content.py"),
     (sys.executable, "v0.5/scripts/generate-status.py", "--check"),
     (sys.executable, "v0.5/scripts/generate-upstream-inventory.py", "--check"),

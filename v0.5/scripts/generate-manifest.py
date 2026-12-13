@@ -32,12 +32,12 @@ def inventory() -> list[dict]:
     return entries
 
 
-def render() -> bytes:
+def render(files: list[dict] | None = None) -> bytes:
     value = {
         "schema_version": 1,
         "edition": "V0.5.0",
         "self_rule": "MANIFEST.json is excluded; every other regular edition file is digest-bound",
-        "files": inventory(),
+        "files": inventory() if files is None else files,
     }
     return json.dumps(value, indent=2, sort_keys=True).encode() + b"\n"
 
@@ -46,15 +46,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    expected = render()
+    files = inventory()
+    expected = render(files)
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_bytes() != expected:
             print("V0.5 MANIFEST.json is stale; regenerate it with generate-manifest.py")
             return 1
-        print(f"V0.5 manifest verified: {len(inventory())} digest-bound files.")
+        print(f"V0.5 manifest verified: {len(files)} digest-bound files.")
         return 0
     OUTPUT.write_bytes(expected)
-    print(f"Wrote {OUTPUT} with {len(inventory())} digest-bound files.")
+    print(f"Wrote {OUTPUT} with {len(files)} digest-bound files.")
     return 0
 
 

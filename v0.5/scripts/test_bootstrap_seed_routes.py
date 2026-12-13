@@ -140,6 +140,21 @@ class BootstrapSeedRouteTests(unittest.TestCase):
                         self.routes = routes
                         self.intact(personal)
 
+    def test_apply_rejects_disappeared_seed_before_initializing_project(self):
+        target = self.root / "new"
+        self.save(False)
+        revision = self.preview(target, False)["seed_revision"]
+        (self.local / "preferences.json").unlink()
+        for extra in ([], ["--preferences-dir", str(self.local)]):
+            command = [sys.executable, str(Path(__file__).with_name("bootstrap-project.py")),
+                       str(target), "--playbook-path", str(Path(__file__).resolve().parents[2]),
+                       "--project-name", "Fixture", "--ui", "no", "--ci", "copy",
+                       "--apply", "--seed-revision", revision, *extra]
+            result = subprocess.run(command, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("seed_revision", result.stderr)
+            self.assertFalse(target.exists())
+
     def test_cli_preview_and_approved_publication_preserve_reusable_values(self):
         adapter = self.root / "adapter.py"
         adapter.write_text(

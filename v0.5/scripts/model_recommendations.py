@@ -7,12 +7,15 @@ from html.parser import HTMLParser
 import json
 import math
 import hashlib
+import os
+import ssl
+import sys
 from pathlib import Path
 import re
 import unicodedata
 from urllib.parse import urlparse
 from urllib.error import URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 
 SOURCES = (
@@ -27,6 +30,22 @@ LIMITATIONS = "Provider guidance is not account availability or project verifica
 
 REVIEWED_GUIDANCE = Path(__file__).resolve().parent.parent / "model-guidance.json"
 GUIDANCE_KEYS = {"model_id", "provider", "label", "tasks", "risks", "source_url", "heading", "paragraph", "link", "reviewed_at"}
+STRUCTURED_KEYS = (GUIDANCE_KEYS - {"paragraph"}) | {"shape", "paragraph_sha256", "summary"}
+# The edition orders only already eligible routes. Prices and launch authority
+# are independent of these task preferences.
+SOL, ASTRA = "gpt-6.2-sol", "gpt-6.3-astra"
+SONNET, OPUS = "claude-sonnet-5-5", "claude-opus-5-5"
+PREFERENCES = {
+    "coding": (SOL, SONNET, ASTRA, OPUS),
+    "analysis": (SOL, SONNET, ASTRA, OPUS, "claude-fable-5-2"),
+    "review": (SOL, SONNET, ASTRA, OPUS),
+    "complex": (ASTRA, OPUS, "claude-fable-5-2"),
+    "visual": ("gpt-6.1-terra", SONNET, OPUS),
+    "writing": ("gpt-6.1-terra", SOL, SONNET),
+    "structured": ("gpt-6-luna", "claude-haiku-5-5"),
+}
+
+
 GUIDANCE_SOURCES = {"openai": SOURCES[0], "anthropic": SOURCES[3]}
 # Markup that removes, strikes or quotes text never confirms a provider statement.
 UNASSERTED = frozenset({"del", "s", "strike", "blockquote", "q"})
@@ -51,13 +70,19 @@ def validate_reviewed_guidance(entries):
         raise ValueError("Reviewed guidance must be a list of entries.")
     seen, labels = set(), set()
     for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != GUIDANCE_KEYS:
-            raise ValueError("Reviewed guidance entries require exactly: " + ", ".join(sorted(GUIDANCE_KEYS)))
+        if not isinstance(entry, dict) or set(entry) not in (GUIDANCE_KEYS, STRUCTURED_KEYS):
+            raise ValueError("Expected a reviewed paragraph or a complete structured source record.")
+        if "shape" in entry:
+            shapes = {"openai": ("model_card", "linked_paragraph"), "anthropic": ("matrix_row",)}
+            if (entry["shape"] not in shapes.get(entry["provider"], ())
+                    or not isinstance(entry["paragraph_sha256"], str)
+                    or not re.fullmatch("[a-f0-9]{64}", entry["paragraph_sha256"])):
+                raise ValueError("Invalid reviewed source shape or digest.")
         if (not isinstance(entry["model_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", entry["model_id"])
                 or GUIDANCE_SOURCES.get(entry["provider"]) != entry["source_url"]
-                or not isinstance(entry["tasks"], list) or not entry["tasks"] or not set(entry["tasks"]) <= {"coding", "analysis"}
+                or not isinstance(entry["tasks"], list) or not entry["tasks"] or not set(entry["tasks"]) <= PREFERENCES.keys()
                 or not isinstance(entry["risks"], list) or "ordinary" not in entry["risks"] or not set(entry["risks"]) <= {"ordinary", "high"}
-                or any(not isinstance(entry[key], str) or not rendered_text([entry[key]]) for key in ("label", "heading", "paragraph"))
+                or any(not isinstance(entry[key], str) or not rendered_text([entry[key]]) for key in ("label", "heading", "summary" if "shape" in entry else "paragraph"))
                 or not isinstance(entry["link"], str) or not entry["link"].startswith("/")
                 or entry["provider"] == "openai" and entry["link"] != "/api/docs/models/" + entry["model_id"]
                 or entry["provider"] == "anthropic" and not entry["link"].startswith("/docs/")
@@ -93,6 +118,10 @@ def rendered_text(parts):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def reviewed_text(entry):
+    return rendered_text([entry["summary"] if "shape" in entry else entry["paragraph"]])
+
+
 def entry_fingerprint(entry):
     """Bind confirmation to every field of the complete reviewed entry."""
     return hashlib.sha256(json.dumps(entry, sort_keys=True, separators=(',', ':'), ensure_ascii=False,
@@ -106,7 +135,7 @@ def matches_reviewed_guidance(record, entries):
     return any(record.get('entry_fingerprint') == entry_fingerprint(entry)
                and all(record.get(key) == entry[key] for key in
                    ("model_id", "provider", "label", "tasks", "risks", "source_url", "reviewed_at"))
-               and record.get("text") == rendered_text([entry["paragraph"]]) for entry in entries)
+               and record.get("text") == reviewed_text(entry) for entry in entries)
 
 
 class OfficialRedirect(HTTPRedirectHandler):
@@ -157,10 +186,11 @@ SPECIAL = SCOPED_ENDS | TABLE_STRUCTURE | RAW_TEXT | NONRENDERED | {
 class Node:
     """Minimal element tree: reviewed text is located by heading and block, not by prose."""
 
-    __slots__ = ("tag", "parent", "href", "children", "_block", "ambiguous", "forbidden_descendant")
+    __slots__ = ("tag", "parent", "href", "anchor", "children", "_block", "ambiguous", "forbidden_descendant")
 
     def __init__(self, tag, parent, href=None, ambiguous=False):
         self.tag, self.parent, self.href, self.children, self._block = tag, parent, href, [], None
+        self.anchor = None
         self.ambiguous = ambiguous
         self.forbidden_descendant = False
 
@@ -252,14 +282,70 @@ def page_units(root):
     return units
 
 
+def matches_text(entry, text):
+    if "shape" in entry:
+        return hashlib.sha256(text.encode()).hexdigest() == entry["paragraph_sha256"]
+    return text == reviewed_text(entry)
+
+
+def confirms_card(entry, section):
+    for unit in section:
+        if unit.render(own=True) != entry["label"]:
+            continue
+        node = unit.parent
+        while node and node.tag != "a":
+            node = node.parent
+        if node and node.href == entry["link"] and node.asserted() and matches_text(entry, node.render()):
+            return True
+    return False
+
+
+def confirms_matrix(entry, heading, section):
+    """Bind the exact recommendation to the provider's model column and section."""
+    if not heading.anchor or entry["link"] != urlparse(entry["source_url"]).path + "#" + heading.anchor:
+        return False
+    headers = ["When you need...", "Consider starting with...", "Example use cases"]
+    if len(section) < 7 or section[0].tag != "p" or not section[0].asserted():
+        return False
+    columns = section[1:4]
+    if [cell.render() for cell in columns] != headers:
+        return False
+    header = columns[0].parent
+    if header.tag != "tr" or any(cell.tag != "th" or cell.parent is not header or not cell.asserted() for cell in columns):
+        return False
+    table = header.parent.parent
+    if header.parent.tag != "thead" or table.tag != "table":
+        return False
+    for index in range(4, len(section), 3):
+        cells = section[index:index + 3]
+        row = cells[0].parent
+        if (len(cells) != 3 or row.tag != "tr" or row.parent.tag != "tbody" or row.parent.parent is not table
+                or any(cell.tag != "td" or cell.parent is not row or not cell.asserted() for cell in cells)
+                or len([node for node in row.children if isinstance(node, Node)]) != 3):
+            return False
+        values = [cell.render() for cell in cells]
+        if values[1] == entry["label"] and matches_text(entry, " | ".join(values)):
+            return True
+    return False
+
+
 def confirms(entry, units):
-    """The reviewed heading is immediately followed by a leaf block holding exactly the reviewed paragraph and model link."""
-    heading, paragraph = rendered_text([entry["heading"]]), rendered_text([entry["paragraph"]])
+    """Confirm only a reviewed statement in its original provider structure."""
+    heading = rendered_text([entry["heading"]])
     for index, unit in enumerate(units[:-1]):
+        if not (unit.tag in HEADINGS and unit.render() == heading and unit.asserted()):
+            continue
+        if entry.get("shape") in {"model_card", "matrix_row"}:
+            end = index + 1
+            while end < len(units) and units[end].tag not in HEADINGS:
+                end += 1
+            section = units[index + 1:end]
+            if entry["shape"] == "model_card":
+                return confirms_card(entry, section)
+            return confirms_matrix(entry, unit, section)
         block = units[index + 1]
-        if (re.fullmatch(r"h[1-6]", unit.tag) and unit.render() == heading and unit.asserted()
-                and not re.fullmatch(r"h[1-6]", block.tag) and block.asserted()
-                and not any(node.block() for node in block.elements()) and block.render() == paragraph
+        if (block.tag not in HEADINGS and block.asserted()
+                and not any(node.block() for node in block.elements()) and matches_text(entry, block.render())
                 and any(node.tag == "a" and node.href == entry["link"] for node in block.elements())):
             return True
     return False
@@ -563,6 +649,7 @@ class Page(HTMLParser):
         # affected character data retains its own ambiguity below.
         node = Node(tag, self.node, attributes.get("href"),
                     len(attributes) != len(attrs) or tag in INLINE and self.formatting_ambiguous())
+        node.anchor = attributes.get("id")
         self.node.children.append(node)
         if tag not in VOID:
             self.node = node
@@ -826,7 +913,12 @@ class OfficialSources:
     @staticmethod
     def _fetch(url):
         request = Request(url, headers={"User-Agent": "Playbook-read-only-evidence/1", "Accept": "text/html"})
-        with build_opener(OfficialRedirect()).open(request, timeout=20) as response:
+        handlers = [OfficialRedirect()]
+        # Framework Python can ship without its optional CA bundle on macOS.
+        if (sys.platform == "darwin" and "SSL_CERT_FILE" not in os.environ and "SSL_CERT_DIR" not in os.environ
+                and not ssl.get_default_verify_paths().cafile and Path("/etc/ssl/cert.pem").is_file()):
+            handlers.append(HTTPSHandler(context=ssl.create_default_context(cafile="/etc/ssl/cert.pem")))
+        with build_opener(*handlers).open(request, timeout=20) as response:
             if urlparse(response.url).hostname != urlparse(url).hostname:
                 raise ValueError("Nonofficial redirect")
             content = response.read(2_000_001)
@@ -900,7 +992,7 @@ class OfficialSources:
                 withdrawn.append(entry["model_id"])
                 continue
             records.append({"model_id": entry["model_id"], "label": entry["label"], "provider": entry["provider"],
-                            "tasks": list(entry["tasks"]), "risks": list(entry["risks"]), "text": rendered_text([entry["paragraph"]]),
+                            "tasks": list(entry["tasks"]), "risks": list(entry["risks"]), "text": reviewed_text(entry),
                             "source_url": url, "checked_at": checked, "reviewed_at": entry["reviewed_at"],
                             "entry_fingerprint": entry_fingerprint(entry),
                             "uncertainty": f"Maintainer-reviewed provider statement (reviewed {entry['reviewed_at']}) confirmed unchanged on the "
@@ -951,10 +1043,15 @@ class OfficialSources:
                     or not rows):
                 continue
             headers = next((row for row in rows if row and row[0] == "Model"), [])
-            if headers not in (["Model", "Input", "Cached input", "Output"],
+            cache_columns = ["Model", "Input", "Output", "Cached input", "30m write", "12h write"]
+            if headers == cache_columns and (rows[:2] != [["", "Prompt caching"], cache_columns]
+                                             or not base_pricing_context(table["tier_context"])
+                                             or any(row and row[0] == "Model" for row in rows[2:])):
+                continue
+            if headers not in (cache_columns, ["Model", "Input", "Cached input", "Output"],
                                ["Model", "Input", "Cached input", "Cache writes", "Output", "Input", "Cached input", "Cache writes", "Output"]):
                 continue
-            output_index = 3 if len(headers) == 4 else 4
+            output_index = headers.index("Output")
             if len(headers) == 4 and not (re.fullmatch(short_label, caption) or any(
                     re.fullmatch(short_label, re.sub(r"[\s\-\u2010-\u2015]+", " ", line).strip().lower())
                     for line in table["tier_context"].splitlines())):
@@ -1038,21 +1135,55 @@ def supported_estimate(estimate, rate, requested_workload):
     return type(amount) in (int, float) and math.isfinite(expected) and amount == expected
 
 
-def guidance_supports(claim, choice, context):
-    """The selected claim must support this identity and the requested task fit."""
-    if not isinstance(choice, dict) or not isinstance(context, dict):
-        return False
+def task_and_risk(context):
     goal = context.get("goal", "")
-    if not isinstance(goal, str):
-        return False
+    inferred_tasks = (
+        (r"architecture|cross.service|complex (?:debug|repair|refactor)|escalated repair", "complex"),
+        (r"code review|review (?:a |the )?(?:diff|patch|code)", "review"),
+        (r"implement|cod(e|ing)|repair|parser|\bapi\b|build|refactor|fix\b", "coding"),
+        (r"screenshot|visual (?:qa|regression|comparison)|browser (?:qa|test)|computer use|responsive layout", "visual"),
+        (r"classif(?:y|ication)|structured extraction|extract fields|categorize", "structured"),
+        (r"release notes|documentation|draft (?:a |the )?(?:memo|summary|proposal)", "writing"),
+        (r"software|test|application", "coding"),
+        (r"analy[sz]|research|reason|plan|document", "analysis"),
+    )
     task = context.get("task")
     if "task" not in context:
-        if re.search(r"implement|cod(e|ing)|software|test|repair|parser|\bapi\b|application|build|refactor", goal, re.I):
-            task = "coding"
-        elif re.search(r"analy[sz]|research|reason|plan|document", goal, re.I):
-            task = "analysis"
-    risk = context.get("risk", "high" if re.search(
-        r"security|billing|financial|medical|privacy|authentication|permission", goal, re.I) else "ordinary")
+        task = next((kind for pattern, kind in inferred_tasks if re.search(pattern, goal, re.I)), None)
+    risk = context.get("risk")
+    if "risk" not in context:
+        sensitive = r"security|billing|financial|medical|privacy|authentication|permission|irreversible"
+        risk = "high" if re.search(sensitive, goal, re.I) else "ordinary"
+    return task, risk
+
+
+def route_priority(role, choice, context):
+    task = context["task"]
+    if role == "escalated_repair" or context["risk"] == "high":
+        task = "complex"
+    models = PREFERENCES.get(task, ())
+    model = choice["model_id"]
+    priority = models.index(model) if model in models else len(models)
+    effort = "high"
+    if task == "structured":
+        effort = "low"
+    elif task in {"writing", "visual"} or (role == "implementation" and task == "coding"):
+        effort = "medium"
+    same_runner = role in {"qa", "verification"} and choice["runner"] == context.get("build_runner")
+    return same_runner, priority, choice["reasoning"] != effort
+
+
+def guidance_supports(claim, choice, context, role=None):
+    """The selected claim must support this identity and the requested task fit."""
+    if not isinstance(choice, dict) or not isinstance(context, dict) or not isinstance(context.get("goal", ""), str):
+        return False
+    task, risk = task_and_risk(context)
+    if task == "visual" and role in ("planning", "implementation", "verification", "escalated_repair"):
+        return False
+    if role == "escalated_repair" and claim.get("model_id") in (SOL, SONNET):
+        return False
+    if task in ("structured", "writing") and role in ("qa", "verification", "escalated_repair"):
+        return False
     return (all(isinstance(choice.get(key), str) and choice[key] and claim.get(key) == choice[key]
                 for key in ("model_id", "provider"))
             and isinstance(claim.get("text"), str) and bool(claim["text"])
@@ -1091,7 +1222,7 @@ def project_advice(advice, now, requested_workload=None, requested_context=None,
             usable = (isinstance(claim, dict) and claim.get("status") in (None, "retrieved")
                       and valid_claim(claim, kind, now=now))
             if usable and kind == "guidance":
-                usable = (guidance_supports(claim, result.get("choice"), requested_context)
+                usable = (guidance_supports(claim, result.get("choice"), requested_context, result.get("role"))
                           and (reviewed is None or matches_reviewed_guidance(claim, reviewed)))
             if usable and kind == "rates":
                 choice = result.get("choice")
@@ -1223,19 +1354,12 @@ def recommendations(routes, context, evidence, allowed_runners, lane=False, now=
         for key in ("allowed_models", "allowed_reasoning", "excluded_models"):
             if key in constraint and (not isinstance(constraint[key], list) or any(not isinstance(value, str) for value in constraint[key])):
                 raise ValueError("Gate exclusions and allowed identities must be lists.")
-    goal = context.get("goal", "")
-    if "task" not in context:
-        if re.search(r"implement|cod(e|ing)|software|test|repair|parser|\bapi\b|application|build|refactor", goal, re.I):
-            context["task"] = "coding"
-        elif re.search(r"analy[sz]|research|reason|plan|document", goal, re.I):
-            context["task"] = "analysis"
-    if "risk" not in context:
-        context["risk"] = "high" if re.search(r"security|billing|financial|medical|privacy|authentication|permission", goal, re.I) else "ordinary"
-    task, risk = context.get("task"), context.get("risk", "ordinary")
+    task, risk = task_and_risk(context)
+    context.update(task=task, risk=risk)
     result = {}
     for role, alternatives in routes.items():
         constraints = context.get("constraints", {}).get(role, {})
-        required = ["authority", "permission"] + (["independent"] if role == "verification" else [])
+        required = ["authority", "permission"] + (["independent"] if role in {"verification", "qa"} else [])
         permitted = all(constraints.get(key) is True for key in required) if lane else not any(constraints.get(key) is False for key in required)
         eligible = []
         for choice in alternatives:
@@ -1246,7 +1370,7 @@ def recommendations(routes, context, evidence, allowed_runners, lane=False, now=
                     or constraints.get("allowed_reasoning") is not None and choice["reasoning"] not in constraints["allowed_reasoning"]):
                 continue
             for record in evidence.get("guidance", []):
-                if (valid_claim(record, "guidance", now=now) and guidance_supports(record, choice, context)):
+                if (valid_claim(record, "guidance", now=now) and guidance_supports(record, choice, context, role)):
                     eligible.append((choice, record))
                     break
         advice = {"role": role, "choice": None, "guidance": None, "cost": None, "local_outcomes": None,
@@ -1262,9 +1386,14 @@ def recommendations(routes, context, evidence, allowed_runners, lane=False, now=
         if withdrawn:
             notices.append("Reviewed guidance withdrawn for " + ", ".join(withdrawn) + ": " + WITHDRAWN + ".")
         if eligible:
-            choice, guidance = eligible[0]
-            advice.update(choice=deepcopy(choice), guidance=deepcopy(guidance), cost=cost(choice, context, evidence, now=now), local_outcomes=local_outcome(choice, context),
-                          rationale=f"For {context.get('goal', 'the current task')}: {task}, {risk} risk; provider guidance supports task fit. {role} uses host-supported {choice['reasoning']} reasoning on {choice['runner']}. First eligible route in discovery order, not a price or performance ranking. Local comparative outcomes unknown.")
+            choice, guidance = min(eligible, key=lambda item: route_priority(role, item[0], context))
+            rationale = (f"For {context.get('goal', 'the current task')} ({task}, {risk} risk), "
+                         f"the edition recommends {choice['model_id']} at {choice['reasoning']} effort on {choice['runner']}. "
+                         "Task fit and effort follow the lane and runner checks. Discovery order breaks ties. "
+                         "Local comparative outcomes unknown.")
+            advice.update(choice=deepcopy(choice), guidance=deepcopy(guidance),
+                          cost=cost(choice, context, evidence, now=now),
+                          local_outcomes=local_outcome(choice, context), rationale=rationale)
             if advice["local_outcomes"]:
                 advice["rationale"] = advice["rationale"].replace("Local comparative outcomes unknown.", "Comparable local observation attached separately; no cross-model cheapest-outcome claim.")
             if inferred:

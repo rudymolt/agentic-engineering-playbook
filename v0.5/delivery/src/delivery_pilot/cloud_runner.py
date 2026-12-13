@@ -6,17 +6,22 @@ import hashlib
 import os
 import platform
 import re
+import secrets
+import signal
+import threading
 import stat
+import sys
 import subprocess
 import time
 import urllib.request
+from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from .canonical import canonical_bytes, digest, load_strict
-from .cloud import CR_IDS, validate_readiness_profile
-from .contracts import ContractError, ContractRegistry
+from .cloud import CR_IDS, read_guard, validate_readiness_profile
+from .contracts import ContractError, ContractRegistry, SHA256
 
 
 def _now() -> datetime:
@@ -32,7 +37,10 @@ def _sha(raw: bytes) -> str:
 
 
 def _version_matches(actual: tuple[int, int, int], constraint: str) -> bool:
-    for operator, major, minor, patch in re.findall(r"(>=|<=|>|<|==)\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?", constraint):
+    comparison = r"(>=|<=|>|<|==)\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?"
+    if not re.fullmatch(rf"{comparison}(?:\s+{comparison})*", constraint.strip()):
+        return False
+    for operator, major, minor, patch in re.findall(comparison, constraint):
         expected = (int(major), int(minor or 0), int(patch or 0))
         if not {">=": actual >= expected, "<=": actual <= expected, ">": actual > expected, "<": actual < expected, "==": actual == expected}[operator]:
             return False
@@ -59,6 +67,12 @@ class CloudReadinessRunner:
         self.evidence_dir: Path | None = None
         self.registry = registry
         self.environ = dict(os.environ if environ is None else environ)
+        self.runtime_started = False
+        self._launching = False
+        self._cancelled = False
+        self.readiness_id: str | None = None
+        self.run_id = secrets.token_hex(32)
+        self.environ["PLAYBOOK_CLOUD_RUN_ID"] = self.run_id
         self.locators: list[str] = []
         self.conditions = {item: {"outcome": "not-run", "evidence_locators": []} for item in CR_IDS}
         self.expected_evidence: dict[str, str] = {}
@@ -233,7 +247,8 @@ class CloudReadinessRunner:
                 handle.write(raw)
         except FileExistsError as exc:
             raise ContractError("readiness evidence entry already exists") from exc
-        self.expected_evidence[path.name] = _sha(raw)
+        fingerprint = _sha(raw)
+        self.expected_evidence[path.name] = fingerprint
         locator = (
             "artifact:" + path.relative_to(self.project).as_posix()
             if path.is_relative_to(self.project)
@@ -241,7 +256,7 @@ class CloudReadinessRunner:
         )
         self.locators.append(locator)
         self.conditions[condition]["evidence_locators"].append(locator)
-        return _sha(raw)
+        return fingerprint
 
     def _command(self, condition: str, label: str, command: str, timeout: int = 900) -> tuple[bool, str]:
         try:
@@ -278,22 +293,163 @@ class CloudReadinessRunner:
                 time.sleep(0.25)
         return False
 
-    def _start_service(self, condition: str, label: str, command: str, log_path: str) -> subprocess.Popen[bytes]:
-        target = self.project / log_path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        handle = target.open("ab")
-        process = subprocess.Popen(
-            command, cwd=self.project, env=self.environ, shell=True, executable="/bin/bash",
-            stdout=handle, stderr=subprocess.STDOUT, start_new_session=True,
-        )
-        handle.close()
+    @staticmethod
+    def _reap_service(process: subprocess.Popen[bytes]) -> None:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+
+    def _service_log(self, relative: str):
+        # Open each component relative to a held directory. Never append to
+        # linked files, pipes or evidence retained by another run.
+        path = Path(relative)
+        if (not path.name or path.is_absolute() or ".." in path.parts
+                or (self.project / path).is_relative_to(self.evidence_root)):
+            raise ContractError("Unsafe Cloud service log destination")
+        try:
+            with ExitStack() as stack:
+                flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+                parent = os.open(self.project, flags)
+                stack.callback(os.close, parent)
+                for part in path.parent.parts:
+                    try:
+                        os.mkdir(part, mode=0o700, dir_fd=parent)
+                    except FileExistsError:
+                        pass
+                    parent = os.open(part, flags, dir_fd=parent)
+                    stack.callback(os.close, parent)
+                fd = os.open(path.name, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                             0o600, dir_fd=parent)
+                try:
+                    info = os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                        raise ContractError("Cloud service log requires a single regular file")
+                    return os.fdopen(fd, "ab")
+                except BaseException:
+                    os.close(fd)
+                    raise
+        except OSError:
+            raise ContractError("Cannot safely open Cloud service log") from None
+
+    def _start_service(self, services: ExitStack, condition: str, label: str, command: str, log_path: str) -> subprocess.Popen[bytes]:
+        with self._service_log(log_path) as handle:
+            # Never orphan a service if cancellation arrives after spawn but
+            # before ExitStack has acquired its cleanup callback.
+            self._launching = True
+            try:
+                process = subprocess.Popen(
+                    command, cwd=self.project, env=self.environ, shell=True, executable="/bin/bash",
+                    stdout=handle, stderr=subprocess.STDOUT, start_new_session=True,
+                )
+                # Register before recording evidence, which can itself fail.
+                services.callback(self._reap_service, process)
+            finally:
+                self._launching = False
+            if self._cancelled:
+                raise ContractError("Cloud readiness terminated during startup")
         self._record(condition, label, canonical_bytes({"command_digest": _sha(command.encode()), "pid": process.pid}))
         return process
 
     def _finish(self, condition: str, passed: bool) -> None:
         self.conditions[condition]["outcome"] = "pass" if passed else "fail"
 
+    def _guard(self, action: str, **fields: str) -> dict[str, Any]:
+        """Pass reviewed bytes on stdin. Never retain provider output or diagnostics."""
+        request = {"action": action, "run": self.run_id, "challenge": secrets.token_hex(32),
+                   "readiness_id": self.readiness_id, "workspace_id": self.workspace, **fields}
+        try:
+            completed = subprocess.run(
+                [sys.executable, "-I", "-"], input=read_guard(self.project, self.profile),
+                env={**self.environ, "PLAYBOOK_GUARD_REQUEST": canonical_bytes(request).decode()},
+                cwd=self.project, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=900 if action == "apply-data" else 30, check=True,
+            )
+            if len(completed.stdout) > 4096 or not completed.stdout.lstrip().startswith(b"{"):
+                raise ValueError
+            reply = load_strict(completed.stdout)
+            for key in ("run", "workspace_id", "challenge"):
+                if reply.pop(key, None) != request[key]:
+                    raise ValueError
+            return reply
+        except (OSError, ValueError, subprocess.SubprocessError, RecursionError):
+            raise ContractError("Missing, stale or invalid project guard result") from None
+
+    def _data_steps(self, target: str) -> None:
+        self.data_binding = {"readiness_id": self.readiness_id, "run": self.run_id,
+                             "workspace_digest": digest(self.workspace), "target_digest": target,
+                             "guard_digest": self.profile["guard_digest"]}
+        for step in ("reset", "migrate", "seed"):
+            try:
+                for action in ("inspect-data", "apply-data"):
+                    # Inspection learns the identity from the provider. Apply must
+                    # verify it again on the very handle used for the mutation.
+                    fields = {"step": step, "command": self.profile["data"][step]}
+                    if action == "apply-data":
+                        fields["expected_target_digest"] = target
+                    result = self._guard(action, **fields)
+                    expected = {"step": step, "action": action, "target_digest": target,
+                                "isolated_qa": True, "production": False, "shared": False, "authorized": True}
+                    if canonical_bytes(result) != canonical_bytes(expected):
+                        raise ContractError("target or authority mismatch")
+            except ContractError:
+                self._finish("CR5", False)
+                self._record("CR5", step, canonical_bytes({"step": step, "outcome": "blocked"}))
+                raise ContractError(f"Cloud guarded {step} failed (CR5). Inspect target and authority before retry.") from None
+            self._record("CR5", step, canonical_bytes({**self.data_binding, "step": step, "outcome": "pass"}))
+        self._finish("CR5", True)
+
+    def _recover_owned(self) -> None:
+        """A detached service needs provider ownership evidence, never just a PID."""
+        state = self._guard("inspect-owned")
+        if state == {"status": "absent"}:
+            return
+        resource = state.get("resource_digest")
+        if (state != {"status": "owned", "resource_digest": resource}
+                or not isinstance(resource, str) or not SHA256.fullmatch(resource)):
+            raise ContractError("Unproven resource ownership")
+        if (self._guard("release-owned", resource_digest=resource) != {"status": "absent"}
+                or self._guard("inspect-owned") != {"status": "absent"}):
+            raise ContractError("Resource recovery incomplete")
+
     def run(self, facts: dict[str, Any]) -> dict[str, Any]:
+        if self.readiness_id is not None:
+            raise ContractError("Use a fresh runner for each readiness run")
+        self.readiness_id = self._readiness_component(facts.get("readiness_id"))
+        # The CLI owns the main thread. Library callers on workers retain
+        # their host signal policy and must propagate cancellation themselves.
+        def terminate(signum, frame):
+            if self._cancelled:
+                return
+            self._cancelled = True
+            if self._launching:
+                return
+            raise ContractError("Cloud readiness terminated")
+
+        previous = {}
+        try:
+            if threading.current_thread() is threading.main_thread():
+                previous[signal.SIGTERM] = signal.signal(signal.SIGTERM, terminate)
+                if signal.getsignal(signal.SIGINT) == signal.default_int_handler:
+                    previous[signal.SIGINT] = signal.signal(signal.SIGINT, terminate)
+            with ExitStack() as services:
+                return self._run(facts, services)
+        except BaseException:
+            if self.runtime_started:
+                try:
+                    self._recover_owned()
+                except (ContractError, OSError):
+                    raise ContractError("Interrupted Cloud run. Resource ownership or recovery unresolved. "
+                                        "Inspect this run before retrying.") from None
+            raise
+        finally:
+            for signum, handler in previous.items():
+                signal.signal(signum, handler)
+
+    def _run(self, facts: dict[str, Any], services: ExitStack) -> dict[str, Any]:
         self._prepare_evidence_dir(facts.get("readiness_id"))
         started = _now()
         profile_digest = validate_readiness_profile(self.profile, self.project, self.registry, facts.get("expected_profile_digest"))
@@ -305,7 +461,24 @@ class CloudReadinessRunner:
             self.environ.get(cloud["build_epoch_name"]) == cloud["expected_build_epoch"]
             and self.environ.get(cloud["setup_epoch_name"]) == cloud["expected_setup_epoch"]
         )
-        host_os = (platform.platform() + " " + Path("/etc/os-release").read_text(errors="replace")).lower()
+        if facts.get("data_environment") != "isolated-qa":
+            raise ContractError("Cloud readiness requires an isolated-qa data target")
+        presence = _environment_presence(self.environ, cloud["required_environment"])
+        self._record("CR4", "presence", canonical_bytes(presence))
+        self._finish("CR4", all(presence.values()))
+        if not all(presence.values()):
+            raise ContractError("Cloud readiness requires all declared environment variables")
+        self.workspace = self.environ.get("CONDUCTOR_WORKSPACE_ID")
+        target = facts.get("data_target_digest")
+        if (not isinstance(self.workspace, str) or not self.workspace.strip()
+                or self.workspace != facts.get("workspace_id")
+                or not isinstance(target, str) or not SHA256.fullmatch(target)
+                or facts.get("expected_profile_digest") != profile_digest):
+            raise ContractError("Cloud readiness requires bound workspace, data target and profile digests")
+        host_os = f"{platform.system()} {platform.platform()}".lower()
+        release = Path("/etc/os-release")
+        if release.is_file():
+            host_os += " " + release.read_text(errors="replace").lower()
         os_ok = cloud["os_family"].lower().replace("-", " ") in host_os.replace("-", " ")
         tool_digests: dict[str, str] = {}
         tools_ok = True
@@ -321,11 +494,16 @@ class CloudReadinessRunner:
         ).returncode == 0
         self._finish("CR2", epoch_ok and os_ok and tools_ok and repository_present)
 
+        if self.conditions["CR2"]["outcome"] != "pass":
+            raise ContractError("Cloud readiness prerequisites failed (CR2)")
         setup = cloud["repository_setup_ref"]
         state_paths = facts.get("dependency_state_paths")
         if not isinstance(state_paths, list) or not state_paths:
             raise ContractError("Cloud runner facts require dependency_state_paths")
         first, _ = self._command("CR3", "setup-1", setup)
+        if not first:
+            self._finish("CR3", False)
+            raise ContractError("Cloud readiness setup failed (CR3)")
         first_state = self._fingerprint_paths(state_paths)
         second, _ = self._command("CR3", "setup-2", setup)
         second_state = self._fingerprint_paths(state_paths)
@@ -334,17 +512,11 @@ class CloudReadinessRunner:
             "after_second": second_state,
             "identical": first_state == second_state,
         }))
-        self._finish("CR3", first and second and first_state == second_state)
+        self._finish("CR3", second and first_state == second_state)
+        if self.conditions["CR3"]["outcome"] != "pass":
+            raise ContractError("Cloud readiness setup did not repeat cleanly (CR3)")
 
-        presence = _environment_presence(self.environ, cloud["required_environment"])
-        self._record("CR4", "presence", canonical_bytes(presence))
-        self._finish("CR4", all(presence.values()))
-
-        data_ok = True
-        for name in ("reset", "migrate", "seed"):
-            ok, _ = self._command("CR5", name, self.profile["data"][name])
-            data_ok = data_ok and ok
-        self._finish("CR5", data_ok and facts.get("data_environment") == "isolated-qa" and self.profile["data"]["test_accounts_ref"].startswith("secret-ref:"))
+        self._data_steps(target)
 
         verify_ok = True
         verify_digests: dict[str, str] = {}
@@ -354,42 +526,45 @@ class CloudReadinessRunner:
             verify_digests[str(index + 1)] = evidence_digest
         self._finish("CR6", verify_ok)
 
+        self.runtime_started = True
         service_ok = True
         for service in self.profile["services"]:
-            process = self._start_service("CR7", service["id"] + "-start", service["start"], service["log_paths"][0])
+            process = self._start_service(services, "CR7", service["id"] + "-start", service["start"], service["log_paths"][0])
             healthy = self._healthy(service["healthcheck"])
             logs = all((self.project / path).is_file() and (self.project / path).stat().st_size > 0 for path in service["log_paths"])
+            if not healthy or not logs:
+                self._finish("CR7", False)
+                raise ContractError("Cloud service startup failed (CR7)")
             stopped, _ = self._command("CR7", service["id"] + "-stop", service["stop"])
             try:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                process.terminate()
-                process.wait(timeout=5)
+                self._reap_service(process)
             exited = process.poll() is not None
             self._record("CR7", service["id"] + "-observation", canonical_bytes({
                 "healthy": healthy, "logs_ready": logs, "stopped": stopped, "process_exited": exited,
             }))
             service_ok = service_ok and healthy and logs and stopped and exited
         self._finish("CR7", service_ok)
+        if not service_ok:
+            raise ContractError("Cloud service stop failed (CR7)")
 
         review_ok = facts.get("review_principal") in {"qa", "checker"}
         restart_processes: list[subprocess.Popen[bytes]] = []
         for service in self.profile["services"]:
-            restart_process = self._start_service("CR8", service["id"] + "-restart", service["restart"], service["log_paths"][0])
+            restart_process = self._start_service(services, "CR8", service["id"] + "-restart", service["restart"], service["log_paths"][0])
             restart_processes.append(restart_process)
             service_healthy = self._healthy(service["healthcheck"])
             self._record("CR8", service["id"] + "-health", canonical_bytes({"healthy": service_healthy}))
             review_ok = review_ok and service_healthy
-            try:
-                restart_process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                # A legitimate foreground service remains live for CR8/CR9;
-                # CR10 cleanup owns its termination.
-                pass
+            # Foreground services stay live through browser review. CR10
+            # owns termination and reaping after the recovery probe.
         preview_healthy = self._healthy(self.profile["preview"]["health_url"])
         self._record("CR8", "preview-health", canonical_bytes({"healthy": preview_healthy}))
         review_ok = review_ok and preview_healthy
         self._finish("CR8", review_ok)
+        if not review_ok:
+            raise ContractError("Cloud restart or preview failed (CR8)")
 
         journeys = load_strict((self.project / self.profile["browser_review"]["journeys_ref"]).read_bytes())
         journey_list = journeys.get("journeys") if isinstance(journeys, dict) else None
@@ -411,22 +586,29 @@ class CloudReadinessRunner:
                         )
                 browser_ok = browser_ok and ok and evidence_ok
         self._finish("CR9", browser_ok)
+        if not browser_ok:
+            raise ContractError("Cloud browser review failed (CR9)")
 
         loss_ok, _ = self._command("CR10", "process-loss", self.profile["recovery"]["process_loss_probe"])
+        if not loss_ok:
+            raise ContractError("Cloud process loss probe failed (CR10)")
         resume_ok, _ = self._command("CR10", "resume", self.profile["recovery"]["resume"])
         post_resume_health = {
             service["id"]: self._healthy(service["healthcheck"])
             for service in self.profile["services"]
         } if resume_ok else {service["id"]: False for service in self.profile["services"]}
         recovered = resume_ok and all(post_resume_health.values())
+        if not loss_ok or not recovered:
+            raise ContractError("Cloud recovery failed (CR10)")
         cleanup_ok, _ = self._command("CR10", "cleanup", self.profile["cleanup"])
+        if not cleanup_ok:
+            raise ContractError("Cloud cleanup failed (CR10)")
         for restart_process in restart_processes:
             if restart_process.poll() is None:
                 try:
                     restart_process.wait(timeout=5)
                 except subprocess.TimeoutExpired:
-                    restart_process.terminate()
-                    restart_process.wait(timeout=5)
+                    self._reap_service(restart_process)
         residue_paths = facts.get("cleanup_residue_paths", [])
         no_residue = isinstance(residue_paths, list) and all(not (self.project / path).exists() for path in residue_paths)
         self._record("CR10", "recovery-observation", canonical_bytes({
@@ -436,6 +618,8 @@ class CloudReadinessRunner:
             "cleanup_exit_zero": cleanup_ok,
             "residue_absent": no_residue,
         }))
+        if self._guard("inspect-owned") != {"status": "absent"}:
+            raise ContractError("Cloud runtime residue detected (CR10)")
         evidence_retained = self._evidence_inventory_retained()
         self._finish("CR10", loss_ok and recovered and cleanup_ok and no_residue and evidence_retained)
 
@@ -450,6 +634,7 @@ class CloudReadinessRunner:
             "bound_digests": {"setup": cloud["repository_setup_digest"], "journeys": self.profile["browser_review"]["journeys_digest"], "resume": self.profile["recovery"]["resume_digest"], "cleanup": self.profile["cleanup_digest"]},
             "environment_presence": presence,
             "fingerprints": {
+                "data": self.data_binding,
                 "tools": tool_digests,
                 "verification": verify_digests,
                 "evidence": dict(sorted(self.expected_evidence.items())),

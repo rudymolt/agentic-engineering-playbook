@@ -59,6 +59,9 @@ jobs:
       - name: Verify public edition and content boundary
         if: steps.edition-scope.outputs.run_full == 'true'
         run: python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery --jobs 3
+      - name: Test benchmark tooling outside the timed edition command
+        if: steps.edition-scope.outputs.run_full == 'true'
+        run: python3 -m unittest discover -s bench -p 'test_*.py'
       - name: Verify editorial content and generated files
         if: steps.edition-scope.outputs.run_full == 'false'
         run: |

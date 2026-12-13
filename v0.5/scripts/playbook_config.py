@@ -20,7 +20,8 @@ from playbook_state import parse_scalar, strip_inline_comment
 
 DESTINATION = ".playbook-config.json"
 ROLES = ("planning", "implementation", "verification", "escalated_repair")
-ROLE_LABELS = dict(zip(ROLES, ("Plan", "Build", "Verify", "Repair")))
+ALL_ROLES = (*ROLES, "qa")
+ROLE_LABELS = dict(zip(ALL_ROLES, ("Plan", "Build", "Verify", "Repair", "QA")))
 CORE_IDENTITY = ("model_id", "runner", "reasoning")
 IDENTITY = CORE_IDENTITY + ("provider", "label", "thinking")
 
@@ -190,6 +191,8 @@ def validate_choice(choice, location):
             raise ConfigError(f"{location} has unsupported preference fields; reconcile them without copying secrets or local settings.")
         if not isinstance(key, str) or not isinstance(value, (str, int, bool, type(None))):
             raise ConfigError(f"{location}.{key} is unsupported; preserve it manually before adoption.")
+    if location.endswith(".qa") and set(choice) - set(IDENTITY):
+        raise ConfigError("QA accepts only model identity fields.")
     if location.endswith("escalated_repair"):
         for key in ("trigger_unsuccessful_repairs", "cycles_per_slice"):
             if type(choice.get(key)) is not int or choice[key] < 1:
@@ -213,7 +216,7 @@ def validate_config(config):
         raise ConfigError("Unsupported configuration schema; use a compatible editor or restore schema 1.")
     if set(config) not in ({"schema_version", "adopted", "models"}, {"schema_version", "adopted", "models", "skills"}) or config["adopted"] is not True:
         raise ConfigError("Invalid adoption record; reconcile .playbook-config.json before continuing.")
-    if not isinstance(config["models"], dict) or set(config["models"]) != set(ROLES):
+    if not isinstance(config["models"], dict) or set(config["models"]) not in (set(ROLES), set(ALL_ROLES)):
         raise ConfigError("Configuration must retain all four model roles; correct it and reload.")
     for role, choice in config["models"].items():
         validate_choice(choice, f"models.{role}")
@@ -418,7 +421,7 @@ class Configuration:
             raise self._selection_state_error(error) from None
         if saved is not None:
             config = validate_config(strict_json(saved.decode()))
-            origins = {role: "adopted project" for role in ROLES}
+            origins = {role: "adopted project" for role in config["models"]}
         else:
             try:
                 edition = legacy_routing((Path(__file__).parent.parent / "templates/.playbook-state.yml").read_text())["defaults"]
@@ -426,11 +429,13 @@ class Configuration:
             except (ConfigError, OSError, UnicodeError) as error:
                 raise self._selection_state_error(error) from None
             defaults = routing.get("defaults", {})
-            if not isinstance(defaults, dict) or set(defaults) - set(ROLES):
+            if not isinstance(defaults, dict) or set(defaults) - set(ALL_ROLES):
                 raise ConfigError("Unknown or invalid legacy role preferences; reconcile them before adoption.")
             models = {role: deepcopy(defaults.get(role, edition[role])) for role in ROLES}
+            if "qa" in defaults:
+                models["qa"] = deepcopy(defaults["qa"])
             config = validate_config({"schema_version": 1, "adopted": True, "models": models})
-            origins = {role: "legacy project" if role in defaults else "edition" for role in ROLES}
+            origins = {role: "legacy project" if role in defaults else "edition" for role in models}
         if self.lock.exists() or self.recovery.exists():
             raise ConfigError("Configuration changed during read; wait for the transaction or reconcile recovery.")
         self._reconcile_receipts()
@@ -491,13 +496,18 @@ class Configuration:
             except (ConfigError, OSError, UnicodeError, KeyError, TypeError, AttributeError) as error:
                 raise RecoveryRequired(f"Reconcile configuration receipt {receipt.name}: {public_error_message(error)}") from error
 
-    def resolve(self, role, feature_choice=None):
-        if role not in ROLES:
-            raise ConfigError("Unknown model role; use planning, implementation, verification or escalated_repair.")
+    def resolve(self, role, feature_choice=None, verify_choice=None):
+        if role not in ALL_ROLES:
+            raise ConfigError("Unknown model role; use planning, implementation, verification, escalated_repair or qa.")
         config, origins, _ = self._snapshot()
         if feature_choice is not None:
             validate_choice(feature_choice, f"feature.{role}")
             return {"origin": "feature", "choice": deepcopy(feature_choice)}
+        if role == "qa" and "qa" not in config["models"]:
+            if verify_choice is not None:
+                validate_choice(verify_choice, "feature.verification")
+                return {"origin": "selected Verify", "choice": deepcopy(verify_choice)}
+            role = "verification"
         return {"origin": origins[role], "choice": deepcopy(config["models"][role])}
 
     def _official_reviewed_guidance(self):
@@ -541,8 +551,8 @@ class Configuration:
             return {"sources": [{"status": "incomplete", "checked_at": None,
                                  "uncertainty": "Source retrieval failed; no successful date known, no fresh comparison."}]}
 
-    def advise(self, role, feature_choice=None):
-        effective = self.resolve(role, feature_choice)
+    def advise(self, role, feature_choice=None, verify_choice=None):
+        effective = self.resolve(role, feature_choice, verify_choice)
         routes, availability = self._available()
         context = deepcopy(self.context or {})
         evidence = self._recommendation_evidence(availability)
@@ -556,7 +566,7 @@ class Configuration:
 
     def _available(self):
         request = {"request_id": uuid.uuid4().hex, "started_at": self.clock(),
-                   "roles": list(ROLES), "purpose": "current-availability"}
+                   "roles": list(ROLES), "optional_roles": ["qa"], "purpose": "current-availability"}
         evidence = deepcopy(self.discover(deepcopy(request)))
         finished_at = self.clock()
         if not isinstance(evidence, dict) or evidence.get("authority") not in {
@@ -568,7 +578,7 @@ class Configuration:
             raise ConfigError("Discovery must freshly observe role/model/runner/reasoning for this request; cached guidance is not availability.")
         if not isinstance(evidence.get("routes"), list):
             raise ConfigError("Discovery routes must be a verified list; rediscover.")
-        routes = {role: [] for role in ROLES}
+        routes = {role: [] for role in ALL_ROLES}
         seen = set()
         for route in evidence["routes"]:
             if not isinstance(route, dict) or set(route) - set(IDENTITY) - {"roles"}:
@@ -576,7 +586,7 @@ class Configuration:
             choice = {key: value for key, value in route.items() if key != "roles"}
             validate_choice(choice, "discovery.route")
             roles = route.get("roles")
-            if not isinstance(roles, list) or not roles or any(role not in ROLES for role in roles):
+            if not isinstance(roles, list) or not roles or any(role not in ALL_ROLES for role in roles):
                 raise ConfigError("Discovery must identify supported roles; rediscover.")
             identity = tuple(choice.get(key) for key in IDENTITY)
             if identity in seen:
@@ -597,7 +607,6 @@ class Configuration:
                 "before": deepcopy(config["models"]), "after": deepcopy(config["models"]),
                 "inputs": inputs, "discovery": evidence, "alternatives": routes["implementation"],
                 "role_alternatives": routes, "edited_roles": [],
-                "qa": {"inherits": "verification", "choice": deepcopy(config["models"]["verification"])},
                 "coordinator": {"observed": False, "message": "Current-chat identity not observed; display unknown, never switch."},
                 "choices": self._proposal_choices(),
                 "message": "Project defaults only. All four roles are retained. No active selection changes; no model launches.",
@@ -630,23 +639,28 @@ class Configuration:
         return {"state": "recovery_required" if paired or self.recovery.exists() or isinstance(error, RecoveryRequired) else "blocked", "message": public_error_message(error), "choices": ["Edit", "Edit Build", "Reload", "Not now"], "launched": False}
 
     def _proposal_choices(self):
-        return ["Apply", "Edit", "Edit Plan", "Edit Build", "Edit Verify", "Edit Repair", "Edit skills", "Explain", "Refresh", "Not now"]
+        return ["Apply", "Edit", "Edit Plan", "Edit Build", "Edit Verify", "Edit Repair", "Edit QA", "Inherit Verify", "Edit skills", "Explain", "Refresh", "Not now"]
 
     def _replacement(self, draft):
-        unavailable = [role for role in ROLES if not unique_available_route(
+        unavailable = [role for role in ALL_ROLES if role in draft['after'] and not unique_available_route(
             draft['after'][role], draft['role_alternatives'][role])]
         draft['unavailable_roles'] = unavailable
         draft.pop('replacement', None)
         if unavailable:
             role = unavailable[0]
             draft.update(step='replacement', state='decision_required',
-                         replacement={'role': role, 'saved': deepcopy(draft['before'][role]),
+                         replacement={'role': role, 'saved': deepcopy(draft['before'].get(role)),
                                       'unavailable': deepcopy(draft['after'][role]),
                                       'advice': deepcopy(draft['recommendations'][role])})
             draft['choices'] = (['Accept replacement'] if draft['recommendations'][role]['choice'] else []) + ['Choose another model', 'Not now', 'Refresh', 'Edit', 'Explain ' + ROLE_LABELS[role]]
+            if role == 'qa':
+                draft['choices'].append('Inherit Verify')
             draft['message'] = ('Saved choice remains visible. Replacement acceptance edits only this draft; review the preview and explicitly Apply.'
                                 if draft['recommendations'][role]['choice'] else
                                 'Saved choice is unavailable. No verified suitable alternative with adequate task/risk evidence. Restore access or refresh official evidence, or choose another model explicitly; no replacement invented.')
+            if (draft['after'][role]['model_id'] == 'gpt-6.3-astra' and draft['after'][role]['runner'] == 'codex'):
+                draft['message'] += (" Check the selected Codex runner with codex --version, codex login status and model/list. "
+                                     "Update an older CLI, then confirm account access and High effort before retrying.")
         return draft
 
     def _bindings(self):
@@ -700,10 +714,12 @@ class Configuration:
     def _present(self, proposal, rerank=False):
         context = proposal["context"]
         if context is not None:
-            if not isinstance(context, dict) or set(context) - {"goal", "billing", "task", "risk", "constraints", "workload", "route_billing", "observations", "outcomes"}:
+            if not isinstance(context, dict) or set(context) - {"goal", "billing", "task", "risk", "build_runner", "constraints", "workload", "route_billing", "observations", "outcomes"}:
                 raise ConfigError("Supply only known goal and billing context; keep private evidence outside project settings.")
             if "goal" in context and (not isinstance(context["goal"], str) or not context["goal"].strip()):
                 raise ConfigError("Known goal must be nonempty text.")
+            if "build_runner" in context and (not isinstance(context["build_runner"], str) or not context["build_runner"].strip()):
+                raise ConfigError("Supply the runner observed on the latest Build or omit build_runner.")
             if "billing" in context and context["billing"] not in {"api", "subscription", "mixed", "unknown"}:
                 raise ConfigError("Billing context must be api, subscription, mixed or unknown.")
         personal = proposal["personal"]
@@ -721,7 +737,10 @@ class Configuration:
         # Display and failed actions must not select a younger sibling on reuse.
         if rerank:
             proposal.pop("advice_recovery_required", None)
-            proposal["recommendations"] = self._recommend(proposal["role_alternatives"], advice_context, proposal.get("recommendation_evidence", {}))
+            alternatives = dict(proposal["role_alternatives"])
+            if not alternatives.get("qa") and "qa" not in proposal["after"] and "qa" not in proposal["before"]:
+                alternatives.pop("qa", None)
+            proposal["recommendations"] = self._recommend(alternatives, advice_context, proposal.get("recommendation_evidence", {}))
         if any(advice["choice"] for advice in proposal["recommendations"].values()):
             proposal["recommended"] = {"basis": "available, task-fit, policy-filtered official evidence", "advice": proposal["recommendations"],
                                         "limitations": "Read-only suggestions; no selection, automatic default rewrite, paid comparison or execution approval."}
@@ -735,11 +754,14 @@ class Configuration:
             missing.append("presentation")
         proposal["missing_context"] = missing
         proposal["questions"] = {key: {"goal": "Goal <project context>", "billing": "Billing api / subscription / mixed / unknown", "presentation": "Guided / Expert"}[key] for key in missing}
-        proposal["qa"] = {"inherits": "verification", "choice": deepcopy(proposal["after"]["verification"])}
-        proposal["role_proposal"] = [{"role": role, "label": ROLE_LABELS[role], "origin": proposal["origins"][role],
-                                      "before": deepcopy(proposal["before"][role]), "after": deepcopy(proposal["after"][role]),
+        models = proposal["after"]
+        proposal["qa"] = {"inherits": None if "qa" in models else "verification",
+                          "choice": deepcopy(models.get("qa", models["verification"]))}
+        proposal["role_proposal"] = [{"role": role, "label": ROLE_LABELS[role], "origin": proposal["origins"].get(role, "inherit Verify"),
+                                      "before": deepcopy(proposal["before"].get(role)), "after": deepcopy(models.get(role)),
                                       "reason": "Retained starting choice or explicit edit. Recommendation is separate and read-only.",
-                                      "recommendation": deepcopy(proposal["recommendations"][role])} for role in ROLES]
+                                      "recommendation": deepcopy(proposal["recommendations"][role])} for role in ALL_ROLES
+                                     if role in proposal["recommendations"]]
         def labels(job, selection):
             options = proposal["skill_alternatives"][job]
             return [next((option["label"] for option in options if option["binding"] == binding),
@@ -774,7 +796,7 @@ class Configuration:
     @staticmethod
     def _advice_mapping_valid(proposal):
         records = proposal.get("recommendations")
-        return (isinstance(records, dict) and set(records) == set(ROLES)
+        return (isinstance(records, dict) and set(records) in (set(ROLES), set(ALL_ROLES))
                 and all(isinstance(record, dict) and {"choice", "guidance", "cost"} <= set(record)
                         for record in records.values()))
 
@@ -839,7 +861,9 @@ class Configuration:
         records = proposal.get("recommendations")
         records = records if isinstance(records, dict) else {}
         advice = {}
-        for role in ROLES:
+        for role in ALL_ROLES:
+            if role == "qa" and role not in records and not any(name == role for name, _, _ in copies):
+                continue
             record = records.get(role)
             # A partial root still owns its retained claims. A more complete
             # display copy cannot replace them merely because a field is missing.
@@ -1034,16 +1058,21 @@ class Configuration:
                 raise ConfigError("No saved defaults or named preset found; save one explicitly or reload the displayed names.")
             validate_config(candidate)
             origin = "personal preset " + name if name else "personal defaults"
+            previous_qa = draft["after"].get("qa")
+            previous_origin = draft["origins"].get("qa")
             draft["after"] = deepcopy(candidate["models"])
-            draft["edited_roles"] = list(ROLES)
-            draft["origins"] = dict.fromkeys(ROLES, origin)
+            draft["edited_roles"] = list(draft["after"])
+            draft["origins"] = dict.fromkeys(draft["after"], origin)
+            if previous_qa and "qa" not in draft["after"]:
+                draft["after"]["qa"] = previous_qa
+                draft["origins"]["qa"] = previous_origin
             draft["origin"] = origin
             if "skills" in candidate:
                 draft["skill_after"] = deepcopy(candidate["skills"])
                 draft["edited_jobs"] = list(candidate["skills"]["jobs"])
                 draft["skill_origin"] = origin
             draft["message"] = "Loaded into a draft only; review origins, changes and destinations. Missing dependencies require explicit repair or fallback, not silent substitution."
-            return self._preview(draft)
+            return self._preview(draft, rerank=True)
         if reply.startswith("save preset ") or reply == "save defaults":
             if draft["personal"] is None:
                 raise ConfigError("Preview an external personal storage directory before saving reusable defaults.")
@@ -1115,7 +1144,8 @@ class Configuration:
             # catalog; other pending jobs still require their own review.
             bindings = self._bindings()
             bindings.rejections = []
-            current = {key: bindings.options(key) for key in draft["skill_after"]["jobs"]}
+            with bindings.inventory_scope():
+                current = {key: bindings.options(key) for key in draft["skill_after"]["jobs"]}
             draft["skill_alternatives"][job] = current[job]
             draft["skill_rejections"] = deepcopy(bindings.rejections)
             draft.update(step="skill", edit_job=job, skill_options=deepcopy(draft["skill_alternatives"][job]),
@@ -1142,17 +1172,25 @@ class Configuration:
                                     "rejections": deepcopy(draft["skill_rejections"]),
                                     "limitations": "Exact-source contract evidence, not installation or a warning acknowledgement, establishes eligibility. No candidate executes during configuration."}
             return self._seal(draft)
+        if reply == "inherit verify":
+            draft["after"].pop("qa", None)
+            draft["origins"].pop("qa", None)
+            if "qa" not in draft["edited_roles"]:
+                draft["edited_roles"].append("qa")
+            return self._preview(draft)
         if reply == "edit":
-            draft.update(step="role", choices=[str(index + 1) + " " + ROLE_LABELS[role] for index, role in enumerate(ROLES)] + ["Edit skills", "Back", "Not now"])
+            draft.update(step="role", choices=[str(index + 1) + " " + ROLE_LABELS[role] for index, role in enumerate(ALL_ROLES)] + ["Edit skills", "Back", "Not now"])
             return self._seal(draft)
         if reply.isdigit() and draft.get("step") == "role":
-            index = self._choice_index(reply, len(ROLES))
-            reply = "edit " + ROLE_LABELS[ROLES[index]].lower()
-        role = next((role for role in ROLES if reply in {"edit " + role, "edit " + role.replace("_", " "), "edit " + ROLE_LABELS[role].lower()}), None)
+            index = self._choice_index(reply, len(ALL_ROLES))
+            reply = "edit " + ROLE_LABELS[ALL_ROLES[index]].lower()
+        role = next((role for role in ALL_ROLES if reply in {"edit " + role, "edit " + role.replace("_", " "), "edit " + ROLE_LABELS[role].lower()}), None)
         if role:
             draft["edit_role"] = role
-            draft["alternatives"] = draft["role_alternatives"][role]
+            draft["alternatives"] = draft["role_alternatives"].get(role, [])
             draft.update(step="edit", state="decision_required", choices=[str(index + 1) for index in range(len(draft["alternatives"]))] + ["Pick model", "Back", "Reload", "Not now"])
+            if role == "qa":
+                draft["choices"].insert(0, "Inherit Verify")
             draft["message"] = "Choose a verified " + ROLE_LABELS[role] + " route by number. Availability is not suitability or cost evidence." if draft["alternatives"] else "No verified route is available; rediscover and Reload, or Not now."
             return self._seal(draft)
         if reply == "pick model" and draft.get("step") == "edit":
@@ -1177,11 +1215,12 @@ class Configuration:
             index = self._choice_index(reply, len(draft["alternatives"]))
             return self._select(draft, draft["alternatives"][index])
         if reply == "explain" or reply.startswith("explain "):
-            role = "implementation" if reply == "explain" else next((role for role in ROLES if reply[8:] in {role, role.replace("_", " "), ROLE_LABELS[role].lower()}), None)
+            role = "implementation" if reply == "explain" else next((role for role in ALL_ROLES if reply[8:] in {role, role.replace("_", " "), ROLE_LABELS[role].lower()}), None)
             if role is None:
-                return self._blocked("Explain Plan, Build, Verify or Repair; QA inherits Verify and Coordinator is display-only.")
-            draft["explanation"] = {"role": role, "choice": deepcopy(draft["after"][role]),
-                                    "available": unique_available_route(draft["after"][role], draft["role_alternatives"][role]),
+                return self._blocked("Explain Plan, Build, Verify, Repair or QA. Coordinator is display-only.")
+            selected = draft["qa"]["choice"] if role == "qa" else draft["after"][role]
+            draft["explanation"] = {"role": role, "choice": deepcopy(selected),
+                                    "available": unique_available_route(selected, draft["role_alternatives"].get(role, [])),
                                     "authority": draft["discovery"]["authority"], "checked_at": draft["discovery"]["checked_at"],
                                     "recommendation": deepcopy(draft.get("recommendations", {}).get(role)),
                                     "limitations": "Availability is a bounded observation, not live launch proof. Recommendation is distinct from this saved or edited choice and selects nothing. Unevidenced suitability, consumption and costs remain unknown."}
@@ -1192,7 +1231,7 @@ class Configuration:
         return self._blocked("Use the typed choices shown; reload if the draft is stale.")
 
     def _component_routes(self, draft):
-        return [route for route in draft["role_alternatives"][draft["edit_role"]]
+        return [route for route in draft["role_alternatives"].get(draft["edit_role"], [])
                 if all(route[key] == value for key, value in draft["component_selection"].items())]
 
     def _component(self, draft, step):
@@ -1206,7 +1245,9 @@ class Configuration:
 
     def _select(self, draft, choice):
         role = draft["edit_role"]
-        previous = draft["after"][role]
+        previous = draft["after"].get(role, {})
+        if role == "qa":
+            draft["origins"][role] = "explicit QA override"
         draft["after"][role] = {**{key: value for key, value in previous.items() if key not in IDENTITY}, **choice}
         if role not in draft["edited_roles"]:
             draft["edited_roles"].append(role)
@@ -1222,10 +1263,14 @@ class Configuration:
         return self._seal(draft)
 
     def _validate_selected_skills(self, skills, jobs, proposal):
-        for job in jobs:
-            self._bindings().resolve(skills, job)
-            if self._bindings().options(job) != proposal["skill_alternatives"][job]:
-                raise ConfigError("Skill eligibility evidence changed; reload and explicitly review the new routes.")
+        if not jobs:
+            return
+        bindings = self._bindings()
+        with bindings.inventory_scope():
+            for job in jobs:
+                bindings.resolve(skills, job)
+                if bindings.options(job) != proposal["skill_alternatives"][job]:
+                    raise ConfigError("Skill eligibility evidence changed; reload and explicitly review the new routes.")
 
     def _validate_reusable_skills(self, before, after, proposal):
         before = before or {}
@@ -1295,7 +1340,7 @@ class Configuration:
             if inputs != proposal.get("inputs") or config["models"] != proposal.get("before"):
                 raise ConfigError("Inputs changed since preview; reload and review the new proposal.")
             candidate = validate_config({"schema_version": 1, "adopted": True, "models": deepcopy(proposal["after"])})
-            if any(not unique_available_route(candidate['models'][role], routes[role]) for role in ROLES):
+            if any(not unique_available_route(candidate['models'][role], routes[role]) for role in candidate['models']):
                 refreshed = deepcopy(proposal)
                 refreshed.update(role_alternatives=routes, discovery=evidence,
                                  recommendation_evidence=self._recommendation_evidence(evidence))

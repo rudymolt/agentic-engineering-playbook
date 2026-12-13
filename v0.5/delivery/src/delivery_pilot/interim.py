@@ -281,10 +281,14 @@ def validate_approval(value: object) -> dict[str, Any]:
         _fail("coordinator has unknown or missing fields")
     _text(coordinator["session_id"], "coordinator session_id")
     routes = _mapping(approval["routes"], "routes")
-    if set(routes) not in (_ROUTE_NAMES, _ROUTE_NAMES | {"escalated_verify"}):
+    if set(routes) - {"qa", "escalated_verify"} != _ROUTE_NAMES:
         _fail("routes has unknown or missing fields")
     for name in _ROUTE_NAMES:
         _route(routes[name], f"{name} route")
+    if "qa" in routes:
+        _route(routes["qa"], "qa")
+        if routes["qa"]["fallback"] is not None:
+            _fail("QA override requires an explicit route without fallback")
     if "escalated_verify" in routes:
         escalated_verify = routes["escalated_verify"]
         _route(escalated_verify, "escalated_verify")

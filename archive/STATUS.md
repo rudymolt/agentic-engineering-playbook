@@ -1,8 +1,21 @@
 # Archive status
 
-archived_features: 7
+archived_features: 14
 
 ## Shipped features
+
+The [December reconciliation](../planning/retros/2026-12-12-maintainer-closeouts.md) records
+the release evidence, lessons and remaining follow-ups for these seven features.
+
+- [Pinned gstack provisioning](2026-11-01-pinned-gstack-provisioning/slices.md) — 2026-11-01, v0.5.4.
+- [Complete Matt bundle](2026-11-01-complete-matt-bundle/slices.md) — 2026-11-01, v0.5.4.
+- [Edition and installed release](2026-10-15-edition-release-identity/slices.md) — 2026-10-15, v0.5.3.
+- [Verifier performance](2026-10-09-verifier-performance/slices.md) — 2026-10-09, v0.5.2.
+- [Pstack result consistency](2026-10-09-pstack-result-contract/slices.md) — 2026-10-09, v0.5.1.
+- [Matt skills migration](2026-10-09-matt-skills-migration/slices.md) — 2026-10-09, v0.5.1.
+- [Apply recovery artifact visibility](2026-10-08-apply-recovery-gitignore/slices.md) — 2026-10-08, v0.5.1.
+
+### Earlier closeout records
 
 - **Conductor workspace metadata** — shipped 2026-11-15 in PR #58 as `4dd4f1a`.
   Candidate `16bcadc` passed independent review, the full verifier and both

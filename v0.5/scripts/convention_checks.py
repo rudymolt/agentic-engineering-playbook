@@ -124,10 +124,10 @@ ARCHITECTURE_PROVENANCE_CONTRACTS = {
 EMBEDDED_UPSTREAM_CONTRACTS = {
     Path("00-foundations.md"): (
         "report-only stage-09 browser/device pass",
-        "compatibility-gated or manual stage-08 security pass",
+        "independent stage-08 security pass",
     ),
     Path("40-self-improvement.md"): (
-        "compatibility-gated or manual security pass",
+        "independent stage 08 security pass",
     ),
     Path("80-quickstart.md"): (
         "stage-08 stage-owned standards/spec pass",
@@ -164,6 +164,10 @@ EMBEDDED_UPSTREAM_CONTRACTS = {
     ),
     Path("10-process/08-review.md"): (
         "`/ai-playbook-design-review`",
+        "Stage 08 owns the security verdict",
+        "No external security skill is required.",
+        "missing required evidence blocks acceptance",
+        "OWASP Top 10 risks and STRIDE threats",
         "direct upstream reviewer only after",
         "report-only compatibility",
         "separate generator task",
@@ -304,6 +308,9 @@ def embedded_upstream_contract_problems(root: Path) -> list[str]:
                 f"{relative}: embedded upstream contract missing "
                 + ", ".join(repr(contract) for contract in missing)
             )
+    review = root / "10-process/08-review.md"
+    if review.is_file() and re.search(r"(?:/|\$(?:gstack-)?)cso\b", review.read_text()):
+        problems.append("08-review.md: security review must remain independent of the legacy command")
     adapter = root / "skills" / "ai-playbook-design-review" / "SKILL.md"
     adapter_text = adapter.read_text() if adapter.is_file() else ""
     for command in FORBIDDEN_ADAPTER_COMMANDS:
@@ -342,52 +349,81 @@ def model_router_skill_routing_contract_problems(root: Path) -> list[str]:
     ]
 
 
-def legacy_command_has_context(line: str, command: str) -> bool:
-    """Return whether a legacy command reference has explicit historical context."""
+def stage_identity_problems(stages: list[Path], digest: str, process: str) -> list[str]:
+    """Compare actual map rows, including duplicate IDs and swapped files."""
+    errors = []
+    expected = []
+    for path in stages:
+        number, slug = path.stem.split("-", 1)
+        expected.append((number, path.name))
+        title = path.read_text().partition("\n")[0].split(" — ", 1)[0]
+        name = slug.removesuffix("-tdd").replace("-", " ")
+        if title.casefold() != f"# {number} · {name}":
+            errors.append(f"{path.name}: heading '{title}' disagrees with stage {number} ({name})")
+    if len({n for n, _ in expected}) != len(expected):
+        errors.append("10-process: duplicate stage number")
+    for source, rows in (
+        ("AGENT-DIGEST.md", re.findall(r"^[ \t]*(\d\d),\s*10-process/([\w-]+\.md),", digest, re.M)),
+        ("10-process/README.md", re.findall(r"^\| *(\d\d) *\| *`([\w-]+\.md)` *\|", process, re.M)),
+    ):
+        if rows != expected:
+            errors.append(f"{source}: expected stage IDs and filenames in order {expected}, found {rows}")
+    return errors
 
-    token = re.escape(command)
-    ref = rf"(?:`/{token}`|/{token}|\b{token}\b)"
-    patterns = (
-        rf"\b(?:formerly|legacy|old|retired)\s+{ref}",
-        rf"\bnamed\s+{ref}\s+before\b",
-        rf"{ref}.{{0,30}}\bis\s+now\b",
-        rf"{ref}.{{0,80}}\b(?:is|are|was|were)\s+[*_]*(?:now\s+)?[*_]*(?:merged|renamed|replaced)\b",
+
+def historical_mention(before: str, after: str) -> bool:
+    """Check the context immediately around a single command occurrence."""
+    return bool(
+        re.search(r"\b(?:formerly|legacy|old|retired|removed|renamed|replaced by)\s+`?$", before, re.I)
+        or (re.search(r"\bnamed\s+`?$", before, re.I) and re.match(r"`?\s+before\b", after, re.I))
+        or re.match(r"`?(?: and `?[/\$]?[\w-]+`?)?\s+(?:is|are|was|were)\s+"
+                    r"[*_]*(?:now\b|merged\b|renamed\b|replaced\b|removed\b)", after, re.I)
     )
-    return any(re.search(pattern, line, re.I) for pattern in patterns)
+
+
+def legacy_command_has_context(line: str, command: str) -> bool:
+    matches = list(re.finditer(rf"/{re.escape(command)}(?![\w-])", line))
+    return bool(matches) and all(historical_mention(line[:m.start()], line[m.end():]) for m in matches)
+
+
+def retired_references(line: str, names: list[str]) -> tuple[list[str], list[str]]:
+    """Only an explicit command blocks. Ambiguous names in prose need review."""
+    blocked, advice = [], []
+    for name in names:
+        if name not in line:
+            continue
+        pattern = rf"(?<![\w./-])(/|\$?(?:gstack-)|\$)?{re.escape(name)}(?![\w-])"
+        for match in re.finditer(pattern, line):
+            before, after = line[:match.start()], line[match.end():]
+            if historical_mention(before, after):
+                continue
+            if match[1] or re.search(r"\b(?:run|use|invoke)\s+`$", before, re.I):
+                blocked.append(name)
+                break
+            if "-" in name and not re.search(r"\b(?:removed|historical|pre-v\d|upgrade (history|compatibility))\b", line, re.I):
+                advice.append(name)
+    return blocked, advice
 
 
 def upstream_contract_problems(
-    root: Path, changelog: Path, registry: upstream_registry.Registry
+    root: Path, changelog: Path, registry: upstream_registry.Registry, *, warnings: list[str] | None = None
 ) -> list[str]:
     """Keep registry-recorded legacy names and behavior contracts on live surfaces."""
 
     problems: list[str] = []
-    old_names = sorted(registry.previous_name_map()) + sorted(registry.removed_names())
+    names = sorted(set(registry.previous_name_map()) | registry.removed_names())
     for md_file in sorted(root.rglob("*.md")):
         if (md_file == changelog or "analysis" in md_file.relative_to(root).parts
                 or md_file.is_relative_to(root / "bundles" / "mattpocock-skills")):
             continue
-        for line in md_file.read_text().splitlines():
-            for old_name in old_names:
-                pattern = rf"(?:/{re.escape(old_name)}\b|\b{re.escape(old_name)}\b)"
-                # "investigate" is also an ordinary verb. Its command spellings
-                # carry a slash, a Codex prefix, or inline-code delimiters.
-                if old_name == "investigate":
-                    pattern = r"(?:/investigate\b|\bgstack-investigate\b|`investigate`)"
-                if not re.search(pattern, line):
-                    continue
-                if not (
-                    re.search(
-                        r"\b(?:renamed|replaced|removed|historical|pre-v\d|upgrade (?:history|compatibility))\b",
-                        line,
-                        re.I,
-                    )
-                    or legacy_command_has_context(line, old_name)
-                ):
-                    problems.append(
-                        f"{md_file.relative_to(root)}: {old_name} is live "
-                        "without explicit history/compatibility context"
-                    )
+        for number, line in enumerate(md_file.read_text().splitlines(), 1):
+            blocked, advice = retired_references(line, names)
+            for name in blocked:
+                problems.append(f"{md_file.relative_to(root)}:{number}: {name} is live "
+                                "without explicit history/compatibility context")
+            if warnings is not None:
+                for name in advice:
+                    warnings.append(f"{md_file.relative_to(root)}:{number}: check possible old name {name}")
 
     for surface, relative, contracts in UPSTREAM_BEHAVIOUR_CONTRACTS:
         path = root / relative

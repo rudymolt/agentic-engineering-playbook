@@ -14,6 +14,13 @@ Run once per month, and before a playbook release that changes an upstream skill
    skills installed but not registered (adoption candidates) and stale copies of renamed skills.
    It reports only; the decisions below remain human.
 
+Run the [reviewed model checks](#reviewed-model-guidance) monthly.
+Compare provider releases and retirements, CLI compatibility, model IDs,
+effort controls and price changes. Record evidence and proposed migrations
+in the monthly review. Preserve approved runs and custom settings.
+The maintenance workflow checks sources on the first of the month and
+on manual dispatch. The weekly due-state check runs independently.
+
 ## Generated inventories
 
 After editing `upstream-skills.json`, run `python3 v0.5/scripts/generate-upstream-inventory.py`
@@ -52,12 +59,18 @@ The changelog `Why` paragraph names the lane. An explicit human request to relea
 ## Reviewed model guidance
 
 `v0.5/model-guidance.json` is the only source of provider task-fit guidance. Each
-entry records the model, tasks, risks, official source URL, section heading, exact
-reviewed paragraph, model link and review date. Live retrieval confirms or
+entry records the model, tasks, risks, official source URL, section heading,
+source locator and review date. Structured records carry a maintainer
+summary and SHA-256 of the normalized provider text. For `linked_paragraph`
+hash the immediate linked paragraph, for `model_card` the entire model
+link, and for `matrix_row` the three rendered cells joined with ` | `.
+Use the parser's `Node.render()` and UTF-8. Confirm wording, scope and
+identity before reviewing a new digest. Legacy paragraph records remain valid. Live retrieval confirms or
 withdraws entries; it never creates one.
 
 Before each release, and when a provider changes its model-selection page, run
-`python3 v0.5/scripts/check-model-guidance.py`. It fetches the official pages and
+`python3 v0.5/scripts/check-model-guidance.py --pricing`. It checks Standard
+input and output prices for each reviewed OpenAI model, fetches the official pages and
 exits non-zero for any entry the current page no longer confirms. Use
 `--page URL=FILE` to check retained page bytes offline. For a withdrawn entry,
 read the page in full, then update or remove the entry in a reviewed PR. Add an

@@ -95,6 +95,19 @@ class GenerateStatusCliTest(unittest.TestCase):
             self.assertIn("[`open-plan.md`](analysis/open-plan.md)", dashboard)
             self.assertNotIn("evidence.md", dashboard)
 
+    def test_wrapped_analysis_and_stale_benchmark_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            (root / "analysis/STATUS.md").write_text(
+                "## Active\n- [One](one.md) and\n  [two](two.md).\n\n## Done\n- old\n")
+            run = root / "bench/results/2026-07-11-120000"
+            run.rename(run.with_name("2026-07-01-120000"))
+            self.assertEqual(run_cli(root).returncode, 0)
+            dashboard = (root / "STATUS.md").read_text()
+            self.assertIn("[One](analysis/one.md) and\n  [two](analysis/two.md).", dashboard)
+            self.assertNotIn("bench/README.md", dashboard)
+            self.assertIn("**Stale**", dashboard)
+
     def test_upstream_package_rows_render_each_pin_kind(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_root(Path(tmp))

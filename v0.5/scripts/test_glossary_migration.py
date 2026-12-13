@@ -13,7 +13,7 @@ class GlossaryMigrationTest(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
-        self.project = Path(self.scratch.name)
+        self.project = Path(self.scratch.name).resolve()
         self.base = "# CONTEXT.md — Example\n\n> The domain glossary for this project.\n"
         self.custom = self.base + "\n### Customer\n\nAn organisation that purchases a subscription.\n"
         (self.project / "CONTEXT.md").write_text(self.custom)
@@ -55,7 +55,7 @@ class GlossaryMigrationTest(unittest.TestCase):
             with self.subTest(kind=kind):
                 with tempfile.TemporaryDirectory() as directory:
                     import shutil
-                    project = Path(directory) / "project"
+                    project = Path(directory).resolve() / "project"
                     shutil.copytree(self.project, project)
                     if kind == "collision":
                         (project / "GLOSSARY.md").write_text("already owned")
@@ -79,7 +79,7 @@ class GlossaryMigrationTest(unittest.TestCase):
         original = glossary_migration.write_value
         for boundary in range(1, 7):
             with self.subTest(boundary=boundary), tempfile.TemporaryDirectory() as directory:
-                project = Path(directory) / "project"
+                project = Path(directory).resolve() / "project"
                 shutil.copytree(self.project, project)
                 count = 0
                 def interrupt(path, value):

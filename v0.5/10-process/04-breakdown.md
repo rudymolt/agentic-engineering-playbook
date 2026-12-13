@@ -75,11 +75,12 @@ exact envelope before feature writes. Ordinary delivery is capped at Tier A
 
 ```yaml
 counters:
-  slices_open: {N}
+  slices_open: {sum of open slices across all active features}
 active_features:
   - slug: {feature-slug}
     status: sliced
     slices: {N}
+    slices_open: {N}   # on initial breakdown, count only remaining slices on revision
 ```
 
 ---

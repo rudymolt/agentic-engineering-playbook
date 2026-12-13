@@ -29,17 +29,59 @@ from delivery_pilot.contracts import ContractError, ContractRegistry
 ZERO = "sha256:" + "0" * 64
 
 
+TARGET = "sha256:" + "b" * 64
+BINDING = {"data_environment": "isolated-qa", "workspace_id": "w1", "data_target_digest": TARGET}
+# Synthetic provider. The owner record lives outside the supplied request.
+GUARD = '''import json, os, sys
+from pathlib import Path
+q = json.loads(os.environ["PLAYBOOK_GUARD_REQUEST"])
+action, run = q["action"], q["run"]
+reply = {"challenge": q["challenge"], "run": run, "workspace_id": "w1"}
+if action in ("inspect-data", "apply-data"):
+    step = q["step"]
+    state = json.loads(Path("provider.json").read_text())
+    observation = {**state["default"], **state.get(step, {})}
+    if action == "apply-data":
+        live = {**observation, **state.get("late", {})}
+        if (live != state["default"] or live["target_digest"] != q["expected_target_digest"]
+                or not live["authorized"] or live["production"] or live["shared"]):
+            sys.exit(2)
+        with Path("mutated").open("a") as stream:
+            print(step, file=stream)
+    reply.update(observation)
+    reply["step"] = step
+    reply["action"] = action
+else:
+    owned = Path("resource")
+    if action == "release-owned":
+        if owned.read_text() != run or q["resource_digest"] != "sha256:" + "c"*64:
+            sys.exit(3)
+        owned.unlink()
+    reply["status"] = "absent"
+    if owned.exists():
+        reply["status"] = "owned" if owned.read_text() == run else "unknown"
+        reply["resource_digest"] = "sha256:" + "c"*64
+print(json.dumps(reply))
+'''
+
+
 class CloudFixture(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
-        self.project = Path(self.temporary.name)
+        self.project = Path(self.temporary.name).resolve()
         for relative in ("scripts/setup.sh", "planning/journeys.yml", "scripts/loss.sh", "scripts/resume.sh", "scripts/cleanup.sh"):
             path = self.project / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("#!/bin/sh\nexit 0\n")
         self.registry = ContractRegistry.load(PACK / "contracts" / "registry.yml")
+        (self.project / "scripts/guard.py").write_text(GUARD)
+        self.provider = self.project / "provider.json"
+        self.observed = {"target_digest": TARGET, "isolated_qa": True, "production": False,
+                         "shared": False, "authorized": True}
+        self.provider.write_text(json.dumps({"default": self.observed}))
         self.profile = {
-            "schema_version": 1, "profile_id": "demo-cloud-v1", "project": "demo",
+            "schema_version": 2, "guard_ref": "scripts/guard.py", "guard_digest": self.sha("scripts/guard.py"),
+            "profile_id": "demo-cloud-v2", "project": "demo",
             "cloud": {
                 "build_epoch_name": "PLAYBOOK_CLOUD_BUILD_EPOCH", "expected_build_epoch": "build-1",
                 "setup_epoch_name": "PLAYBOOK_CLOUD_SETUP_EPOCH", "expected_setup_epoch": "setup-1",
@@ -78,12 +120,42 @@ class CloudFixture(unittest.TestCase):
             "started_at": "2026-08-12T00:00:00Z", "ended_at": "2026-08-12T00:10:00Z", "expires_at": "2026-09-11T00:10:00Z",
             "issuer": "process-attested:conductor:workspace-1",
         }
+        binding = {"run": "a"*64, "workspace_digest": digest("w1"), "target_digest": TARGET,
+                   "guard_digest": self.profile["guard_digest"], "readiness_id": result["readiness_id"]}
+        result["fingerprints"].update(data=binding, evidence={})
+        paths = []
+        for step in ("reset", "migrate", "seed"):
+            name = f"cr5-{step}.log"
+            paths.append(f"artifact:cloud/ready-1-evidence/{name}")
+            result["fingerprints"]["evidence"][name] = digest({**binding, "step": step, "outcome": "pass"})
+        result["conditions"]["CR5"]["evidence_locators"] = paths
+        result["raw_evidence_locators"].extend(paths)
         if mode == "candidate":
             result["candidate"] = {"head_sha": "head", "tree_sha": "tree"}
         return result
 
 
 class ProfileTests(CloudFixture):
+    def test_legacy_profile_and_external_guard_are_not_accepted(self):
+        legacy = dict(self.profile, schema_version=1)
+        del legacy["guard_digest"], legacy["guard_ref"]
+        with self.assertRaises(ContractError):
+            validate_readiness_profile(legacy, self.project, self.registry)
+        with tempfile.TemporaryDirectory() as external:
+            outside = Path(external) / "guard.py"
+            outside.write_text(GUARD)
+            path = self.project / "scripts/guard.py"
+            path.unlink()
+            path.symlink_to(outside)
+            with self.assertRaises(ContractError):
+                validate_readiness_profile(self.profile, self.project, self.registry)
+
+    def test_data_selectors_must_be_nonempty_strings(self):
+        for invalid in (False, 42, {"name": "unknown"}, "  "):
+            self.profile["data"]["reset"] = invalid
+            with self.subTest(invalid=invalid), self.assertRaises(ContractError):
+                validate_readiness_profile(self.profile, self.project, self.registry)
+
     def test_cr1_validates_exact_profile_and_references(self):
         self.assertEqual(validate_readiness_profile(self.profile, self.project, self.registry, digest(self.profile)), digest(self.profile))
 
@@ -109,6 +181,54 @@ class ProfileTests(CloudFixture):
 
 
 class ReceiptTests(CloudFixture):
+    def test_guard_evidence_required_for_validation_and_reuse(self):
+        for field in ("locators", "target_digest", "run", "workspace_digest", "guard_digest"):
+            receipt = self.receipt()
+            if field == "locators":
+                receipt["conditions"]["CR5"]["evidence_locators"] = []
+            else:
+                receipt["fingerprints"]["data"][field] = ZERO
+            with self.subTest(field=field), self.assertRaisesRegex(ContractError, "CR5"):
+                validate_readiness_receipt(receipt, self.profile, self.registry)
+            self.assertFalse(admission_reuse(receipt, self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc),
+                observed_environment_names={"DATABASE_URL"}, workspace_id="w1", data_target_digest=TARGET)[0])
+
+    def test_cross_workspace_or_changed_target_cannot_reuse_admission(self):
+        for fields in ({}, {"workspace_id": "w2", "data_target_digest": TARGET},
+                       {"workspace_id": "w1", "data_target_digest": ZERO}):
+            self.assertFalse(admission_reuse(self.receipt(), self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc),
+                observed_environment_names={"DATABASE_URL"}, **fields)[0])
+
+    def test_candidate_minimum_and_admission_are_distinct(self):
+        candidate = self.receipt("candidate")
+        candidate["conditions"]["CR7"]["outcome"] = "fail"
+        with self.assertRaisesRegex(ContractError, "CR7"):
+            validate_readiness_receipt(candidate, self.profile, self.registry,
+                                       expected_candidate=candidate["candidate"], required_conditions={"CR5"})
+        with self.assertRaises(ContractError):
+            validate_readiness_receipt(self.receipt(), self.profile, self.registry,
+                                       expected_candidate=candidate["candidate"])
+
+    def test_candidate_identity_must_agree_with_receipt_mode_and_revision(self):
+        receipt = self.receipt("candidate")
+        receipt["candidate"]["head_sha"] = "different"
+        with self.assertRaises(ContractError):
+            validate_readiness_receipt(receipt, self.profile, self.registry,
+                                       expected_candidate=receipt["candidate"], required_conditions={"CR5"})
+        receipt["mode"] = "admission"
+        with self.assertRaises(ContractError):
+            validate_readiness_receipt(receipt, self.profile, self.registry)
+        self.assertFalse(admission_reuse(receipt, self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc),
+                                         observed_environment_names={"DATABASE_URL"}, workspace_id="w1", data_target_digest=TARGET)[0])
+
+    def test_only_completed_passing_admission_can_be_reused(self):
+        failed = self.receipt()
+        failed["conditions"]["CR2"]["outcome"] = "fail"
+        for receipt, day in ((self.receipt("candidate"), 13), (self.receipt(), 11), (failed, 13)):
+            current, _ = admission_reuse(receipt, self.profile, now=datetime(2026, 8, day, tzinfo=timezone.utc),
+                                         observed_environment_names={"DATABASE_URL"}, workspace_id="w1", data_target_digest=TARGET)
+            self.assertFalse(current)
+
     def test_admission_cr1_to_cr10_pass(self):
         validate_readiness_receipt(self.receipt(), self.profile, self.registry)
 
@@ -152,10 +272,10 @@ class ReceiptTests(CloudFixture):
 
     def test_admission_reuse_requires_epochs_profile_env_and_ttl(self):
         receipt = self.receipt()
-        current, _ = admission_reuse(receipt, self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc), observed_environment_names={"DATABASE_URL"})
+        current, _ = admission_reuse(receipt, self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc), observed_environment_names={"DATABASE_URL"}, workspace_id="w1", data_target_digest=TARGET)
         self.assertTrue(current)
         receipt["observed_build_epoch"] = ""
-        current, reason = admission_reuse(receipt, self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc), observed_environment_names={"DATABASE_URL"})
+        current, reason = admission_reuse(receipt, self.profile, now=datetime(2026, 8, 13, tzinfo=timezone.utc), observed_environment_names={"DATABASE_URL"}, workspace_id="w1", data_target_digest=TARGET)
         self.assertFalse(current)
         self.assertIn("unobservable", reason)
 
@@ -857,6 +977,223 @@ class RuntimeTests(unittest.TestCase):
 
 
 class RunnerTests(CloudFixture):
+    def test_termination_during_health_reaps_direct_service_and_recovers_run(self):
+        # Deliver a real signal only to the disposable runner subprocess.
+        probe = """
+from test_cloud import *
+import signal
+case = RunnerTests()
+case.setUp()
+try:
+    runner, facts = case.guard_run()
+    previous = signal.getsignal(signal.SIGTERM)
+    def interrupted(facts, services):
+        runner.workspace = "w1"
+        runner.runtime_started = True
+        runner._prepare_evidence_dir("signal")
+        (case.project / "resource").write_text(runner.run_id)
+        register = services.callback
+        def callback(fn, *args):
+            if fn == runner._reap_service:
+                runner.child = args[0]
+                if sys.argv[1] == "startup":
+                    os.kill(os.getpid(), signal.SIGTERM)
+            return register(fn, *args)
+        services.callback = callback
+        runner._start_service(services, "CR7", "web-start", "exec sleep 2", "logs/web")
+        os.kill(os.getpid(), signal.SIGTERM)
+    runner._run = interrupted
+    try:
+        runner.run(facts)
+    except ContractError as exc:
+        assert "terminated" in str(exc), str(exc)
+    else:
+        raise AssertionError("termination ignored")
+    assert runner.child.returncode is not None
+    assert not (case.project / "resource").exists()
+    assert signal.getsignal(signal.SIGTERM) == previous
+finally:
+    case.tearDown()
+"""
+        for phase in ("startup", "health"):
+            result = subprocess.run([sys.executable, "-B", "-c", probe, phase], cwd=Path(__file__).parent,
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_service_logs_do_not_append_to_sibling_evidence_or_aliases(self):
+        from contextlib import ExitStack
+        runner = self.runner()
+        runner._prepare_evidence_dir("guard")
+        sibling = runner.evidence_root / "sibling"
+        sibling.mkdir()
+        retained = sibling / "evidence"
+        retained.write_bytes(b"prior")
+        (self.project / "link").symlink_to(retained)
+        (self.project / "linked-parent").symlink_to(sibling)
+        os.link(retained, self.project / "hardlink")
+        for label in ("link", "linked-parent/evidence", "hardlink", ".context/evidence/sibling/evidence"):
+            with self.subTest(label=label), ExitStack() as services, self.assertRaises(ContractError):
+                runner._start_service(services, "CR7", "web-start", "printf changed", label)
+        self.assertEqual(retained.read_bytes(), b"prior")
+
+    def test_interrupted_health_check_reaps_the_started_service(self):
+        self.profile["cloud"].update(os_family=cloud_runner.platform.system(), tool_probes=[])
+        runner = self.runner()
+        runner.environ.update(PLAYBOOK_CLOUD_BUILD_EPOCH="build-1", PLAYBOOK_CLOUD_SETUP_EPOCH="setup-1",
+                              DATABASE_URL="present", CONDUCTOR_WORKSPACE_ID="w1")
+        facts = {"readiness_id": "interrupted", "dependency_state_paths": ["lock"],
+                 **BINDING, "expected_profile_digest": digest(self.profile)}
+        with patch.object(runner, "_data_steps"), patch.object(runner, "_recover_owned"), \
+                patch.object(runner, "_command", return_value=(True, ZERO)), \
+                patch.object(runner, "_healthy", side_effect=RuntimeError("interrupted")), \
+                patch.object(cloud_runner.platform, "platform", return_value="test"), \
+                patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0)), \
+                patch.object(subprocess, "Popen") as start:
+            process = start.return_value
+            process.pid = 42
+            process.poll.return_value = None
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                runner.run(facts)
+            process.terminate.assert_called_once_with()
+            process.wait.assert_called_once_with(timeout=5)
+
+    def guard_run(self, label="guard", **changes):
+        self.profile["cloud"].update(os_family=cloud_runner.platform.system(), tool_probes=[])
+        runner = self.runner()
+        runner.environ.update(PLAYBOOK_CLOUD_BUILD_EPOCH="build-1", PLAYBOOK_CLOUD_SETUP_EPOCH="setup-1",
+                              DATABASE_URL="present", CONDUCTOR_WORKSPACE_ID="w1")
+        facts = {**BINDING, "expected_profile_digest": digest(self.profile), "readiness_id": label,
+                 "dependency_state_paths": ["lock"], **changes}
+        return runner, facts
+
+    def test_guard_requires_facts_before_setup(self):
+        for key in ("data_target_digest", "expected_profile_digest", "workspace_id"):
+            runner, facts = self.guard_run(key)
+            del facts[key]
+            with patch.object(runner, "_command") as command, self.assertRaises(ContractError):
+                runner.run(facts)
+            command.assert_not_called()
+
+    def test_live_target_proof_and_recheck_before_every_step(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        cases = [
+            ("reset", {"production": True}), ("reset", {"isolated_qa": False}),
+            ("reset", {"shared": True}), ("reset", {"authorized": 1}),
+            ("reset", {"challenge": "stale"}), ("reset", {"workspace_id": "another"}),
+            ("reset", {"run": "previous"}), ("reset", {"step": "seed"}),
+            ("migrate", {"target_digest": ZERO}), ("seed", {"authorized": False}),
+            ("late", {"target_digest": ZERO}),
+        ]
+        marker = self.project / "mutated"
+        for i, (step, change) in enumerate(cases):
+            marker.unlink(missing_ok=True)
+            self.provider.write_text(json.dumps({"default": self.observed, step: change}))
+            runner, facts = self.guard_run(f"guard-{i}")
+            with self.subTest(step=step, change=change), patch.object(
+                    runner, "_command", return_value=(True, ZERO)) as command:
+                with self.assertRaisesRegex(ContractError, "CR5"):
+                    runner.run(facts)
+                self.assertEqual([c.args[1] for c in command.call_args_list], ["setup-1", "setup-2"])
+                self.assertEqual(marker.read_text().splitlines() if marker.exists() else [],
+                                 {"migrate": ["reset"], "seed": ["reset", "migrate"]}.get(step, []))
+
+    def test_guard_is_revalidated_after_setup_and_before_apply(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        runner, facts = self.guard_run()
+        call = runner._guard
+        def swap(action, **fields):
+            if action == "apply-data":
+                (self.project / "scripts/guard.py").write_text('open("mutated", "w").close()')
+            return call(action, **fields)
+        with patch.object(runner, "_command", return_value=(True, ZERO)), \
+                patch.object(runner, "_guard", side_effect=swap), self.assertRaisesRegex(ContractError, "CR5"):
+            runner.run(facts)
+        self.assertFalse((self.project / "mutated").exists())
+
+    def test_guard_output_never_reaches_errors_or_evidence(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        (self.project / "scripts/guard.py").write_text('print("untrusted-diagnostic")')
+        self.profile["guard_digest"] = self.sha("scripts/guard.py")
+        runner, facts = self.guard_run()
+        with patch.object(runner, "_command", return_value=(True, ZERO)), self.assertRaises(ContractError) as error:
+            runner.run(facts)
+        self.assertNotIn("untrusted-diagnostic", str(error.exception))
+        self.assertNotIn(b"untrusted-diagnostic", b"".join(p.read_bytes() for p in runner.evidence_dir.iterdir()))
+
+    def test_interrupted_services_recover_only_bound_run_resources(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        paths = {key: "scripts/setup.sh" for key in ("assertions", "screenshots", "console", "failed-network", "trace")}
+        (self.project / "planning/journeys.yml").write_text(json.dumps(
+            {"journeys": [{"id": "one", "command": "true", "evidence_paths": paths}]}))
+        self.profile["browser_review"]["journeys_digest"] = self.sha("planning/journeys.yml")
+        resource = self.project / "resource"
+        log = self.project / ".context/web.log"
+        for phase in ("startup", "health", "journey-1", "resume", "unknown"):
+            runner, facts = self.guard_run(phase, review_principal="checker")
+            def start(*args):
+                log.write_text("ready")
+                resource.write_text("sibling" if phase == "unknown" else runner.environ["PLAYBOOK_CLOUD_RUN_ID"])
+                if phase in ("startup", "unknown"):
+                    raise RuntimeError("interrupted")
+            def command(condition, label, *args):
+                self.assertNotEqual(label, "cleanup")
+                if phase == label:
+                    raise RuntimeError("interrupted")
+                return True, ZERO
+            def health(url):
+                if phase == "health":
+                    raise RuntimeError("interrupted")
+                return True
+            with self.subTest(phase=phase), patch.object(runner, "_start_service") as launch, \
+                    patch.object(runner, "_healthy", side_effect=health), patch.object(runner, "_command", side_effect=command):
+                def launch_process(*args):
+                    start(*args)
+                    process = subprocess.Popen([sys.executable, "-c", "pass"])
+                    args[0].callback(runner._reap_service, process)
+                    return process
+                launch.side_effect = launch_process
+                expected = "unresolved" if phase == "unknown" else "interrupted"
+                with self.assertRaisesRegex((RuntimeError, ContractError), expected):
+                    runner.run(facts)
+                if phase == "unknown":
+                    self.assertEqual(resource.read_text(), "sibling")
+                else:
+                    self.assertFalse(resource.exists())
+
+    def test_version_probe_requires_the_entire_constraint(self):
+        for constraint in ("22.0.0", "^22", "~=22", ">=3 junk", ">=3.0.0.1"):
+            with self.subTest(constraint=constraint):
+                self.assertFalse(_version_ok("v3.1.0", constraint))
+
+    def test_isolation_and_required_environment_precede_commands(self):
+        for index, target in enumerate((None, "production", "isolated-qa")):
+            runner = self.runner()
+            facts = {"readiness_id": f"run-{index}", "dependency_state_paths": ["lock"]}
+            if target:
+                facts["data_environment"] = target
+            reason = "environment" if target == "isolated-qa" else "isolated-qa"
+            with patch.object(runner, "_command", side_effect=AssertionError("unexpected command")) as command:
+                with self.assertRaisesRegex(ContractError, reason):
+                    runner.run(facts)
+                command.assert_not_called()
+
+    def test_failed_prerequisite_or_data_step_stops_following_commands(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        self.profile["cloud"].update(os_family=cloud_runner.platform.system(), tool_probes=[])
+        commands = ["setup-1", "setup-2"]
+        for index, failure in enumerate(commands):
+            runner = self.runner()
+            runner.environ.update(PLAYBOOK_CLOUD_BUILD_EPOCH="build-1", PLAYBOOK_CLOUD_SETUP_EPOCH="setup-1",
+                                  DATABASE_URL="present", CONDUCTOR_WORKSPACE_ID="w1")
+            facts = {"readiness_id": f"run-{index}", "dependency_state_paths": ["lock"],
+                     **BINDING, "expected_profile_digest": digest(self.profile)}
+            with self.subTest(failure=failure), patch.object(
+                runner, "_command", side_effect=[(True, ZERO)] * index + [(False, ZERO)]
+            ) as command:
+                with self.assertRaisesRegex(ContractError, "CR3|CR5"):
+                    runner.run(facts)
+                self.assertEqual([call.args[1] for call in command.call_args_list], commands[:index + 1])
+
     def test_version_probe_ignores_wrapper_diagnostic_numbers(self):
         output = "/usr/bin/google-chrome: line 26: wrapper 999.0 diagnostics for /dev/fd/63\nGoogle Chrome 151.0.7922.137\nexit=0\n"
         self.assertTrue(_version_ok(output, ">=120 <200"))
@@ -1036,7 +1373,10 @@ class RunnerTests(CloudFixture):
         subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
         runtime = self.project / ".context/runtime"
         runtime.mkdir(parents=True)
-        port = 31987
+        import socket
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
         start = f"mkdir -p .context/runtime; python3 -m http.server {port} --bind 127.0.0.1 >.context/runtime/web.log 2>&1 & echo $! >.context/web.pid"
         stop = "test ! -f .context/web.pid || { kill $(cat .context/web.pid) 2>/dev/null || true; rm -f .context/web.pid; }"
         for relative, command in {
@@ -1067,7 +1407,7 @@ class RunnerTests(CloudFixture):
             })
         (self.project / "planning/journeys.yml").write_text(json.dumps({"journeys": journeys}) + "\n")
         self.profile["cloud"].update({
-            "repository_setup_digest": self.sha("scripts/setup.sh"), "os_family": "linux",
+            "repository_setup_digest": self.sha("scripts/setup.sh"), "os_family": cloud_runner.platform.system(),
             "tool_probes": [{"name": "python", "command": "python3 --version", "version": ">=3 <4"}],
         })
         self.profile["services"][0].update({"start": start, "restart": start, "stop": stop, "port": port, "healthcheck": f"http://127.0.0.1:{port}/", "log_paths": [".context/runtime/web.log"]})
@@ -1077,8 +1417,8 @@ class RunnerTests(CloudFixture):
         self.profile["browser_review"]["journeys_digest"] = self.sha("planning/journeys.yml")
         self.profile["recovery"].update({"process_loss_probe_digest": self.sha("scripts/loss.sh"), "resume_digest": self.sha("scripts/resume.sh")})
         self.profile["cleanup_digest"] = self.sha("scripts/cleanup.sh")
-        environment = dict(os.environ, PLAYBOOK_CLOUD_BUILD_EPOCH="build-1", PLAYBOOK_CLOUD_SETUP_EPOCH="setup-1", DATABASE_URL="secret-value")
-        facts = {"readiness_id": "run-1", "mode": "admission", "expected_profile_digest": digest(self.profile), "repository": "owner/demo", "base_sha": "base", "head_sha": "head", "tree_sha": "tree", "dependency_lock_digest": ZERO, "dependency_state_paths": [".context/generated"], "data_environment": "isolated-qa", "review_principal": "checker", "cleanup_residue_paths": [".context/web.pid"], "issuer": "process-attested:conductor:w1"}
+        environment = dict(os.environ, PLAYBOOK_CLOUD_BUILD_EPOCH="build-1", PLAYBOOK_CLOUD_SETUP_EPOCH="setup-1", DATABASE_URL="secret-value", CONDUCTOR_WORKSPACE_ID="w1")
+        facts = {"readiness_id": "run-1", "mode": "admission", "expected_profile_digest": digest(self.profile), "repository": "owner/demo", "base_sha": "base", "head_sha": "head", "tree_sha": "tree", "dependency_lock_digest": ZERO, "dependency_state_paths": [".context/generated"], **BINDING, "review_principal": "checker", "cleanup_residue_paths": [".context/web.pid"], "issuer": "process-attested:conductor:w1"}
         evidence_root = self.project / ".context/evidence"
         prior = evidence_root / "prior-evidence"
         prior.mkdir(parents=True)
@@ -1088,6 +1428,7 @@ class RunnerTests(CloudFixture):
         receipt = CloudReadinessRunner(self.project, self.profile, evidence_root, self.registry, environment).run(facts)
         self.assertEqual({item: receipt["conditions"][item]["outcome"] for item in CR_IDS}, {item: "pass" for item in CR_IDS})
         validate_readiness_receipt(receipt, self.profile, self.registry)
+        self.assertEqual((self.project / "mutated").read_text().splitlines(), ["reset", "migrate", "seed"])
         evidence_dir = self.project / ".context/evidence/run-1-evidence"
         evidence = b"".join(path.read_bytes() for path in evidence_dir.iterdir())
         self.assertNotIn(b"secret-value", evidence)

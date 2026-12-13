@@ -8,6 +8,7 @@ from typing import Any
 from .contracts import CANDIDATE_FIELDS, ContractError
 
 
+CANDIDATE_MINIMUM = frozenset({"CR5", "CR6", "CR7", "CR8", "CR9"})
 READINESS_MATRIX = {
     "dependency_lock": {"CR3", "CR4", "CR6"},
     "package_manifest": {"CR3", "CR4", "CR6"},
@@ -58,7 +59,7 @@ def candidate_readiness_selection(
             "may_reuse_admission": False,
             "reason": "admission missing/stale or Cloud epochs unobservable",
         }
-    required: set[str] = {"CR5", "CR6", "CR7", "CR8", "CR9"}
+    required = set(CANDIDATE_MINIMUM)
     # Candidate mode always proves CR5-CR9. Changed inputs add the minimum
     # extra rows (principally fresh CR3/4 or CR10) and prevent affected reuse.
     if changed_inputs:

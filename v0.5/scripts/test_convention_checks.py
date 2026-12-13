@@ -23,6 +23,39 @@ from convention_checks import (
 )
 
 
+class DocumentationIdentityTests(unittest.TestCase):
+    def test_stage_numbers_names_and_maps_must_agree(self):
+        import convention_checks as checks
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage = root / "03-spec.md"
+            stage.write_text("# 03 · Spec — details\n")
+            digest = "  03, 10-process/03-spec.md, after alignment\n"
+            table = "| 03 | `03-spec.md` | entry |\n"
+            check = checks.stage_identity_problems
+            self.assertEqual(check([stage], digest, table), [])
+            self.assertTrue(check([stage], digest + digest, table))
+            self.assertTrue(check([stage], digest, table.replace("03 |", "07 |")))
+            self.assertTrue(check([stage], digest.replace("03,", "04,"), table))
+            stage.write_text("# 03 · Triage\n")
+            self.assertTrue(check([stage], digest, table))
+
+    def test_retired_commands_are_distinguished_from_prose_and_history(self):
+        import convention_checks as checks
+        registry = upstream_registry.load()
+        names = sorted(set(registry.previous_name_map()) | registry.removed_names())
+        for line in ("Run `$to-prd`.", "Use /to-issues.", "$gstack-investigate",
+                     "Run `gstack-investigate`.", "Run /to-prd. Historical note: formerly /to-prd."):
+            with self.subTest(line=line):
+                self.assertTrue(checks.retired_references(line, names)[0])
+        self.assertEqual(checks.retired_references("Use /to-spec (formerly /to-prd).", names), ([], []))
+        for line in ("Use /to-spec (formerly `$to-prd`).", "Removed /to-prd."):
+            self.assertEqual(checks.retired_references(line, names), ([], []))
+        blocked, warnings = checks.retired_references("The to-prd guidance might help.", names)
+        self.assertFalse(blocked)
+        self.assertTrue(warnings)
+
+
 class OrdinaryBuildPolicyTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
     PATHS = (
@@ -241,6 +274,25 @@ class EmbeddedUpstreamContractTests(unittest.TestCase):
                     self.assertTrue(
                         any(str(relative) in problem and repr(contract) in problem for problem in problems)
                     )
+
+    def test_security_review_has_no_command_dependency(self):
+        root = Path(__file__).resolve().parents[1]
+        review = (root / "10-process/08-review.md").read_text()
+        self.assertNotIn("/cso", review)
+        self.assertNotIn("08", upstream_registry.load().skills["cso"].stages)
+        self.assertIn("Stage 08 owns the security verdict", review)
+        self.assertIn("OWASP Top 10", review)
+        self.assertIn("STRIDE", review)
+        self.assertIn("missing required evidence blocks", review)
+        self.assertNotIn('A "no" on any', review)
+
+    def test_external_security_route_cannot_return_silently(self):
+        root = self.root()
+        review = root / "10-process/08-review.md"
+        original = review.read_text()
+        for name in ("/cso", "$cso", "$gstack-cso"):
+            review.write_text(original + f"\nRun `{name}` before merge.\n")
+            self.assertTrue(embedded_upstream_contract_problems(root), name)
 
     def test_adapter_rejects_transaction_owning_commands(self) -> None:
         for command in ("git commit", "git stash", "git push"):

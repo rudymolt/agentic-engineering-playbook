@@ -84,7 +84,7 @@
     "process-attested-merge/v1",
     "qa/v1",
     "question/v1",
-    "readiness-profile/v1",
+    "readiness-profile/v2",
     "readiness-receipt/v1",
     "recovery/v1",
     "safety/v1",

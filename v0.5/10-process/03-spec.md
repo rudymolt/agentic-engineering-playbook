@@ -84,6 +84,8 @@ Legacy projects may still have `planning/{feature-slug}/prd.md` and `status: prd
 > **V0.5:** after applying this update, set `last_updated`, recompute the `status:` block at the top of `.playbook-state.yml` (headline, overdue cadences, features by stage), and set `status.computed_at`. Every state write sets `last_updated` — not just `/whats-next`. Update `planning/STATUS.md` / `archive/STATUS.md` too if this stage opened, closed, or archived a feature folder. The recompute is scriptable: ``python3 {playbook-path}/v0.5/scripts/compute-status.py .`` — recompute by hand only if the project cannot run Python.
 
 ```yaml
+counters:
+  features_in_alignment: -1   # once, on transition from aligning
 active_features:
   - slug: {feature-slug}
     status: spec-written

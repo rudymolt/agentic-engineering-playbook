@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import shutil
 import subprocess
 import sys
 from datetime import date
@@ -16,7 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import template_base  # noqa: E402
 import release_provenance  # noqa: E402
 import skill_adoption  # noqa: E402
-from playbook_state import parse_scalar, validate_cadences, validate_state  # noqa: E402
+from playbook_state import (  # noqa: E402
+    map_bounds, parse_scalar, replace_top_level_scalar, top_level_scalar_value, validate_cadences, validate_state,
+)
 
 ROOT_TEMPLATE_FILES = {
     "CLAUDE.md": "CLAUDE.md",
@@ -204,32 +205,26 @@ def install_delivery_skill(
 
 
 def replace_state_scalar(text: str, key: str, value: str) -> str:
-    pattern = rf"(?m)^{re.escape(key)}:\s*[^\n]*(?:\n|$)"
-    if not re.search(pattern, text):
+    if top_level_scalar_value(text, key) is None:
         raise ValueError(f"state template is missing required key: {key}")
-    return re.sub(pattern, f"{key}: {value}\n", text, count=1)
+    return replace_top_level_scalar(text, key, value)
 
 
-def replace_nested_state_scalar(text: str, key: str, value: str) -> str:
-    pattern = rf"(?m)^  {re.escape(key)}:\s*[^\n]*(?:\n|$)"
-    if not re.search(pattern, text):
-        raise ValueError(f"state template is missing required key: {key}")
-    return re.sub(pattern, f"  {key}: {value}\n", text, count=1)
-
-
-def replace_null_nested_state_scalar(text: str, key: str, value: str) -> str:
-    pattern = rf"(?m)^  {re.escape(key)}:\s*([^\s#]+)"
-    match = re.search(pattern, text)
-    if not match:
-        raise ValueError(f"state template is missing required key: {key}")
-    if match.group(1) not in {"null", "~"}:
+def replace_nested_state_scalar(text: str, block: str, key: str, value: str, *, only_null: bool = False) -> str:
+    start, end = map_bounds(text, block)
+    body = text[start:end]
+    field = "  " + key
+    if only_null and parse_scalar(top_level_scalar_value(body, field) or "") is not None:
         return text
-    return replace_nested_state_scalar(text, key, value)
+    return text[:start] + replace_state_scalar(body, field, value) + text[end:]
 
 
 def state_version(text: str) -> str | None:
-    match = re.search(r"(?m)^playbook_version:\s*([^\s#]+)", text)
-    return match.group(1) if match else None
+    raw = top_level_scalar_value(text, "playbook_version")
+    if raw is None:
+        return None
+    edition = parse_scalar(raw)
+    return "null" if edition is None else str(edition)
 
 
 def record_base_snapshots(
@@ -317,10 +312,7 @@ def bootstrap_project(
     if existing_state is not None and state_version(existing_state) == version:
         recorded_fields = []
         for key in ("playbook_release", "playbook_release_tag_object", "playbook_release_commit"):
-            recorded = re.search(rf"(?m)^{key}:\s*([^\s#]+)", existing_state)
-            recorded_fields.append(
-                parse_scalar(recorded.group(1)) if recorded else None
-            )
+            recorded_fields.append(parse_scalar(top_level_scalar_value(existing_state, key) or ""))
         if tuple(recorded_fields) != (release_evidence or (None, None, None)):
             raise ValueError(
                 "installed Playbook release proof differs or cannot be verified; "
@@ -380,23 +372,25 @@ def bootstrap_project(
     record_base_snapshots(project, playbook_root, project_name, version, report)
 
     state = state_path.read_text()
-    if skill_plan is not None:
-        problems = validate_state(state)
-        if (project / 'playbook-cadences.yml').is_file():
-            problems += validate_cadences((project / 'playbook-cadences.yml').read_text())
-        report.manual_reviews.extend(f'schema: {p.render()}' for p in problems if not p.advisory)
-        if not report.manual_reviews:
-            state, changed = skill_adoption.apply(project, state, skill_plan)
-            report.changed_files.extend(changed)
+    # Check preserved project files before stamping the edition, including
+    # ordinary bootstrap without inventory adoption.
+    cadences_path = project / "playbook-cadences.yml"
+    problems = validate_state(state)
+    if cadences_path.is_file():
+        problems += validate_cadences(cadences_path.read_text())
+    report.manual_reviews.extend(f"schema: {p.render()}" for p in problems if not p.advisory)
+    if skill_plan is not None and not report.manual_reviews:
+        state, changed = skill_adoption.apply(project, state, skill_plan)
+        report.changed_files.extend(changed)
     if state_version(state) == "null":
-        state = replace_nested_state_scalar(state, "no_ui", "true" if ui == "no" else "false")
+        state = replace_nested_state_scalar(state, "decisions", "no_ui", "true" if ui == "no" else "false")
         # Baseline the recurring time cadences at the bootstrap date so they can
         # fire on schedule even before the activity has ever been performed.
         baseline_keys = ["retro", "learnings_refresh"]
         if ui == "defaults":
             baseline_keys.append("kitchen_sink_drift_audit")
         for key in baseline_keys:
-            state = replace_null_nested_state_scalar(state, key, today.isoformat())
+            state = replace_nested_state_scalar(state, "last_run", key, today.isoformat(), only_null=True)
         if not report.manual_reviews:
             state = replace_state_scalar(state, "playbook_version", version)
             release_fields = {
@@ -434,16 +428,11 @@ def bootstrap_project(
         if completed.returncode:
             raise RuntimeError("status initialization failed:\n" + completed.stdout + completed.stderr)
 
-    # Schema check before certifying: fresh template installs always pass;
-    # this guards the preserve-existing-content paths, where a malformed
-    # pre-existing state file must surface as review work, not be stamped over.
-    cadences_path = project / "playbook-cadences.yml"
-    problems = validate_state(state_path.read_text())
-    if cadences_path.exists():
-        problems += validate_cadences(cadences_path.read_text())
-    report.manual_reviews.extend(
-        f"schema: {problem.render()}" for problem in problems if not problem.advisory
-    )
+    if not report.manual_reviews:
+        report.manual_reviews.extend(
+            f"schema: {problem.render()}" for problem in validate_state(state_path.read_text())
+            if not problem.advisory
+        )
     return report
 
 
@@ -538,7 +527,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ConfigError("A named preset requires an explicit external personal preferences directory.")
         if args.preferences_dir is not None:
             seed = preview_seed(args.project, args.preferences_dir, discover, clock, args.preset, args.custom_bindings_dir)
-        if args.apply and seed is not None and args.seed_revision != seed["seed_revision"]:
+        if args.apply and args.seed_revision != (seed["seed_revision"] if seed is not None else None):
             raise ConfigError("Seed approval is missing or changed; rerun the read-only bootstrap plan and approve its exact seed_revision.")
     except (ConfigError, OSError, UnicodeError) as error:
         print("bootstrap seed blocked: " + public_error_message(error), file=sys.stderr)
@@ -590,11 +579,10 @@ def main(argv: list[str] | None = None) -> int:
         print("Safe bootstrap changes applied, but project setup is incomplete.")
         return 2
     state = (args.project / ".playbook-state.yml").read_text()
-    installed_release = re.search(r"(?m)^playbook_release:\s*([^\s#]+)", state)
-    release_value = installed_release.group(1) if installed_release else "null"
+    release_value = parse_scalar(top_level_scalar_value(state, "playbook_release") or "")
     print(
         f"Playbook edition: {current_version(args.playbook_path)}; installed release: "
-        f"{release_value if release_value != 'null' else 'unknown (source tag not verified)'}"
+        f"{release_value if release_value is not None else 'unknown (source tag not verified)'}"
     )
     print("Playbook files initialized; run stage 00 cold path before feature work.")
     return 0

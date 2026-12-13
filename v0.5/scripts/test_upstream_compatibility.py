@@ -18,6 +18,16 @@ SPEC.loader.exec_module(MODULE)
 class UpstreamCompatibilityTests(unittest.TestCase):
     UNKNOWN_FALLBACK = "manual: stage 08 sample review"
 
+    def test_historical_security_entry_cannot_replace_stage_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "SKILL.md"
+            for present in (False, True):
+                if present:
+                    source.write_text("Local skill with the same name")
+                decision = MODULE.evaluate("cso", source, self.UNKNOWN_FALLBACK)
+                self.assertFalse(decision.may_invoke)
+                self.assertIn("08-review.md security pass", decision.fallback)
+
     def fixture(self, *, compatible: bool = True) -> tuple[Path, Path]:
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

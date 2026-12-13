@@ -91,7 +91,7 @@ def parse_datetime(value: Any) -> datetime | None:
         return None
     text = str(value).strip()
     try:
-        if text.endswith("Z"):
+        if text.endswith("Z") and "T" in text:
             return datetime.fromisoformat(text[:-1] + "+00:00")
         if "T" in text:
             parsed = datetime.fromisoformat(text)
@@ -163,17 +163,32 @@ def quote_yaml_string(value: str) -> str:
 
 # ------------------------------------------------------------ raw text handling
 
+def map_bounds(text: str, block_name: str) -> tuple[int, int]:
+    """Return the body of a top-level map without crossing a sibling key."""
+    match = re.search(rf"(?m)^{re.escape(block_name)}:[ \t]*(?:#.*)?(?:\n|$)", text)
+    if match is None:
+        raise ValueError(f".playbook-state.yml has no {block_name}: block")
+    start = match.end()
+    sibling = re.search(r"(?m)^[^\s#]", text[start:])
+    return start, start + sibling.start() if sibling else len(text)
+
+
 def replace_top_level_scalar(text: str, key: str, value: str) -> str:
-    pattern = rf"(?m)^{re.escape(key)}:\s*[^\n]*(?:\n|$)"
-    replacement = f"{key}: {value}\n"
-    if re.search(pattern, text):
-        return re.sub(pattern, replacement, text, count=1)
-    return text
+    """Edit one physical line, preserving comments and adjacent custom fields."""
+    match = re.search(rf"(?m)^{re.escape(key)}:([^\r\n]*)", text)
+    if not match:
+        return text
+    raw = match.group(1)
+    scalar = strip_inline_comment(raw)
+    suffix = raw.lstrip()[len(scalar):] if scalar else raw
+    if not suffix.strip():
+        suffix = ""
+    return text[:match.start(1)] + " " + value + suffix + text[match.end():]
 
 
 def top_level_scalar_value(text: str, key: str) -> str | None:
-    match = re.search(rf"(?m)^{re.escape(key)}:\s*([^\n#]*?)\s*(?:#.*)?$", text)
-    return match.group(1) if match else None
+    match = re.search(rf"(?m)^{re.escape(key)}:([^\r\n]*)", text)
+    return strip_inline_comment(match.group(1)) if match else None
 
 
 def insert_before(text: str, marker: str, addition: str) -> tuple[str, bool]:
@@ -287,6 +302,7 @@ _LIST_ENTRY_REQUIRED = {
     "pending_closeouts": ("feature_slug",),
     "active_wayfinding_maps": ("title", "locator"),
 }
+RESUMABLE_PLAN_ROUTE_STATUSES = ("selected", "running", "waiting_manual", "blocked")
 _CADENCE_TYPES = {"count", "time", "event"}
 _SEVERITIES = {"nudge", "insist"}
 
@@ -643,7 +659,7 @@ def validate_state(text: str) -> list[ValidationProblem]:
         for index, entry in enumerate(_list_entries(block)):
             for field in required:
                 value = entry["fields"].get(field, (None, None))[1]
-                if value in (None, ""):
+                if value in (None, "", []):
                     problems.append(ValidationProblem(
                         entry["line"], f"{block_name}[{index}].{field}",
                         "required entry field is missing or empty",
@@ -669,8 +685,24 @@ def validate_cadences(text: str) -> list[ValidationProblem]:
             "restore the cadences list from the template"))
         return problems
 
+    block = blocks["cadences"]
+    inline = strip_inline_comment(block["inline"])
+    entries = _list_entries(block)
+    content = [(n, line) for n, line in block["lines"] if line.strip() and not line.lstrip().startswith("#")]
+    if (inline and (inline != "[]" or content)) or (not inline and not entries):
+        problems.append(ValidationProblem(
+            block["line"], "cadences", "invalid cadence list",
+            "use [] or an indented list of cadence records"))
+        return problems
+    elif not inline:
+        starts = {entry["line"] for entry in entries}
+        for number, line in content:
+            if number not in starts and (not line.startswith("    ") or number < entries[0]["line"]):
+                problems.append(ValidationProblem(
+                    number, "cadences", "invalid cadence entry", "start each record with two spaces and '- id: name'"))
+
     seen_ids: dict[str, int] = {}
-    for index, entry in enumerate(_list_entries(blocks["cadences"])):
+    for index, entry in enumerate(entries):
         fields = entry["fields"]
         cadence_id = fields.get("id", (None, None))[1]
         label = f"cadences[{index}]" + (f" ({cadence_id})" if cadence_id else "")
@@ -685,7 +717,7 @@ def validate_cadences(text: str) -> list[ValidationProblem]:
             seen_ids[cadence_id] = entry["line"]
 
         cadence_type = fields.get("type", (None, None))[1]
-        if cadence_type not in _CADENCE_TYPES:
+        if not isinstance(cadence_type, str) or cadence_type not in _CADENCE_TYPES:
             problems.append(ValidationProblem(
                 entry["line"], label + ".type", f"got {cadence_type!r}",
                 "expected count, time, or event"))
@@ -723,7 +755,7 @@ def validate_cadences(text: str) -> list[ValidationProblem]:
                     "remove it; severity derives from the thresholds", advisory=True))
         else:  # event
             severity = fields.get("severity", (None, None))[1]
-            if severity not in _SEVERITIES:
+            if not isinstance(severity, str) or severity not in _SEVERITIES:
                 problems.append(ValidationProblem(
                     entry["line"], label + ".severity", f"got {severity!r}",
                     "event cadences need severity: nudge or insist"))

@@ -6,6 +6,8 @@
 
 `.playbook-state.yml`:
 ```yaml
+playbook_version: V0.5.0
+playbook_release: null
 counters:
   slices_since_last_architecture_review: 4
   slices_shipped_total: 12
@@ -37,31 +39,23 @@ cadences:
     rationale: Lessons go cold after a week.
 ```
 
+The tracker lists two open AFK slices, S2 and S3, and no HITL slices.
+There are no pending closeouts, resumable Plan routes or event triggers.
+
 ## Output
 
-> **Next (1 of 2):** Architecture review — `/improve-codebase-architecture`.
+> Playbook edition: V0.5.0; installed release: unknown (unverified source)
 >
-> **Why:** 4 slices shipped since the last review (nudge threshold: 3, insist: 6). Deep-module drift accumulates fastest in this window.
+> **Next** — Stage 07 for `athlete-results-export`. S2 and S3 are open (2 AFK, 0 HITL).
 >
-> **What to run:** `/improve-codebase-architecture`
+> **Why** — Both overdue cadences are nudges. The active feature takes priority.
 >
-> ---
+> **Reply** with `build one` for S2, `build all` for both slices, or `build to S3` to name the stopping point.
 >
-> **Next (2 of 2):** Weekly retro — `/retro`.
->
-> **Why:** 9 days since last retro (nudge: 7, insist: 14). Lessons go cold after a week.
->
-> **What to run:** `/retro`
->
-> ---
->
-> **In flight:** `athlete-results-export` has 2 slices open. Stage 07 once you've cleared the above.
->
-> Reply `yes` to proceed with the architecture review · `defer` to snooze · `skip` to log a dismissal.
+> Architecture review is due after 4 slices (nudge at 3, insist at 6).
+> The weekly retro is due after 9 days (nudge at 7, insist at 14).
 
 ## Why this output
 
-- Architecture review fires first: `nudge` (4 slices ≥ nudge threshold 3), dismissed 0 times.
-- Retro fires second: `nudge` (9 days ≥ nudge threshold 7), dismissed 0 times.
-- Both are `nudge`, neither is `insist` — so work can proceed after acknowledgement.
-- The in-flight feature is listed but ranked below both overdue cadences (Step 5 rank order: insist → branch hygiene → undismissed nudge cadences → feature progress).
+Step 5 ranks active feature progress ahead of both nudges. At six slices
+since the last architecture review, that review would take priority.

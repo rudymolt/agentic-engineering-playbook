@@ -1,38 +1,18 @@
 # Planning status
 
-active_features: 7
+active_features: 1
 
 ## Active features
 
-[Pinned gstack provisioning](pinned-gstack-provisioning/slices.md) — approved
-continuation through all remaining inventory slices; package/runtime/activation
-and local support repair implemented, focused review passed; final verification
-and human review tracked in PR #51.
+[Maintainer checks and security review](maintainer-checks/slices.md) — review checkpoint.
+The [scope](maintainer-checks/alignment.md) and [acceptance criteria](maintainer-checks/spec.md)
+cover the current maintenance work.
 
-[Complete Matt bundle](complete-matt-bundle/slices.md) — approved S2 scope;
-implementation, independent disposable-consumer review and full verification
-coverage complete and committed as `4fb2a46`. The privileged monitor rerun and platform
-coverage are recorded at the checkpoint. Release and actual Cloud qualification
-remain pending.
+## Completed work
 
-[Edition and installed release](edition-release-identity/slices.md) — aligned
-and specified; implementation in progress on a separate branch.
-
-[Verifier performance](verifier-performance/slices.md) — aligned and specified; five
-ordered slices implemented; the measured slice 5 improvement is accepted,
-with the remaining delivery performance targets tracked separately.
-
-[Pstack result consistency](pstack-result-contract/slices.md) — approved;
-terminal mappings and a separate deferred exploration scope implemented;
-independent review and focused checks passed, PR review pending.
-
-[Matt skills migration](matt-skills-migration/slices.md) — implemented;
-independent review passed, verification and human review tracked in PR #27.
-
-Other active feature: [Apply recovery artifact visibility](apply-recovery-gitignore/slices.md)
-— approved single fix slice implemented; repair cycle 2 corrects a baseline
-bytecode-race test assertion without changing production source. Product PR #23
-merged as `5d5265c`; this feature's remaining closeout stays separately owned.
+The [seven retrospective closeouts](retros/2026-12-12-maintainer-closeouts.md)
+record the published changes, remaining measurements and qualification limits.
+See the [archive index](../archive/STATUS.md) for the original plans.
 
 Playbook configuration UI: S8 accepted on `05de2a0` and shipped
 in PR #20 as `0a3770e` on 2026-10-08. Planning artifacts archived; durable feature
@@ -46,16 +26,20 @@ This maintainer checkout intentionally has no root `.playbook-state.yml`.
 The stage-10 closeout state is mirrored here; no consumer runtime state is created.
 
 ```yaml
-last_updated: 2026-11-15T19:36:27Z
+last_updated: 2026-12-12T19:19:18Z
 counters:
-  features_shipped_total: 7
+  features_shipped_total: 14
 last_run:
   ship: 2026-11-15T19:36:27Z
   feature_ship: 2026-11-15T19:36:27Z
-  doc_close: 2026-11-15T19:36:27Z
-  retro: 2026-11-15T19:36:27Z
+  doc_close: 2026-12-12T19:19:18Z
+  retro: 2026-12-12T19:19:18Z
 pending_closeouts: []
 ```
+
+## Historical closeout notes
+
+Counts and ownership below describe the time of each original closeout.
 
 Conductor workspace metadata shipped in PR #58 as `4dd4f1a` on 15 November
 2026. The published tree matches independently reviewed and fully verified
@@ -138,9 +122,6 @@ preserve verification, provenance and release-scope limits.
   [metadata contract](../v0.5/scripts/conductor-workspace-metadata.md); guidance
   publication neither advances consumer pins nor establishes host binding.
 
-- Apply recovery gitignore: product PR #23 merged as `5d5265c` on 2026-10-08.
-  Its [feature tracking](apply-recovery-gitignore/alignment.md) remains separately
-  owned; this retro clears only the configuration UI closeout.
 - October upstream-drift comparison completed separately in PR #25, merged
   as `b55e02c` on 2026-10-08. The [comparison](../analysis/2026-10-08-upstream-drift.md)
   and maintainer state retain ownership under [MAINTENANCE.md](../v0.5/MAINTENANCE.md);

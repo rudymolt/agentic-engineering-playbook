@@ -1,13 +1,13 @@
 ---
 name: ai-playbook-configure
-description: Review and safely edit all four project model roles through guided or expert typed chat, with local presentation preferences and explicit save previews.
+description: Review and safely edit project model roles and optional QA through guided or expert typed chat, with local presentation preferences and explicit save previews.
 disable-model-invocation: true
 ---
 
 # /ai-playbook-configure
 
 Configure edits **Plan, Build, Verify and escalated repair**, plus five
-stage-owned job bindings, including portable custom sources. QA inherits Verify;
+stage-owned job bindings, including portable custom sources. QA inherits Verify unless explicitly overridden.
 Coordinator is observed display-only. Personal defaults and named presets are
 local. Evidence-backed recommendations are read-only; unavailable-model
 replacements edit only the draft and still require explicit Apply.
@@ -55,16 +55,16 @@ This skill never launches a model or edits runtime state.
    stay out of project writes; billing saves only after explicit local approval.
    Known local presentation/billing skips those questions on reopening.
    Show all four model/runner/reasoning choices and effective origins,
-   QA inheriting Verify, observed Coordinator authority/date or unknown,
+   the QA override or inherited Verify route, observed Coordinator authority/date or unknown,
    retained repair constraints, exact destination
    `.playbook-config.json` and whether adoption migrates legacy preferences.
    Legacy state stays byte-for-byte intact, becoming inert default history
    after adoption. Offer typed `Edit`, `Edit Plan`, `Edit Build`, `Edit Verify`,
-   `Edit Repair`, `Apply`, `Explain <role>`, `Not now`. Expert presentation is
+   `Edit Repair`, `Edit QA`, `Inherit Verify`, `Apply`, `Explain <role>`, `Not now`. Expert presentation is
    compact, never a different proposal or weaker validation. Label every row
    as a retained edition/project starting choice or an explicit user edit,
    not a recommendation. Display the separate `recommendations` rows for all
-   four roles: exact model, runner, supported reasoning, project/task fit,
+   available roles including optional QA. Include model, runner, reasoning, task fit,
    risk and limitations. No eligible recommendation means unknown, not an
    invented fallback. The helper retrieves official sources at initial live
    `read`; `Explain` reuses that proposal without retrieval or invocation.
@@ -77,8 +77,12 @@ This skill never launches a model or edits runtime state.
    observed usage/limits or unknown, never API prices as a subscription bill.
    Do not promise savings or a cheapest verified outcome, run candidates,
    grant approval, or silently rewrite any default. Keep local evidence and
-   billing out of shared config and tracked transcripts. `Task coding` /
-   `Task analysis` and `Risk ordinary` / `Risk high` correct task advice only.
+   billing out of shared config and tracked transcripts. Use `Task`
+   with `coding`, `analysis`, `review`, `complex`, `visual`, `writing` or `structured`
+   and `Risk ordinary` or `Risk high` to correct advice. Only expose `qa` routes
+   verified for fresh, report-only browser work. `Edit QA` sets a separate
+   model preference. `Inherit Verify` removes that preference at Apply.
+   Preview the effect on QA separately from the application QA skill binding.
    For an unbootstrapped project, hand the complete role draft to the existing
    bootstrap approval preview. Do not run a second bootstrap or write project
    settings here before that gate; reopen after bootstrap and review again.

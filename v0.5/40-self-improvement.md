@@ -48,7 +48,7 @@ Honest, low-noise, easy to ignore. Good for: most work.
 
 ### Insist
 
-The agent refuses to start the next stage until any blocking-severity overdue cadence is resolved. Reserved for safety-critical work like the compatibility-gated or manual security pass on auth-touching PRs. Good for: high-stakes paths where forgetting is unacceptable.
+The agent refuses to start the next stage until any blocking-severity overdue cadence is resolved. Reserved for safety-critical work like the independent stage 08 security pass on auth-touching PRs. Good for: high-stakes paths where forgetting is unacceptable.
 
 ---
 

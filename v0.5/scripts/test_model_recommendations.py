@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 import json
+import hashlib
+import os
 from pathlib import Path
 import tempfile
 import subprocess
@@ -69,6 +71,11 @@ class UnicodeRenderingTests(unittest.TestCase):
 
 class RecommendationTests(unittest.TestCase):
     def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        isolated = patch.dict(os.environ, HOME=home.name)
+        isolated.start()
+        self.addCleanup(isolated.stop)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.project = Path(temporary.name)
@@ -93,6 +100,85 @@ class RecommendationTests(unittest.TestCase):
     def service(self, context=None, sources=None):
         return Configuration(self.project, self.discover, lambda: NOW, context=context or self.context,
                              recommendation_sources=sources or (lambda: deepcopy(self.evidence)))
+
+    def test_reviewed_policy_ranks_only_admitted_routes(self):
+        self.state.write_text("model_routing:\n  allowed_runners: [codex, claude-code]\n")
+        self.routes = []
+        self.evidence["guidance"] = []
+        for entry in model_recommendations.load_reviewed_guidance():
+            provider = entry["provider"]
+            runner = "codex" if provider == "openai" else "claude-code"
+            for effort in ("low", "high", "medium"):
+                self.routes.append(dict(model_id=entry["model_id"], provider=provider, runner=runner,
+                                        reasoning=effort, roles=[*ROLES, "qa"]))
+            self.evidence["guidance"].append(claim(entry["source_url"], model_id=entry["model_id"],
+                provider=provider, tasks=entry["tasks"], risks=entry["risks"], text=entry["summary"]))
+        self.routes.reverse()
+        cases = (
+            ("implementation", "Implement a parser", "gpt-6.2-sol", "medium"),
+            ("planning", "Plan the next release", "gpt-6.2-sol", "high"),
+            ("verification", "Code review", "gpt-6.2-sol", "high"),
+            ("verification", "Authentication code review", "gpt-6.3-astra", "high"),
+            ("planning", "Review architecture", "gpt-6.3-astra", "high"),
+            ("escalated_repair", "Repair the failed build", "gpt-6.3-astra", "high"),
+            ("qa", "Browser QA against screenshots", "gpt-6.1-terra", "medium"),
+            ("implementation", "Draft release notes", "gpt-6.1-terra", "medium"),
+            ("planning", "Classify incoming issues", "gpt-6-luna", "low"),
+        )
+        for role, goal, model, effort in cases:
+            with self.subTest(role=role, goal=goal):
+                gate = {"authority": True, "permission": True, "independent": True}
+                context = {"goal": goal, "constraints": {role: gate}}
+                result = self.service(context).advise(role)
+                choice = result["recommendation"]["choice"]
+                self.assertEqual((choice["model_id"], choice["reasoning"]), (model, effort))
+                self.assertFalse(result["launched"])
+        self.assertIsNone(self.service({"task": "visual"}).advise("qa")["recommendation"]["choice"])
+        context = {"task": "visual", "constraints": {"qa": {"authority": True, "permission": True}}}
+        self.assertIsNone(self.service(context).advise("qa")["recommendation"]["choice"])
+        draft = self.service({"task": "visual"}).read()
+        self.assertIsNone(draft["recommendations"]["verification"]["choice"])
+        self.assertEqual(draft["recommendations"]["qa"]["choice"]["model_id"], "gpt-6.1-terra")
+        context = {"task": "review", "build_runner": "codex"}
+        draft = self.service(context).read()
+        self.assertEqual(draft["recommendations"]["verification"]["choice"]["model_id"], "claude-sonnet-5-5")
+        self.assertFalse((self.project / ".playbook-config.json").exists())
+
+    def test_reviewed_card_and_matrix_bind_exact_visible_model_and_wording(self):
+        entries = model_recommendations.load_reviewed_guidance()
+        card = next(entry for entry in entries if entry["model_id"] == "gpt-6.1-terra")
+        matrix = next(entry for entry in entries if entry["model_id"] == "claude-sonnet-5-5")
+        card["paragraph_sha256"] = hashlib.sha256(b"GPT-6.1 Terra Sample").hexdigest()
+        matrix["paragraph_sha256"] = hashlib.sha256(b"Testing | Claude Sonnet 5.5 | Sample").hexdigest()
+        card_html = ('<h2>Flagship models</h2><a href="/api/docs/models/gpt-6.1-terra">'
+                     '<div>GPT-6.1 Terra</div><div>Sample</div></a>')
+        matrix_html = ('<h2 id="model-selection-matrix">Model selection matrix</h2><p>Choose.</p>'
+                       '<table><thead><tr><th>When you need...</th><th>Consider starting with...</th>'
+                       '<th>Example use cases</th></tr></thead><tbody><tr><td>Testing</td>'
+                       '<td>Claude Sonnet 5.5</td><td>Sample</td></tr></tbody></table>')
+        for entry, html in ((card, card_html), (matrix, matrix_html)):
+            def confirmed(source):
+                adapter = OfficialSources(lambda: NOW, fetch=lambda url: source, reviewed=[entry])
+                return adapter.retrieve(urls=[entry["source_url"]])["guidance"]
+            self.assertTrue(confirmed(html))
+            for changed in (html.replace("Sample", "Sample only"), html.replace("Sample", "<s>Sample</s>"),
+                            html.replace(entry["label"], "Other"), "<blockquote>" + html + "</blockquote>",
+                            html.replace("model-selection-matrix", "different").replace("gpt-6.1-terra", "other")):
+                self.assertFalse(confirmed(changed))
+
+    def test_current_standard_cache_columns_do_not_mix_output_and_cached_input(self):
+        sample = ('<p>Prices per 1M tokens.</p><h2>Standard</h2><table>'
+                  '<tr><th></th><th>Prompt caching</th></tr><tr><th>Model</th><th>Input</th>'
+                  '<th>Output</th><th>Cached input</th><th>30m write</th><th>12h write</th></tr>'
+                  '<tr><td>test-model</td><td>$2</td><td>$10</td><td>$0.1</td><td>$2.5</td><td>$5</td></tr></table>')
+
+        def rates(html):
+            return OfficialSources(lambda: NOW, fetch=lambda url: html).retrieve(urls=[PRICING])["rates"]
+
+        self.assertEqual([(rate["input"], rate["output"]) for rate in rates(sample)], [(2, 10)])
+        for changed in (sample.replace("Standard", "Fast"), sample.replace("Prompt caching", "Unknown"),
+                        sample.replace("Output", "Cached input"), sample.replace("<table>", "<p>Long context</p><table>")):
+            self.assertFalse(rates(changed))
 
     def test_configure_recommends_all_roles_without_selection_or_writes(self):
         service = self.service()

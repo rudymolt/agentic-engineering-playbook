@@ -75,6 +75,10 @@ Reply:
 - `not now` — pause; start nothing
 ```
 
+When QA differs, add `QA · {model id} · {runner} · {effort} · {origin} · {launch}`
+above Reply. Inside `models`, offer separate review and QA choices and
+`Inherit Verify`. Return to this same action gate for approval of both.
+
 ## Expanded chooser
 
 ```text

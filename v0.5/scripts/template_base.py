@@ -187,10 +187,10 @@ def read_provenance(state_text: str) -> dict:
     record: dict = {"files": {}}
     current_file: str | None = None
     for line in lines[start + 1:]:
-        if line.strip() and not line.startswith(" "):
-            break
-        if not line.strip():
+        if not line.strip() or line.lstrip().startswith("#"):
             continue
+        if not line.startswith(" "):
+            break
         header = re.match(r"^  (schema|project_name):\s*(.*)$", line)
         if header:
             value = header.group(2).strip()
@@ -245,17 +245,16 @@ def upsert_provenance(state_text: str, record: dict) -> str:
         # Never append or rewrite around a malformed/duplicate machine-owned
         # block: doing so could hide invalid state behind a later valid key.
         read_provenance(state_text)
-    start = end = None
-    for index, line in enumerate(lines):
-        if re.match(rf"^{re.escape(PROVENANCE_KEY)}:", line.rstrip("\n")):
-            start = index
-            end = len(lines)
-            for later in range(index + 1, len(lines)):
-                candidate = lines[later].rstrip("\n")
-                if candidate and not candidate.startswith(" "):
-                    end = later
-                    break
-            break
+    start = existing_starts[0] if existing_starts else None
+    if start is not None:
+        end = start + 1
+        for later in range(end, len(lines)):
+            candidate = lines[later]
+            if not candidate.strip() or candidate.lstrip().startswith("#"):
+                continue
+            if not candidate.startswith(" "):
+                break
+            end = later + 1
     block = render_provenance(record)
     if start is None:
         base = state_text if state_text.endswith("\n") or not state_text else state_text + "\n"

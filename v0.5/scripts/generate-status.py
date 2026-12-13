@@ -7,6 +7,7 @@ on drift.
 Sources — nothing else feeds the dashboard, and it is never hand-edited:
   - v0.5/CHANGELOG.md                    current release + recent entries
   - .playbook-maintenance.yml            upstream-drift cadence state
+  - v0.5/upstream-skills.json              package pins and adoption levels
   - bench/results/*/SUMMARY.md           newest committed benchmark evidence
   - analysis/STATUS.md                   active analysis/planning documents
 
@@ -94,12 +95,14 @@ def analysis_active_lines(root: Path) -> list[str]:
     if not status.is_file():
         return []
     lines: list[str] = []
-    in_active = False
+    in_active = in_item = False
     for line in status.read_text().splitlines():
         if line.startswith("## "):
-            in_active = line.lower().startswith("## active")
+            in_active = line.strip().lower() == "## active"
+            in_item = False
             continue
-        if in_active and line.startswith("- "):
+        in_item = line.startswith("- ") or (in_item and line.startswith("  "))
+        if in_active and in_item:
             # Links in analysis/STATUS.md are relative to analysis/. The generated
             # dashboard lives one level higher, so preserve their destinations.
             lines.append(re.sub(r"\]\((?!https?://|analysis/)([^)]+)\)",
@@ -142,11 +145,10 @@ def render(root: Path) -> str:
         "Canonical release-readiness suite: `python3 v0.5/scripts/verify-playbook.py`",
         "Gate health is evaluated when this command runs; the dashboard does not persist",
         "environment-dependent exit codes. The latest authoritative result is local or CI output.",
-        "(unit tests + interactive-doc, md-convention, skill-metadata, link-integrity,",
-        "status-dashboard, public-content, manifest, K4.1 delivery, and upstream-drift",
-        "checks). PR CI",
-        "splits privileged delivery verification into its own job; the main job skips that",
-        "split suite and drift, while the weekly maintenance cron keeps the strict set.",
+        "The suite covers unit tests, documentation, skills, links, public content,",
+        "generated files, delivery K4.1 and the monthly upstream comparison.",
+        "Pull request CI separates edition and delivery checks. The weekly maintenance",
+        "workflow checks the upstream comparison deadline independently.",
         "",
         "## Benchmark evidence",
         "",
@@ -169,8 +171,7 @@ def render(root: Path) -> str:
                              f"(newer than {previous['version']}, {previous['date']}).")
             else:
                 lines.append(f"- **Stale**: predates the previous release "
-                             f"({previous['version']}, {previous['date']}) — run the "
-                             f"per-release loop in [`bench/README.md`](bench/README.md).")
+                             f"({previous['version']}, {previous['date']}).")
     lines += [
         "",
         "## Upstream maintenance",
@@ -204,8 +205,7 @@ def render(root: Path) -> str:
     if active:
         lines += active
         lines.append("")
-        lines.append("Index: [`analysis/STATUS.md`](analysis/STATUS.md). "
-                     "Archived docs live in `analysis/archive/` (agents do not read it).")
+        lines.append("Index: [`analysis/STATUS.md`](analysis/STATUS.md).")
     else:
         lines.append("*(none tracked — see [`analysis/STATUS.md`](analysis/STATUS.md))*")
     lines.append("")

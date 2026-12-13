@@ -74,7 +74,7 @@ See [stage 12](../10-process/12-retro-and-learn.md) for combining results.
 
 `/ai-playbook-configure` is user-invoked. S2 edits all four project model roles
 with typed migration preview and explicit Apply; it never starts a model.
-QA inherits Verify and Coordinator is observed display-only. Guided/expert
+QA inherits Verify unless explicitly overridden. Coordinator is display-only. Guided/expert
 presentation is saved locally through a separate explicit destination preview,
 without applying the project draft. New projects retain the bootstrap gate.
 The shared [configuration boundary](../scripts/playbook-config.md) supplies

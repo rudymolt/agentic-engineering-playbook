@@ -257,7 +257,7 @@ handback work, and retain cumulative usage/failure history. This remains an
 interim policy with cooperative adapters and no protected authority.
 
 An explicit `escalation_policy` in the immutable run approval enables the
-Plan-selected fallback. The playbook default is GPT-6 Astra/high after three
+Plan-selected fallback. The playbook default is GPT-6.3 Astra/high after three
 cumulative unsuccessful ordinary repairs, with two diagnosis-and-implementation
 slots per approved slice. Legacy approvals have no escalation authority.
 Each slot is reserved with its exact operation and charge before the worker
@@ -271,6 +271,14 @@ stuck report. Conductor's public session metadata attests the selected host
 route and fresh idle context, while the terminal worker result separately
 attests executed tools and runtime. The public session schema does not expose
 provider execution metadata or agent identity for independent pre-send proof.
+
+For separate final stack QA, bind optional `routes.qa` before approval,
+for example `{model: gpt-6.1-terra, effort: medium, fallback: null}`.
+Use the approved read-only Verify runner and a fresh session. This overrides
+only `stack-final-qa`. Missing `qa` inherits Verify. Combined Verify operations,
+CI, code review and escalated verification keep their approved identities.
+If the host cannot enforce the requested split, stop before approval and
+surface the incompatible run mode. Never amend a running approval.
 
 New approvals bind escalated-candidate Verify in immutable `routes.escalated_verify`
 as `{"model":"gpt-6.2-sol","effort":"high","fallback":null}`. The approval
@@ -371,6 +379,73 @@ python3 scripts/deliver.py cloud-readiness-run \
   --facts .context/cloud-readiness-facts.json \
   --evidence-dir .context/cloud-readiness-evidence
 ```
+
+Use readiness profile **version 2**. Recompute the reviewed profile digest
+and obtain a new admission after migration. Version 1 profiles stop before
+setup. Keep the existing data commands as reviewed selectors and add
+`guard_ref` (a regular project-relative Python file) and `guard_digest`
+(SHA-256 of its exact bytes, prefixed with `sha256:`). The
+[example profile](contracts/generated/examples/readiness-profile.json)
+uses placeholder digests. Supply the approved `expected_profile_digest`,
+`data_environment` equal to `isolated-qa`, `workspace_id` matching the host's
+`CONDUCTOR_WORKSPACE_ID` and `data_target_digest` in the run facts. Derive the
+latter from the approved non-secret, immutable provider resource identity.
+Keep credentials, connection strings and customer data out of profiles,
+facts, command text and diagnostics. Use the project's secret store.
+
+The runner checks these bindings and required environment variables before
+project commands. Tool constraints support space-separated comparisons
+such as `>=22 <23` and `==3.12.1`. Supported operators are `>=`, `<=`, `>`,
+`<` and `==`. Setup and tool probes must never mutate data or start services.
+
+#### Project guard protocol
+
+The runner executes the approved Python bytes from stdin with `python -I -`
+in the project root. Each invocation gets a JSON object through
+`PLAYBOOK_GUARD_REQUEST` with `action`, `challenge`, `readiness_id`, `run`
+and `workspace_id`. Return one JSON object of at most 4096 bytes on stdout.
+Every response includes the matching challenge, run and verified workspace
+ID. Exit nonzero on ambiguity. The runner discards raw output and diagnostics.
+The project owns the provider checks. Review the guard independently and
+protect its approval and provider credentials from untrusted changes.
+
+- For each of reset, migrate and seed the runner calls `inspect-data` with
+  `step` and `command`. Read the actual connected identity and workspace
+  lease from an authoritative provider. Check the lease covers this operation
+  in this workspace. Return the three common fields plus `step`, `action`,
+  `target_digest`, `isolated_qa` true, `production` false, `shared` false and
+  `authorized` true. A supplied label or echoed request cannot prove isolation.
+- Only a matching observation permits `apply-data` with a fresh challenge
+  and `expected_target_digest`. Repeat every check on the connection used
+  for the change. Hold the lease through the operation. Map each approved
+  selector to its specific operation without evaluating arbitrary shell text.
+  Return the same fields with the new action and challenge only after success.
+  The wrapper performs the mutation. The runner never executes the selectors
+  separately. A failure blocks all later data steps. Inspect partial results
+  before retrying after a timeout.
+- Use `PLAYBOOK_CLOUD_RUN_ID` to tag resources before service launch, including
+  restarts and resume. Scope normal stop and cleanup to this workspace and
+  run. On interruption the runner reaps direct children, then calls
+  `inspect-owned`. Return the common fields and `status` equal to `absent`,
+  or `owned` with a `resource_digest` over the exact provider identities
+  and leases. Verify ownership independently. A PID, port or name is
+  insufficient. Refuse ambiguous or shared ownership.
+- For `release-owned`, recheck the supplied resource digest and ownership
+  immediately before releasing those resources only. Return `absent` with
+  the common fields. A fresh inspection must agree. On unresolved ownership
+  preserve resources and evidence for manual reconciliation. An abrupt
+  host loss can prevent callbacks entirely. Reconcile the retained run ID
+  with provider records before retrying. Keep sibling runs untouched.
+
+The command-line runner handles termination during launch and restores the
+previous signal policy on exit. Worker-thread callers must propagate
+cancellation themselves. Service logs require regular, single-link files
+under real project directories outside retained evidence.
+
+Each CR5 receipt binds all three observation hashes to the same run,
+readiness ID, workspace, guard and target. Supply the current workspace ID
+and target digest to `admission_reuse`. Missing or different bindings require
+fresh admission. Admission never authorizes a later mutation.
 
 The runner owns CR1–CR10, performs setup twice, reports environment names only,
 and retains redacted evidence in a fresh, non-reusable directory owned by the

@@ -138,6 +138,14 @@ class CheckGlossaryTest(unittest.TestCase):
                 clean = check_glossary.cmd_check_adr(types.SimpleNamespace(adr_dir=str(adr_dir)))
             self.assertEqual(clean, 0, stdout.getvalue())
 
+            index = adr_dir / "index.md"
+            original = index.read_text()
+            index.write_text(original.replace("accepted", "pending"))
+            with contextlib.redirect_stdout(io.StringIO()):
+                stale = check_glossary.cmd_check_adr(types.SimpleNamespace(adr_dir=str(adr_dir)))
+            self.assertEqual(stale, 1)
+            index.write_text(original)
+
             (adr_dir / "0002-split-glossary.md").write_text(
                 "# ADR 0002 — Split glossary\n\nStatus: accepted\nDate: 2026-07-02\n\n"
                 "Supersedes part of [ADR 0003](0003-missing.md).\n"

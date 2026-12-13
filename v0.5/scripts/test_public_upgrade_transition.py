@@ -194,6 +194,30 @@ class PublicTransitionTest(unittest.TestCase):
                 self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
                 self.assertEqual(before, self.snapshot(project))
 
+    def test_unsupported_edition_cannot_enter_the_automatic_migrator(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, _ = self.fixture(Path(tmp))
+            state = project / ".playbook-state.yml"
+            state.write_text(state.read_text().replace("playbook_version: V0.4.2", "playbook_version: V0.3.39"))
+            before = self.snapshot(project)
+            result = self.run_upgrade(project)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("supports V0.4 and V0.5", result.stdout + result.stderr)
+            self.assertEqual(before, self.snapshot(project))
+
+    def test_missing_template_provenance_does_not_rewrite_project_instructions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, _ = self.fixture(Path(tmp))
+            state = project / ".playbook-state.yml"
+            state.write_text(state.read_text().split("template_provenance:", 1)[0])
+            agents = project / "AGENTS.md"
+            before = agents.read_bytes()
+            result = self.run_upgrade(project)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("template_provenance is missing", result.stdout + result.stderr)
+            self.assertEqual(agents.read_bytes(), before)
+            self.assertIn("playbook_version: V0.4.2", state.read_text())
+
     def test_retargets_old_checkout_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
             project, old_root = self.fixture(Path(tmp))

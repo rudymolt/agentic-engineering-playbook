@@ -1,6 +1,6 @@
 # ADR 0001 — Owned checkpoint fixtures and measured acceptance
 
-Status: accepted on 2026-10-13; feature merged in PR #41 as `20eeb04`.
+Status: Accepted on 2026-10-13. Merged as `20eeb04`.
 
 ## Decision
 

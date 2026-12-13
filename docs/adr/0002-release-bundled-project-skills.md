@@ -1,9 +1,11 @@
 # ADR 0002 — Bundle project skill inventory with the adopted release
 
-Status: Accepted; provisioning and adoption are implemented. Selected maintainer
-Cloud/local routes are qualified; V0.5.3 consumer CLI qualification passed on
-2026-10-27. Actual consumer Cloud/runtime qualification remains separate.
+Status: Accepted. Provisioning and adoption are implemented.
 Date: 2026-10-24
+
+Selected maintainer Cloud and local routes are qualified. V0.5.3 consumer
+CLI qualification passed on 2026-10-27. Actual consumer Cloud/runtime
+qualification remains separate.
 
 Fresh cloud workspaces cannot rely on a developer's global skill installation
 or playbook checkout. Distribute the selected, reviewed skill inventory with

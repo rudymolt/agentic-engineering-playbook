@@ -278,6 +278,21 @@ def _exception_classifier(subprocess):
     except (OSError, UnicodeError, SyntaxError):
         source_classes = {}
 
+    def native_class_fields(fields, name, expected):
+        # Python 3.13+ adds class metadata. Admit only the values emitted by
+        # the same stdlib source, with exact types before any comparison.
+        code = source_classes[name]
+        if '__static_attributes__' in code.co_names:
+            expected = expected | {'__firstlineno__', '__static_attributes__'}
+            line = fields.get('__firstlineno__')
+            attributes = fields.get('__static_attributes__')
+            if (type(line) is not int or line != code.co_firstlineno
+                    or type(attributes) is not tuple
+                    or any(type(item) is not str for item in attributes)
+                    or attributes not in code.co_consts):
+                return False
+        return set(fields) == expected
+
     def valid_cpe(candidate):
         if (type(module_fields.get('__name__')) is not str
                 or module_fields['__name__'] != 'subprocess'
@@ -297,11 +312,11 @@ def _exception_classifier(subprocess):
         # exception instance/class metadata lookup or metaclass getter is used.
         base_fields = dictionary.__get__(base, type)
         fields = dictionary.__get__(candidate, type)
-        if (set(base_fields) != {'__module__', '__weakref__', '__doc__'}
+        if (not native_class_fields(base_fields, 'SubprocessError', {'__module__', '__weakref__', '__doc__'})
                 or type(base_fields['__weakref__']) is not types.GetSetDescriptorType
                 or type(base_fields['__module__']) is not str
                 or base_fields['__module__'] != 'subprocess' or base_fields['__doc__'] is not None
-                or set(fields) != {'__module__', '__doc__', '__init__', '__str__', 'stdout'}
+                or not native_class_fields(fields, 'CalledProcessError', {'__module__', '__doc__', '__init__', '__str__', 'stdout'})
                 or type(fields['__module__']) is not str or fields['__module__'] != 'subprocess'
                 or type(fields['__doc__']) is not str
                 or fields['__doc__'] != source_classes['CalledProcessError'].co_consts[1]):
@@ -825,6 +840,10 @@ def _standalone_capture(config, *, detailed, target, runner, receipt=None):
         # Profiler fills this holder at its unchanged native creation point.
         return runner[0] if type(runner) is list and len(runner) == 1 else runner
 
+    # Optimized Python frames expose a native locals proxy on newer CPython.
+    # Derive its exact type from a function frame, never from the target.
+    frame_locals_type = type(_FRAME_LOCALS.__get__(sys._getframe()))
+
     def admit(result, frame):
         nonlocal owned
         parent = local = other = None
@@ -856,9 +875,9 @@ def _standalone_capture(config, *, detailed, target, runner, receipt=None):
             # The only locals access is self on these two trusted native frames.
             local = _FRAME_LOCALS.__get__(frame)
             other = _FRAME_LOCALS.__get__(parent)
-            if type(local) is not dict or type(other) is not dict:
+            if type(local) is not frame_locals_type or type(other) is not frame_locals_type:
                 return
-            if dict.get(local, 'self') is not current or dict.get(other, 'self') is not current:
+            if frame_locals_type.get(local, 'self') is not current or frame_locals_type.get(other, 'self') is not current:
                 reason = 'other-runner'
                 return
             if dictionary.__get__(target, type(target)).get('__init__') is not initialize:

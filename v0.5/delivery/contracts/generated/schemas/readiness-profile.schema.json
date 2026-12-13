@@ -1,5 +1,5 @@
 {
-  "$id": "https://playbook.local/delivery-pilot/readiness-profile/v1",
+  "$id": "https://playbook.local/delivery-pilot/readiness-profile/v2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -175,6 +175,14 @@
       ],
       "type": "object"
     },
+    "guard_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "guard_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
     "local_only_dependencies": {
       "type": "array"
     },
@@ -240,7 +248,7 @@
       "type": "object"
     },
     "schema_version": {
-      "const": 1
+      "const": 2
     },
     "services": {
       "items": {
@@ -325,8 +333,10 @@
     "recovery",
     "cleanup",
     "cleanup_digest",
-    "local_only_dependencies"
+    "local_only_dependencies",
+    "guard_ref",
+    "guard_digest"
   ],
-  "title": "readiness-profile/v1",
+  "title": "readiness-profile/v2",
   "type": "object"
 }

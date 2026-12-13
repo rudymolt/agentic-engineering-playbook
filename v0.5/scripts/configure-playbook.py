@@ -77,9 +77,9 @@ def main():
         elif args.action == "reply":
             result = service.reply(request["proposal"], request["reply"])
         elif args.action == "resolve":
-            result = service.resolve(request["role"], request.get("feature_choice"))
+            result = service.resolve(request["role"], request.get("feature_choice"), request.get("verify_choice"))
         elif args.action == "advise":
-            result = service.advise(request["role"], request.get("feature_choice"))
+            result = service.advise(request["role"], request.get("feature_choice"), request.get("verify_choice"))
         else:
             result = service.dispatch_job(request["job"], request["owner"], approved_binding=request.get("approved_binding"))
     except (ConfigError, OSError, KeyError, TypeError, AttributeError, UnicodeError) as error:

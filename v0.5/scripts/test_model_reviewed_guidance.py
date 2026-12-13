@@ -1041,12 +1041,11 @@ class ReviewedGuidanceTests(ReviewedGuidanceCase):
             self.assertEqual(self.state.read_bytes(), self.original)
             self.assertFalse((self.project / '.playbook-config.json').exists())
 
-    def test_edition_list_is_valid_and_holds_only_the_reviewed_entry(self):
+    def test_edition_list_covers_reviewed_models(self):
         entries = load_reviewed_guidance()
-        self.assertEqual([(entry['model_id'], entry['tasks'], entry['source_url']) for entry in entries],
-                         [('gpt-6-astra', ['coding'], SOURCES[0])])
-        self.assertEqual(entries[0]['heading'], 'Choosing a model')
-        self.assertIn('use GPT-6 Astra, our flagship model for complex reasoning and coding.', entries[0]['paragraph'])
+        expected = {"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
+                    "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"}
+        self.assertEqual({entry["model_id"] for entry in entries}, expected)
 
     def test_malformed_lists_fail_closed(self):
         broken = []

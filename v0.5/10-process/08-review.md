@@ -49,6 +49,10 @@ admitted K4.1 fresh session may replace that click for an eligible exact head;
 it performs a new review and verification from durable evidence and stops at
 merge. K4.1 does not make a builder's review self-certifying.
 
+Resolve any QA override alongside the stage 08 reviewer before approval.
+Show both identities and launch consequences. Preserve the selected reviewer
+for code review and pass the approved QA identity to stage 09.
+
 At the Verify boundary, use [`../93-model-routing-track.md`](../93-model-routing-track.md). Resolve the project/feature preference and show its origin (edition fallback: GPT-6.2 Sol/high); `models` exposes verified alternatives. Verification always starts in fresh context without builder chat. If the active Build run selected `fast`, inherit that pace only when the fresh Codex/host route proves fast mode available; pace never changes the Verify model, reasoning, read-only boundary, evidence, or gates, and it clears when verification hands control back. Show “read-only” only when the selected runner enforces it, and reject output when authoritative runtime metadata does not match the selected route. Never use the model's generated self-description as identity proof.
 
 Findings and verdicts carry typed evidence scaled by the ladder. At or above cross-module, include scope/acceptance criteria checked, diff or commit range, exact commands or browser flows run, pass/fail with visible result, artefact paths (logs/screenshots) where relevant, severity + confidence per finding, and verdict (`pass` / `blocked` / `pass-with-accepted-risk`). Below cross-module, one line is enough: command + result. Evidence without provenance is narrative.
@@ -115,7 +119,9 @@ pass on the diff since the slice's fixed point before the role-specific reviewer
 - **Standards** — does the diff follow the repo's coding standards, plus a Fowler code-smell baseline?
 - **Spec** — does it faithfully implement the originating issue/spec?
 
-This natively implements two rules this stage already mandates: the verifier as a fresh context that never sees the implementer's transcript, and planning intent (spec/slice goal) as an explicit review input. It complements rather than replaces the gstack reviewers below — they still own security, design, and devex.
+The reviewer works from the spec and change in a fresh context, without
+the implementer's transcript. Stage 08 owns the security verdict. Specialist
+reviews add evidence for the applicable roles below.
 
 For an explicitly adopted verification harness, an entry-point change also names
 the affected map entry for the owning stage-10 doc-close check. This is a
@@ -141,16 +147,16 @@ A decision tree, depending on what the change touches:
 
 For UI work, `/ai-playbook-design-review` explicitly reports the responsive and URL-state floor: desktop/tablet/mobile, horizontal overflow, mobile tap targets, table wrapper readability, heading hierarchy, compact-control exceptions, drawer/filter/link/row-expansion transitions that affect scroll or focus, and live filters that avoid native form submission when context should remain in place.
 
-**Run the security pass on ANY change** that touches:
+**Run the extended security review on any change** that touches one of these areas.
 
-- Authentication or authorisation
+- Authentication, authorisation or session handling
 - Payments
 - User data
 - Public endpoints
 
-…regardless of category. Use `/cso` only when its resolved source passes the embedded
-compatibility check; otherwise perform the OWASP Top 10 + STRIDE pass manually using this
-stage's security section. The evidence requirement is identical.
+Use [the security pass](#the-security-pass-every-pr-v025) for every change.
+The extended review applies regardless of category, file location or whether
+a path-based reminder fires.
 
 ## Optional: second opinion
 
@@ -208,13 +214,44 @@ If a repository-wide check fails outside the diff, classify it rather than hand-
 
 ## The security pass (every PR, V0.2.5)
 
-Three questions, answered explicitly in the review output — not assumed because `/cso` exists:
+Give a fresh independent reviewer the intended behavior, exact change range,
+applicable policies and available evidence. Withhold the implementation
+conversation. The same independent verifier can cover the other review axes.
+If an independent agent is unavailable, use a human reviewer. The implementer
+cannot certify security. No external security skill is required.
 
-1. **Boundaries:** does every input this change introduces (user input, file content, API response, env value) get validated where it enters?
-2. **Secrets:** does the diff add any credential, token, or key to a tracked file, test, or fixture, and does any command, test, or captured evidence it introduces dump the environment or the process table? (The floor rules are `../00-foundations.md` §10 — report to a human, never just delete.)
-3. **Dependencies:** does the diff add or bump a dependency, and if so is it named and justified in one line in the PR description, with the lockfile updated?
+**First, let the reviewer reason independently.** Ask this before supplying
+the coverage checklist.
 
-A "no" on any of these blocks the PR until resolved. PRs touching auth, payments, user data, or public endpoints additionally run the compatibility-gated or manual security pass (the event cadence enforces this).
+> Review this change for security problems. Explain what could go wrong,
+> what protects users, and which conclusions the evidence supports.
+
+**Then verify coverage.** Run the applicable deterministic checks, including
+the project's secret scan and relevant tests. Record commands, results and
+redacted evidence for the exact revision. Give each row a pass, blocked or
+inapplicable result. Explain inapplicable rows. Cite evidence for each blocked
+row. Distinguish prohibited diagnostics from confirmed disclosure.
+
+| Check | What a pass requires |
+| --- | --- |
+| Boundaries | New user, file, API and environment inputs are validated where they enter. |
+| Secrets | Tracked files and fixtures contain no credentials. Commands, tests and captured diagnostics expose neither secrets nor unfiltered environment or process listings. Follow the human escalation rule in [foundations](../00-foundations.md) §10. |
+| Dependencies | Every added or changed dependency has a reason in the change description and the applicable lockfile agrees with the manifest. |
+
+For the extended review, document the changed trust boundaries, affected
+roles and data, then check applicable OWASP Top 10 risks and STRIDE threats.
+Record evidence for access restrictions and data handling, including failure
+cases. Explain exclusions. Use the escalation and independence rules above.
+Existing scans and review tools can supply evidence within their approved scope.
+
+**Report the verdict.** For each finding include severity, confidence, action
+tag, affected component, evidence, impact, recommended remediation and
+remaining uncertainty. Separate confirmed defects from gaps. An unresolved
+mandatory check or missing required evidence blocks acceptance, even when all
+other tests pass. Report the gap and what would resolve it. Preserve the
+human checkpoint and any stricter delivery gates. Send fixes back to the
+generator and independently verify the new revision before clearing a block.
+Keep the verdict with the review evidence. A timestamp alone cannot certify it.
 
 ## State update
 
@@ -223,7 +260,6 @@ A "no" on any of these blocks the PR until resolved. PRs touching auth, payments
 ```yaml
 last_run:
   review: {ISO timestamp}
-  cso: {ISO timestamp if run}
 ```
 
 ---

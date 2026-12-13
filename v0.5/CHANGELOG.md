@@ -2,6 +2,62 @@
 
 ## Unreleased
 
+- Keep Sol 6.2 for Plan, Build and Verify. Seed Astra 6.3 high for new
+  escalations and check availability before approving unattended work.
+- Add task-specific OpenAI and Claude advice and an optional QA override
+  for browser checks, including Terra 6.1. Carry the approved identity
+  through final stack QA and reject mismatched runtime evidence.
+- Refresh reviewed guidance, recognize the current Standard pricing columns
+  and check guidance and prices monthly and before tagging.
+
+*Why — correctness:* A provider update withdrew the sole reviewed entry
+and broke price extraction. Discovery order could favor a costly model
+for routine tasks. A separate QA route lets visual checks use a specialist
+while independent code review retains its approved model.
+
+- Require a version 2 Cloud readiness profile with a project guard. Bind data
+  operations and receipts to the verified target, workspace and run. Recover
+  owned services on interruption and protect sibling evidence.
+- Require explicit invocation for managed shipping and verify host ownership
+  in stage 10. Retain existing pins after the December comparison.
+- Share discovery and stage hashes within a configuration read. Keep each
+  publication check fresh. Isolate test homes, clone an immutable setup
+  fixture and run benchmark tests separately in the edition job.
+
+*Why — correctness:* A target label alone could admit the wrong data store.
+Interrupted runs could leave services behind. Host aliases can shadow a
+reviewed command, and candidate uninstall removed edited files in testing.
+Repeated scans and fixture creation also slowed feedback.
+
+- Give stage 08 an independent security review procedure that works with or
+  without the legacy security command. Require specific evidence for each
+  blocked check and independent verification after fixes.
+- Consolidate the glossary and retain the old entry point. Check document
+  anchors, stage identities, retired commands, indexes and generated decision
+  metadata during verification.
+
+*Why — correctness:* A missing external command could leave review coverage
+unclear. The earlier checklist could also reject a clean secrets check.
+Broken section links and stale decision statuses escaped file-only checks.
+
+- Preserve neighboring state fields, inline comments and template records during
+  bootstrap, upgrade and status refresh. Reject stale seed approvals and withhold
+  the edition stamp when existing cadence rules fail validation.
+- Align feature and lifetime counters with stage transitions and rank active
+  work ahead of nudges. Compute cadence ages across UTC day boundaries.
+- Check Cloud isolation and prerequisites before setup and data changes. Enforce
+  the minimum candidate checks and keep admission and candidate evidence separate.
+  Preserve YAML reference strings and reject ambiguous document boundaries.
+- Remove unreachable pre-V0.4 prose migrations. The automatic upgrade still
+  accepts V0.4 and V0.5 projects and requires a recorded template base.
+- Keep wrapped analysis entries in the dashboard and recognize the current
+  delivery command when collecting CI timing evidence. Restore standalone
+  failure details on Python versions that expose a frame locals proxy.
+
+*Why — correctness:* A refresh could erase project settings or hide open work.
+Cloud checks could run data changes before confirming isolation, and incomplete
+evidence could pass validation.
+
 ## V0.5.9 — 2026-11-19
 
 This release updates Matt Pocock’s skills to v1.3.2 and gstack to v1.101.0.0.

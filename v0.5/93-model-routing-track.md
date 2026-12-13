@@ -19,7 +19,7 @@ role defaults in S2 through typed preview/Apply, without launching anything.
 Guided/expert presentation is local; Coordinator is display-only. Configuration
 does not grant route selection, execution approval or verification authority.
 Active selections, retries and immutable mission approvals never re-resolve
-when defaults change. QA inherits the selected Verify route.
+when defaults change. QA inherits the selected Verify route unless explicitly overridden.
 
 | User-facing lane | Stages | OpenAI default | Reasoning | Reused for |
 |---|---|---|---|---|
@@ -33,17 +33,59 @@ At Plan, `openai defaults` applies GPT-6.2 Sol/high → GPT-6.2 Sol/medium → G
 
 The current Sol model ID is `gpt-6.2-sol`, confirmed against
 [official model documentation](https://developers.openai.com/codex/models)
-on 2026-11-18. A configured default does not establish account/client access:
+on 2026-12-13. A configured default does not establish account/client access:
 check the exact runner's live catalog (Codex app server `model/list`) and
 authentication. A missing model or `model_not_found` response is a capability
 blocker, not evidence that the edition should downgrade. Request access for the
 selected route once, or use an explicitly selected available alternative;
 preserve the default and existing project customizations meanwhile.
 
+## Task advice
+
+Apply this edition policy only to eligible, source-confirmed routes.
+Use the actual last Build runner for the independent checker preference.
+Host effort labels must be available on the selected route.
+
+| Task | Typical work | Preferred model and effort | Claude alternative |
+|---|---|---|---|
+| `analysis` | Planning, specs, breakdown, retrospectives | Sol 6.2 high | Sonnet 5.5 |
+| `coding` | Standard implementation and returned fixes | Sol 6.2 medium | Sonnet 5.5 |
+| `review` | Independent code review | Sol 6.2 high | Sonnet 5.5 |
+| `complex` | Architecture, cross-service debugging, escalation | Astra 6.3 high | Opus 5.5, then Fable 5.2 |
+| `visual` | Screenshot comparison, layout and browser journeys | Terra 6.1 medium | Sonnet 5.5 |
+| `writing` | Documentation and release notes | Terra 6.1 medium | Sonnet 5.5 |
+| `structured` | Classification, extraction and routine triage | Luna 6 low | Haiku 5.5 |
+
+For high-risk code or review, prefer Astra or Opus. Keep scope, evidence
+and approval requirements in force. Use Sol for complex functional QA.
+These are editorial preferences informed by [OpenAI](https://developers.openai.com/api/docs/models)
+and [Anthropic](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model).
+Account access, runtime limits and actual costs depend on the runner.
+Require exact provider IDs. Treat Cursor, Grok and OpenCode choices as
+explicit alternatives only after discovery and identity checks.
+
+### Optional QA override
+
+Use `Edit QA` in Configure or select an eligible QA route through `models`
+before Verify. `Inherit Verify` restores inheritance. Show the review and
+QA routes together at the existing Verify action gate. Preserve the
+approved pair through retries, recording both runtime envelopes.
+For `openai defaults` the feature's Verify choice covers QA unless the
+human explicitly chooses another QA model. Existing Verify selections
+without a separate QA record inherit their original verifier.
+
+Use a fresh checker for a separate QA route. Require enforced read-only
+product access, browser capability, the approved QA binding, the same
+candidate and pace, and independent evidence. Stop on a mismatch. Only
+the Build route may implement returned fixes. Evaluate Terra against Sol
+on identical browser journeys and known defects before changing the default.
+Record missed defects, false positives, retries, elapsed time and observed
+usage. A missing usage counter stays unknown.
+
 ## Default escalated repair within an approved unattended run
 
 Plan records an explicit escalation policy in the immutable run approval. The
-playbook default is GPT-6 Astra/high after **three cumulative unsuccessful
+playbook default is GPT-6.3 Astra/high after **three cumulative unsuccessful
 ordinary repairs on one slice**, with authority to investigate the cause and
 implement an in-scope prerequisite, new hypothesis or fix in **two reserved
 escalated cycles per slice**. Plan may override the route, trigger or finite bounded allowance

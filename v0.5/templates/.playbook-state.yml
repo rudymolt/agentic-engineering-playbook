@@ -82,7 +82,7 @@ model_routing:
     verification: { model_id: gpt-6.2-sol, runner: codex, reasoning: high }
     # Plan may override before immutable unattended run approval. A legacy run
     # without an explicit escalation_policy in that approval gains no authority.
-    escalated_repair: { model_id: gpt-6-astra, runner: codex, reasoning: high, trigger_unsuccessful_repairs: 3, cycles_per_slice: 2, scope: approved_slice, authority: diagnose_and_implement }
+    escalated_repair: { model_id: gpt-6.3-astra, runner: codex, reasoning: high, trigger_unsuccessful_repairs: 3, cycles_per_slice: 2, scope: approved_slice, authority: diagnose_and_implement }
   allowed_runners: [codex, claude-code, cursor, opencode]
 
 # Plan choices made before stage 01 proves that one normal feature exists.
@@ -142,7 +142,7 @@ last_run:
   architecture_review: null
   triage: null
   review: null
-  cso: null
+  cso: null   # historical tool runs only, never security approval
   qa: null
   ship: null
   feature_ship: null   # feature-level production ship; slice ships update ship only

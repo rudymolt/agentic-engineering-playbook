@@ -299,19 +299,23 @@ def load_adrs(adr_dir: Path) -> list[dict]:
     return out
 
 
-def cmd_adr_index(args) -> int:
-    adr_dir = Path(args.adr_dir)
-    adrs = load_adrs(adr_dir)
-    if not adrs:
-        print(f"No ADRs (NNNN-*.md) under {adr_dir}")
-        return 1
+def render_adr_index(adrs: list[dict]) -> str:
     lines = ["# ADR index\n\n",
              "> Generated with `check-glossary.py adr-index`. One line per decision.\n\n"]
     for a in adrs:
         bits = " · ".join(b for b in (a["status"], a["date"]) if b)
         meta = f" — {bits}" if bits else ""
         lines.append(f"* [ADR {a['num']} — {a['title']}]({a['file']}){meta}\n")
-    (adr_dir / "index.md").write_text("".join(lines))
+    return "".join(lines)
+
+
+def cmd_adr_index(args) -> int:
+    adr_dir = Path(args.adr_dir)
+    adrs = load_adrs(adr_dir)
+    if not adrs:
+        print(f"No ADRs (NNNN-*.md) under {adr_dir}")
+        return 1
+    (adr_dir / "index.md").write_text(render_adr_index(adrs))
     print(f"Wrote {adr_dir/'index.md'} from {len(adrs)} ADRs")
     return 0
 
@@ -323,7 +327,10 @@ def cmd_check_adr(args) -> int:
     files = {a["file"] for a in adrs}
     index = adr_dir / "index.md"
     if index.exists():
-        indexed = set(re.findall(r"\]\(([\w-]+\.md)\)", index.read_text()))
+        content = index.read_text()
+        if "Generated with `check-glossary.py adr-index`" in content and content != render_adr_index(adrs):
+            problems.append("index.md is stale. Regenerate it with check-glossary.py adr-index.")
+        indexed = set(re.findall(r"\]\(([\w-]+\.md)\)", content))
         for missing in sorted(files - indexed):
             problems.append(f"index.md: ADR '{missing}' has no index line")
         for extra in sorted(indexed - files):

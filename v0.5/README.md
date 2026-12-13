@@ -29,7 +29,7 @@ Run `python3 v0.5/scripts/verify-playbook.py` from the repository root before a 
 
 Use `/ai-playbook-configure` to review and edit Plan, Build, Verify and escalated
 repair defaults through guided or expert typed chat, with migration preview
-and explicit Apply. QA inherits Verify; Coordinator is display-only. Configure keeps
+and explicit Apply. QA inherits Verify unless explicitly overridden. Coordinator is display-only. Configure keeps
 escalation constraints and active work unchanged. Presentation, billing,
 reusable personal defaults and named presets save only to an explicitly
 previewed local destination; no model launches.

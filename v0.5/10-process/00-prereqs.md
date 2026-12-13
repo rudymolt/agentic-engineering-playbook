@@ -120,6 +120,11 @@ Check project/user `.claude`, `.codex`, and `.agents` skill roots plus runtime-a
 ```
 <!-- /generated: upstream/check-b -->
 
+The list above describes the pinned package. Its legacy `/cso` entry is optional.
+Use [stage 08](08-review.md) for security review whether that entry is present or absent.
+For shipping, follow the [stage 10 ownership check](10-ship-and-deploy.md#1-release-engineer-and-command-ownership).
+The package list does not identify which command a host will execute.
+
 If gstack is unavailable, select the manual stage procedures for the required lanes and report a **core** profile. For a user-selected local install, use the [reviewed gstack release](https://github.com/garrytan/gstack/releases/tag/v1.101.0.0) and verify the checkout against the registry commit before setup. For managed projects, use the adopted release’s provisioner. Persistent memory (`/setup-gbrain`) and role-specific reviews are extended capabilities, not universal prerequisites.
 
 Package presence is not sufficient for an embedded review route. For every stage-08/09
@@ -156,6 +161,14 @@ For UI projects, verify `DESIGN-GLOSSARY.md` (or a split `design-glossary/`), `u
 ## Check C.1 — model-routing route
 
 Verify `capability_routes.model_routing` names the actual route available in this host: current tab, automatic sidecar, or manual Conductor new-tab handoff. Confirm discovery/authentication, requested-versus-runtime-reported model identity evidence, permission strength, fresh Verify context, handoff delivery, and one fallback. Generated model self-description does not count as identity evidence. Read [`../93-model-routing-track.md`](../93-model-routing-track.md) only when model routing is needed or the route changed. Add `.playbook-routing/` to the project `.gitignore`; it holds local cross-tab handoffs, never durable feature docs. When resuming a cross-session, worker, or host handoff, reconcile the supplied [pickup brief](pickup-brief.md) before treating its route or evidence as current.
+
+Before approving an unattended route, check the exact Build, Verify, repair
+and any separate QA model and effort with each selected runner. For Codex,
+check `codex --version`, `codex login status` and the app server's `model/list`.
+If `gpt-6.3-astra` is missing, check the [CLI release notes](https://learn.chatgpt.com/docs/changelog)
+and account availability. Report the observed version and missing identity,
+then offer a client update and rediscovery or an explicit alternative.
+A model visible in another host cannot establish local sidecar access.
 
 ## Check C.2 — operation capabilities
 
@@ -219,14 +232,14 @@ Set `capability_routes.verified_at` and `last_run.prereqs` to now, set `prereqs_
 ## Provenance
 
 <!-- generated: upstream/provenance -->
-The Matt Pocock accelerator inventory and behaviour contracts were verified on 2026-11-18 against the released `mattpocock/skills` v1.3.2 tag. This source review does not qualify a host installation. The gstack inventory was last verified on 2026-11-19 against the reviewed source at 1.101.0.0 (2767d22). Embedded reviewer source audits are dated 2026-11-18, 2026-11-19; every inspected upstream workflow currently falls back to a playbook-owned route. Host capability claims were verified on 2026-07-09 against the first-party sources linked in `prereqs-capability-profiles.md`. Maintainers re-check released-source inventory through `../MAINTENANCE.md`.
+The Matt Pocock accelerator inventory and behaviour contracts were verified on 2026-12-13 against the released `mattpocock/skills` v1.3.2 tag. This source review does not qualify a host installation. The gstack inventory was last verified on 2026-12-13 against the reviewed source at 1.101.0.0 (2767d22). Embedded reviewer source audits are dated 2026-11-18, 2026-11-19; every inspected upstream workflow currently falls back to a playbook-owned route. Host capability claims were verified on 2026-07-09 against the first-party sources linked in `prereqs-capability-profiles.md`. Maintainers re-check released-source inventory through `../MAINTENANCE.md`.
 <!-- /generated: upstream/provenance -->
 
 For mapped domains, `GLOSSARY-MAP.md` plus every resolved mapped glossary satisfies
 the domain entry prerequisite. Do not create a competing root glossary.
 
-The separate monthly released-source comparison completed on 2026-11-08;
-next due 2026-12-08. See the [dated maintenance analysis](../../analysis/2026-11-08-upstream-drift.md)
+The separate monthly released-source comparison completed on 2026-12-13;
+next due 2027-01-13. See the [dated maintenance analysis](../../analysis/2026-12-13-upstream-drift.md)
 for candidate-source drift, removed/renamed commands and manual fallbacks.
 Matt source adoption is recorded separately from historical host-audit dates;
 the comparison and source review do not qualify installed skills or upgrade a host.
