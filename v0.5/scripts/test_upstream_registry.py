@@ -71,6 +71,15 @@ class RealRegistryTests(unittest.TestCase):
         expected = sorted(block.group(1).split())
         self.assertEqual(sorted(registry.check_b_commands("gstack")), expected)
 
+    def test_gstack_source_keys_resolve_to_host_commands(self) -> None:
+        registry = ur.load()
+        for name, claude, codex in (("ship", "/gstack-ship", "$gstack-ship"),
+                                    ("connect-chrome", "/open-gstack-browser", "$gstack-open-gstack-browser"),
+                                    ("gstack-upgrade", "/gstack-upgrade", "$gstack-upgrade")):
+            self.assertEqual(registry.harness_name(name, "claude"), claude)
+            self.assertEqual(registry.harness_name(name, "codex"), codex)
+        self.assertNotIn("/cso", registry.check_b_commands("gstack"))
+
     def test_manifest_cross_validates(self) -> None:
         registry = ur.load()
         manifest = json.loads(MANIFEST.read_text())

@@ -32,10 +32,13 @@ class GstackPackageTest(unittest.TestCase):
         # A small independent upstream fixture with the observed alias/exclusion.
         self.write('VERSION', '1.62.0.0\n')
         self.write('LICENSE', 'MIT License\nFixture notice\n')
+        self.write('NOTICE.md', 'Third-party notices\n')
+        self.write('licenses/MIT-fixture.txt', 'Fixture attribution\n')
         self.write('bun.lock', '{"lockfileVersion": 1}\n')
         self.write('package.json', '{"name":"gstack","version":"1.62.0.0"}\n')
         self.write('scripts/gen-skill-docs.ts', '// External tool fixture input\n')
-        for directory, declared in [('review', 'review'), ('open-gstack-browser', 'open-gstack-browser'),
+        for directory, declared in [('review', 'review'), ('ship', 'gstack-ship'),
+                                    ('open-gstack-browser', 'open-gstack-browser'),
                                     ('gstack-upgrade', 'gstack-upgrade'), ('codex', 'codex'), ('careful', 'careful')]:
             self.write(f'{directory}/SKILL.md', f'---\nname: {declared}\ndescription: Fixture skill\n---\nRead supporting material.\n')
             self.write(f'{directory}/references/guide.md', 'Complete reference\n')
@@ -55,7 +58,7 @@ class GstackPackageTest(unittest.TestCase):
         registry = json.loads((SCRIPTS.parent / 'upstream-skills.json').read_text())
         registry['packages']['gstack']['pin'].update(value='1.62.0.0', commit=self.commit)
         registry['skills'] = {k: v for k, v in registry['skills'].items()
-                              if v['package'] == 'gstack' and k in {'review', 'connect-chrome', 'gstack-upgrade', 'codex', 'careful'}}
+                              if v['package'] == 'gstack' and k in {'review', 'ship', 'connect-chrome', 'gstack-upgrade', 'codex', 'careful'}}
         (self.edition / 'upstream-skills.json').write_text(json.dumps(registry))
         self.bun = self.root / 'bun-fixture'
         self.bun.write_text('#!' + sys.executable + '\n' + '''import pathlib, shutil, sys
@@ -116,6 +119,20 @@ else:
         archive.write_bytes(archive.read_bytes()[:-100] + b'changed')
         result = self.command('--check', '--archive', str(archive), code=2)
         self.assertIn('archive integrity', result.stdout)
+
+    def test_shipping_command_is_prefixed_on_both_hosts(self):
+        self.command('--upstream', str(self.upstream))
+        record = json.loads(self.record.read_text())
+        ship = record['skills']['ship']
+        self.assertEqual(ship['invocation'], 'user')
+        for host, directory in [('claude', 'ship'), ('codex', 'gstack-ship')]:
+            with self.subTest(host=host):
+                self.assertEqual(ship[host]['directory'], directory)
+                self.assertEqual(ship[host]['declared_name'], 'gstack-ship')
+                ship[host]['declared_name'] = 'ship'
+                self.record.write_text(json.dumps(record))
+                self.assertIn('host endpoint mapping', self.command('--check', code=2).stdout)
+                ship[host]['declared_name'] = 'gstack-ship'
 
     def test_check_refuses_damaged_source_inventory(self):
         self.command('--upstream', str(self.upstream))

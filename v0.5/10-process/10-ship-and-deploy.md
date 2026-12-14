@@ -46,13 +46,13 @@ cannot establish ownership.
 
 | Observed route | Decision |
 | --- | --- |
-| A separately reviewed prefixed installation uniquely owns the resolved endpoint | Use `/gstack-ship` in Claude or `$gstack-ship` in Codex only within the approved scope. |
-| A reviewed legacy installation uniquely owns `/ship` | Use it only when the host confirms that no built-in, command or second skill shadows it. |
+| A reviewed prefixed installation uniquely owns the resolved endpoint | Use `/gstack-ship` in Claude or `$gstack-ship` in Codex only within the approved scope. |
+| A reviewed installation uniquely owns legacy `/ship` | Use it only when the host confirms that no built-in, command or second skill shadows it. |
 | Missing command, competing aliases, changed source, unsupported version or unknown resolution | Use manual stage 10 below. Never guess which alias wins. |
 
-The pinned package declares `ship` in both host files even though its Codex
-directory is named `gstack-ship`. Newer versions can declare the prefixed name
-on both hosts. Recheck resolution after a host, package or settings change.
+The pinned package declares `gstack-ship` on both hosts. The managed Claude
+directory remains `ship` and the Codex directory remains `gstack-ship`.
+Both managed copies require explicit invocation. Recheck resolution after a host, package or settings change.
 Installation, implicit invocation settings and a green review grant no
 publication, merge or deployment authority.
 

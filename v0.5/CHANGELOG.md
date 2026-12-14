@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Adopt gstack 1.111.2.0 for managed projects. Retire the legacy security
+  notice, retain manual stage 08 review and require explicit invocation of
+  `gstack-ship` on both hosts. Include upstream notices with each copy.
+
+*Why — preservation and compatibility:* Upstream changed shipping command
+ownership and removed the security skill. Its uninstaller can delete local
+edits. The managed journals preserve conflicts and support rollback.
+
 - Keep Sol 6.2 for Plan, Build and Verify. Seed Astra 6.3 high for new
   escalations and check availability before approving unattended work.
 - Add task-specific OpenAI and Claude advice and an optional QA override
@@ -19,7 +27,7 @@ while independent code review retains its approved model.
   operations and receipts to the verified target, workspace and run. Recover
   owned services on interruption and protect sibling evidence.
 - Require explicit invocation for managed shipping and verify host ownership
-  in stage 10. Retain existing pins after the December comparison.
+  in stage 10. The initial December comparison retained the prior pins.
 - Share discovery and stage hashes within a configuration read. Keep each
   publication check fresh. Isolate test homes, clone an immutable setup
   fixture and run benchmark tests separately in the edition job.

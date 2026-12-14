@@ -464,7 +464,14 @@ def upstream_version_problems(root: Path, registry: upstream_registry.Registry) 
         manifest = json.loads(manifest_path.read_text())
         gstack_pin = registry.packages["gstack"].pin
         expected = f"{gstack_pin['value']} ({gstack_pin['commit']})"
+        skills = registry.manifest_keys()
         for key, entry in manifest.get("integrations", {}).items():
+            # Retired reviewers retain the last real source digest for old installations.
+            if skills.get(key) in registry.removed_names():
+                if (entry.get("embedded_compatible") is not False or entry.get("compatible_mode") != "none"
+                        or entry.get("embedded_invocation") is not None):
+                    problems.append(f"upstream-integrations.json: retired reviewer {key} must stay disabled")
+                continue
             if entry.get("upstream") == "garrytan/gstack" and entry.get("tested_version") != expected:
                 problems.append(
                     f"upstream-integrations.json: {key} tested_version {entry.get('tested_version')!r} "
@@ -486,7 +493,8 @@ def stage_membership_problems(root: Path, registry: upstream_registry.Registry) 
         if skill.status != "current":
             continue
         declared = {stage for stage in skill.stages if re.fullmatch(r"\d{2}", stage)} - {"00"}
-        pattern = re.compile(rf"/{re.escape(skill.name)}\b")
+        command = registry.harness_name(skill.name, "claude")
+        pattern = re.compile(rf"{re.escape(command)}(?![\w-])")
         actual = {
             code for code, path in stage_files.items()
             if pattern.search(path.read_text())

@@ -33,8 +33,8 @@
     },
     "design-review": {
       "upstream": "garrytan/gstack",
-      "tested_version": "1.101.0.0 (2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d)",
-      "tested_source_sha256": "b6ba476037877721474f0f09d48c9b6b1a5c36b6ba01df6d93cc6044cfb90372",
+      "tested_version": "1.111.2.0 (a3f7389b675ded2cd8de088c7cf67f5f03cdb193)",
+      "tested_source_sha256": "a56627bdd6e77c29667727cd9fa99e65466cbadb2987a3fdcd98fa5c330be9b8",
       "embedded_compatible": false,
       "compatible_mode": "none",
       "embedded_invocation": null,
@@ -44,12 +44,12 @@
       "permitted_side_effects": ["repository reads", "browser verification", "review evidence output"],
       "prohibited_side_effects": ["product or source edits", "commits", "stash", "push", "routing or bootstrap edits", "configuration changes", "telemetry opt-in", "self-upgrade"],
       "fallback": "tool: /ai-playbook-design-review",
-      "last_verified": "2026-11-19"
+      "last_verified": "2026-12-14"
     },
     "review": {
       "upstream": "garrytan/gstack",
-      "tested_version": "1.101.0.0 (2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d)",
-      "tested_source_sha256": "105e9b362fe357ae6ba5ae69fa63a09badc44f0837602a56dd1fab69a67e144a",
+      "tested_version": "1.111.2.0 (a3f7389b675ded2cd8de088c7cf67f5f03cdb193)",
+      "tested_source_sha256": "2f1fc41aa5a91ad6d37faef9d9d7dca5df168780b519f15c5f466765d662e570",
       "embedded_compatible": false,
       "compatible_mode": "none",
       "embedded_invocation": null,
@@ -59,12 +59,12 @@
       "permitted_side_effects": ["repository reads", "verification commands", "review evidence output"],
       "prohibited_side_effects": ["product or source edits", "commits", "stash", "push", "routing or bootstrap edits", "configuration changes", "telemetry opt-in", "self-upgrade"],
       "fallback": "manual: v0.5/10-process/08-review.md adversarial lens",
-      "last_verified": "2026-11-19"
+      "last_verified": "2026-12-14"
     },
     "devex-review": {
       "upstream": "garrytan/gstack",
-      "tested_version": "1.101.0.0 (2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d)",
-      "tested_source_sha256": "0e59d4ae07ddf8e08db1d7d5ab2f3796d7685fa22350930439a6f4b9118f333f",
+      "tested_version": "1.111.2.0 (a3f7389b675ded2cd8de088c7cf67f5f03cdb193)",
+      "tested_source_sha256": "d29e5a81b4935dc542af67eb3fd2f08868a0cd66a85b9940c0806c8006e4cc87",
       "embedded_compatible": false,
       "compatible_mode": "none",
       "embedded_invocation": null,
@@ -74,7 +74,7 @@
       "permitted_side_effects": ["repository reads", "runtime verification", "review evidence output"],
       "prohibited_side_effects": ["product or source edits", "commits", "stash", "push", "routing or bootstrap edits", "configuration changes", "telemetry opt-in", "self-upgrade"],
       "fallback": "manual: v0.5/10-process/08-review.md developer review",
-      "last_verified": "2026-11-19"
+      "last_verified": "2026-12-14"
     },
     "cso": {
       "upstream": "garrytan/gstack",
@@ -93,8 +93,8 @@
     },
     "qa": {
       "upstream": "garrytan/gstack",
-      "tested_version": "1.101.0.0 (2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d)",
-      "tested_source_sha256": "bfb3ea4ac941c1fc7f3f86089befde79f3ec4bcd509927d654d0b9a5e6bc1833",
+      "tested_version": "1.111.2.0 (a3f7389b675ded2cd8de088c7cf67f5f03cdb193)",
+      "tested_source_sha256": "d9ea0a2c0ecc33ca4a06acf0693afccce71f7f7ff853fc406f1962b930dceb05",
       "embedded_compatible": false,
       "compatible_mode": "none",
       "embedded_invocation": null,
@@ -104,12 +104,12 @@
       "permitted_side_effects": ["repository reads", "browser verification", "review evidence output"],
       "prohibited_side_effects": ["reviewer self-certification", "unowned commit strategy", "stash", "push", "routing or bootstrap edits", "configuration changes", "telemetry opt-in", "self-upgrade"],
       "fallback": "manual: v0.5/10-process/09-qa.md",
-      "last_verified": "2026-11-19"
+      "last_verified": "2026-12-14"
     },
     "qa-only": {
       "upstream": "garrytan/gstack",
-      "tested_version": "1.101.0.0 (2767d229fb8c6aafa89f640a58ae1dbb3f67ca7d)",
-      "tested_source_sha256": "fa293b10f023bd40573068a017910ad06cc8cb65e2f964f7319e5eef1441f56d",
+      "tested_version": "1.111.2.0 (a3f7389b675ded2cd8de088c7cf67f5f03cdb193)",
+      "tested_source_sha256": "6745e6689c72b09319fde48fb7cd64b18de6fb77bd17a4147da9a5b267e1e748",
       "embedded_compatible": false,
       "compatible_mode": "none",
       "embedded_invocation": null,
@@ -119,7 +119,7 @@
       "permitted_side_effects": ["repository reads", "browser verification", "review evidence output"],
       "prohibited_side_effects": ["product or source edits", "commits", "stash", "push", "routing or bootstrap edits", "configuration changes", "telemetry opt-in", "self-upgrade"],
       "fallback": "manual: v0.5/10-process/09-qa.md",
-      "last_verified": "2026-11-19"
+      "last_verified": "2026-12-14"
     }
   }
 }

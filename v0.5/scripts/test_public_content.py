@@ -52,7 +52,7 @@ class PublicContentGateTest(unittest.TestCase):
             root = Path(tmp)
             record = root / "v0.5/bundles/gstack/integrity.json"
             record.parent.mkdir(parents=True)
-            key = '"patches/playwright-core' + '@' + '1.65.0.patch": {'
+            key = '"patches/playwright-core' + '@' + '1.65.2.patch": {'
             record.write_text(key)
             self.assertEqual(MODULE.problems(root), [])
             (root / "other.json").write_text(key)

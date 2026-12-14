@@ -5,11 +5,12 @@ last_verified: 2026-12-13
 next_due: 2027-01-13
 cadence: monthly
 # Completed comparison: analysis/2026-12-13-upstream-drift.md
+# Managed gstack follow-up: analysis/2026-12-14-gstack-migration.md
 # Below are adopted source pins and historical host-doc dates; source review is not host qualification.
 
 upstreams:
   matt_pocock_skills: v1.3.2
-  gstack: 1.101.0.0 (2767d22)
+  gstack: 1.111.2.0 (a3f7389)
   pstack: 93b00b8
   claude_code_docs: 2026-07-09
   codex_docs: 2026-07-09
