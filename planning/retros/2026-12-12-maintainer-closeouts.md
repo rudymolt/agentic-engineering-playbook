@@ -25,8 +25,10 @@ the test evidence below. This review did not rerun the historical suites.
 
 ## Follow-ups and promotion
 
-- Verification maintainers own the [remaining timing targets](../../bench/test-runtime/CHECKPOINT-PERFORMANCE.md).
-  Keep the original thresholds and the [measurement decision](../../docs/adr/0001-checkpoint-fixtures-and-acceptance.md).
+- The [October timing targets](../../bench/test-runtime/CHECKPOINT-PERFORMANCE.md)
+  record the original experiment. The [acceptance decision](../../docs/adr/0001-checkpoint-fixtures-and-acceptance.md)
+  closed it with four targets unmet. Use fresh paired measurements for any
+  new performance proposal. See the [delivery timing review](../../bench/test-runtime/DELIVERY-REVIEW.md).
 - Provisioning maintainers should retain [package ownership](../../docs/adr/0002-release-bundled-project-skills.md)
   and the [limits of host evidence](../../docs/cloud-skill-provisioning/checkpoint-and-startup-qualification.md).
   A development checkout or a new package version requires fresh checks.

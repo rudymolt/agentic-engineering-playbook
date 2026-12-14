@@ -1,5 +1,16 @@
 # Verification sequence
 
+## Closed on 14 December 2026
+
+The two merged trees matched their reviewed candidates. Both required jobs
+passed on each merge. Linux release verification covered the delivery suite.
+The [managed migration](../../analysis/2026-12-14-gstack-migration.md) supersedes
+the initial hold below. See the [retrospective](../../planning/retros/2026-12-14-maintainer-checks.md)
+for evidence, limitations and follow-ups. Earlier checkpoints describe work
+in progress.
+
+## Original sequence
+
 1. Compare glossary terms and legacy links before and after consolidation.
 2. Check each alias and successor, restore a private backup in isolation, then
    verify discovery after any approved move.
@@ -14,7 +25,7 @@
    [glossary](../../GLOSSARY.md#language). Migration tests passed.
 2. The restore drill passed before the move. All four successors matched
    the packaged files on both discovery paths. Recovery details stay private.
-3. The [closeout review](../retros/2026-12-12-maintainer-closeouts.md)
+3. The [closeout review](../../planning/retros/2026-12-12-maintainer-closeouts.md)
    records seven dispositions. All 24 archived files match their original
    Git objects.
 4. The focused checks passed after correcting the decision index. Tests

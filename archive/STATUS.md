@@ -1,8 +1,10 @@
 # Archive status
 
-archived_features: 14
+archived_features: 15
 
 ## Shipped features
+
+- [Maintainer checks and security review](2026-12-14-maintainer-checks/slices.md) — 2026-12-14, `7685153` and `e4c6fff`. [Retrospective](../planning/retros/2026-12-14-maintainer-checks.md).
 
 The [December reconciliation](../planning/retros/2026-12-12-maintainer-closeouts.md) records
 the release evidence, lessons and remaining follow-ups for these seven features.

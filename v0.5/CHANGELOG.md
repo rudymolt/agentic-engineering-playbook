@@ -2,69 +2,53 @@
 
 ## Unreleased
 
-- Adopt gstack 1.111.2.0 for managed projects. Retire the legacy security
-  notice, retain manual stage 08 review and require explicit invocation of
-  `gstack-ship` on both hosts. Include upstream notices with each copy.
+## V0.5.10 — 2026-12-14
 
-*Why — maintenance batch:* Upstream changed shipping command
-ownership and removed the security skill. Its uninstaller can delete local
-edits. The managed journals preserve conflicts and support rollback.
+This release protects project settings during upgrades, checks Cloud QA targets before changing data and makes security review independent of external skills.
 
-- Keep Sol 6.2 for Plan, Build and Verify. Seed Astra 6.3 high for new
-  escalations and check availability before approving unattended work.
-- Add task-specific OpenAI and Claude advice and an optional QA override
-  for browser checks, including Terra 6.1. Carry the approved identity
-  through final stack QA and reject mismatched runtime evidence.
-- Refresh reviewed guidance, recognize the current Standard pricing columns
-  and check guidance and prices monthly and before tagging.
+### Before you upgrade
 
-*Why — correctness:* A provider update withdrew the sole reviewed entry
-and broke price extraction. Discovery order could favor a costly model
-for routine tasks. A separate QA route lets visual checks use a specialist
-while independent code review retains its approved model.
+- **Cloud QA users** need a version 2 readiness profile and a
+  [project guard](delivery/README.md#project-guard-protocol). Verify the actual
+  isolated target and run admission again. Version 1 evidence no longer qualifies.
+- **Managed gstack users** should keep the prior release, runtime and journals.
+  [Preview the upgrade](skills/ai-playbook-upgrade-project/MIGRATIONS.md#managed-gstack-111120)
+  and reconcile local edits. Upstream uninstall can delete edited files.
+  Use the Playbook provisioner for installation and recovery.
+- **All projects** stay on their existing release until they deliberately
+  upgrade. The edition identifier remains V0.5.0. Automatic upgrades support
+  V0.4 and V0.5 projects with a recorded template base.
 
-- Require a version 2 Cloud readiness profile with a project guard. Bind data
-  operations and receipts to the verified target, workspace and run. Recover
-  owned services on interruption and protect sibling evidence.
-- Require explicit invocation for managed shipping and verify host ownership
-  in stage 10. The initial December comparison retained the prior pins.
-- Share discovery and stage hashes within a configuration read. Keep each
-  publication check fresh. Isolate test homes, clone an immutable setup
-  fixture and run benchmark tests separately in the edition job.
+### What changed
 
-*Why — correctness:* A target label alone could admit the wrong data store.
-Interrupted runs could leave services behind. Host aliases can shadow a
-reviewed command, and candidate uninstall removed edited files in testing.
-Repeated scans and fixture creation also slowed feedback.
+- **Project settings.** Bootstrap, upgrade and status refresh preserve adjacent
+  fields, comments and template records. Invalid cadence rules and stale
+  approvals stop the update. Active work takes priority over reminders.
+- **Review and shipping.** Stage 08 requires independent security evidence
+  even without an external reviewer. Managed gstack 1.111.2.0 retires the old
+  security notice. Both hosts require explicit invocation of `gstack-ship`
+  and a check that the intended skill owns the command.
+- **Cloud recovery.** Bind data operations to the verified target, workspace
+  and run. Recover owned services after interruptions and protect evidence
+  from other runs.
+- **Model routing.** Plan, Build and Verify keep GPT-6.2 Sol. New escalations
+  use GPT-6.3 Astra at high effort. Browser QA can use a separate model such
+  as GPT-6.1 Terra. Existing approvals retain their recorded choices.
+- **Maintainer checks.** Consolidate the glossary, validate documentation
+  links and command names, and run benchmark tooling tests in CI. Reuse
+  discovery results within one configuration read and recheck before writes.
+  Refresh model guidance and pricing checks before each release.
 
-- Give stage 08 an independent security review procedure that works with or
-  without the legacy security command. Require specific evidence for each
-  blocked check and independent verification after fixes.
-- Consolidate the glossary and retain the old entry point. Check document
-  anchors, stage identities, retired commands, indexes and generated decision
-  metadata during verification.
+*Why — correctness:* A settings refresh could hide active work or overwrite
+project choices. A mislabeled Cloud target could receive data changes.
+Security review also needed to work after the upstream skill disappeared.
+A provider change removed the previous model recommendation and broke
+price extraction. Choosing by discovery order could send routine tasks
+to a more expensive model.
 
-*Why — correctness:* A missing external command could leave review coverage
-unclear. The earlier checklist could also reject a clean secrets check.
-Broken section links and stale decision statuses escaped file-only checks.
-
-- Preserve neighboring state fields, inline comments and template records during
-  bootstrap, upgrade and status refresh. Reject stale seed approvals and withhold
-  the edition stamp when existing cadence rules fail validation.
-- Align feature and lifetime counters with stage transitions and rank active
-  work ahead of nudges. Compute cadence ages across UTC day boundaries.
-- Check Cloud isolation and prerequisites before setup and data changes. Enforce
-  the minimum candidate checks and keep admission and candidate evidence separate.
-  Preserve YAML reference strings and reject ambiguous document boundaries.
-- Remove unreachable pre-V0.4 prose migrations. The automatic upgrade still
-  accepts V0.4 and V0.5 projects and requires a recorded template base.
-- Keep wrapped analysis entries in the dashboard and recognize the current
-  delivery command when collecting CI timing evidence. Restore standalone
-  failure details on Python versions that expose a frame locals proxy.
-
-*Why — correctness:* A refresh could erase project settings or hide open work.
-Cloud checks could run data changes before confirming isolation, and incomplete
-evidence could pass validation.
+*Why — maintenance batch:* The managed gstack update follows the new command
+names, keeps upstream notices with each copy and preserves local edits
+through the Playbook journals.
 
 ## V0.5.9 — 2026-11-19
 
