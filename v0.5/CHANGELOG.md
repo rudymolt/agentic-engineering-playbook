@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Give bootstrap and public upgrade tests explicit untagged inputs when
+  testing unknown release evidence.
+
+*Why — test reliability:* A clean published checkout supplied real tag evidence
+to fixtures that expected empty release fields. The fixtures now exercise
+the same cases on development branches and release tags.
+
 ## V0.5.10 — 2026-12-14
 
 This release protects project settings during upgrades, checks Cloud QA targets before changing data and makes security review independent of external skills.

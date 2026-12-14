@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "61f3762122e455aa35ae8b2fb09c80d23c4d3932e2c6a0a829fea8132fb0559c",
-      "size": 87158
+      "sha256": "be57b4d2935304b02d97665b022d456d578e5fc404f084181d680b25c521da79",
+      "size": 87481
     },
     {
       "path": "MAINTENANCE.md",
@@ -1643,8 +1643,8 @@
     },
     {
       "path": "scripts/test_bootstrap_project.py",
-      "sha256": "4bf7ae9a526b0259ac91c3deb9f63a83c28f8233d70fb66ce80812592f091ae9",
-      "size": 26969
+      "sha256": "17f2d6ed9deb128ec9a5ba4b4468ac417b5d7c79e2bb9c50c1a1534292398f56",
+      "size": 27077
     },
     {
       "path": "scripts/test_bootstrap_seed_routes.py",
@@ -1853,8 +1853,8 @@
     },
     {
       "path": "scripts/test_public_upgrade_transition.py",
-      "sha256": "a40b62396569041610a8db7a629fd0ad3d9000ceed23f5f2e9724889865a3843",
-      "size": 15697
+      "sha256": "ba000d4337cac89e90d9735b2b0712266340f6005a54e5f700b49fc6b0403a4a",
+      "size": 16633
     },
     {
       "path": "scripts/test_release_provenance.py",

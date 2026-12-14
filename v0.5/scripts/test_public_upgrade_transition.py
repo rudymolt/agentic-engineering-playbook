@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,11 +17,25 @@ import template_base  # noqa: E402
 
 
 class PublicTransitionTest(unittest.TestCase):
+    # Other test modules also use these helpers outside unittest's class setup.
+    playbook = ROOT
+
+    @classmethod
+    def setUpClass(cls):
+        # The CLI derives its root from its own file. Run it from an untagged
+        # package so a real release checkout cannot supply the fixture's stamp.
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.addClassCleanup(setattr, cls, "playbook", ROOT)
+        cls.playbook = Path(temporary.name).resolve()
+        shutil.copytree(ROOT / "v0.5", cls.playbook / "v0.5",
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
     def fixture(self, directory: Path) -> tuple[Path, Path]:
         project = directory / "project"
         project.mkdir()
         old_root = directory / "old-playbook"
-        templates = ROOT / "v0.5" / "templates"
+        templates = self.playbook / "v0.5" / "templates"
         for name in (".playbook-state.yml", "playbook-cadences.yml"):
             text = template_base.render((templates / name).read_text(), old_root, "Example Project")
             text = text.replace("/v0.5/", "/v0.4/")
@@ -47,7 +62,7 @@ class PublicTransitionTest(unittest.TestCase):
 
     def run_upgrade(self, project: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(SCRIPT_DIR / "upgrade-project.py"), str(project), "--apply-safe"],
+            [sys.executable, str(self.playbook / "v0.5/scripts/upgrade-project.py"), str(project), "--apply-safe"],
             check=False, capture_output=True, text=True,
         )
 
@@ -60,8 +75,8 @@ class PublicTransitionTest(unittest.TestCase):
 
     def bootstrap(self, project: Path) -> None:
         result = subprocess.run(
-            [sys.executable, str(SCRIPT_DIR / "bootstrap-project.py"), str(project),
-             "--playbook-path", str(ROOT), "--project-name", "Example Project",
+            [sys.executable, str(self.playbook / "v0.5/scripts/bootstrap-project.py"), str(project),
+             "--playbook-path", str(self.playbook), "--project-name", "Example Project",
              "--ui", "no", "--ci", "copy", "--apply"],
             capture_output=True, text=True,
         )
@@ -93,8 +108,8 @@ class PublicTransitionTest(unittest.TestCase):
                 claude = project / "CLAUDE.md"
                 claude.write_text("# Project instructions\n\n" + rule + "\n")
                 original = claude.read_bytes()
-                command = [sys.executable, str(SCRIPT_DIR / "bootstrap-project.py"), str(project),
-                           "--playbook-path", str(ROOT), "--project-name", "Example Project",
+                command = [sys.executable, str(self.playbook / "v0.5/scripts/bootstrap-project.py"), str(project),
+                           "--playbook-path", str(self.playbook), "--project-name", "Example Project",
                            "--ui", "no", "--ci", "copy"]
                 before = self.snapshot(project)
                 preview = subprocess.run(command, capture_output=True, text=True)
@@ -124,6 +139,8 @@ class PublicTransitionTest(unittest.TestCase):
             "v0.5/templates/CLAUDE.md", "V0.5.0", base
         )
         state = template_base.upsert_provenance(state, record)
+        for field in ("playbook_release", "playbook_release_tag_object", "playbook_release_commit"):
+            self.assertIn(f"{field}: null", state)
         state = state.replace("playbook_release: null", "playbook_release: v0.5.1")
         state = state.replace("playbook_release_tag_object: null", 'playbook_release_tag_object: "' + "1" * 40 + '"')
         state = state.replace("playbook_release_commit: null", 'playbook_release_commit: "' + "2" * 40 + '"')
@@ -153,7 +170,7 @@ class PublicTransitionTest(unittest.TestCase):
                 self.checkpoint_fixture(project, rule)
                 before = self.snapshot(project)
                 preview = subprocess.run(
-                    [sys.executable, str(SCRIPT_DIR / "upgrade-project.py"), str(project), "--plan"],
+                    [sys.executable, str(self.playbook / "v0.5/scripts/upgrade-project.py"), str(project), "--plan"],
                     capture_output=True, text=True,
                 )
                 self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
@@ -180,7 +197,7 @@ class PublicTransitionTest(unittest.TestCase):
                     ) + "\nOwner reviewed conversion to ordinary estimates.\n")
                 accepted = claude.read_bytes()
                 adopted = subprocess.run(
-                    [sys.executable, str(SCRIPT_DIR / "upgrade-project.py"), str(project),
+                    [sys.executable, str(self.playbook / "v0.5/scripts/upgrade-project.py"), str(project),
                      "--apply-safe", "--adopt-current", "CLAUDE.md"],
                     capture_output=True, text=True,
                 )
@@ -232,7 +249,7 @@ class PublicTransitionTest(unittest.TestCase):
             for name in ("CLAUDE.md", "AGENTS.md", ".playbook-state.yml", "playbook-cadences.yml"):
                 text = (project / name).read_text()
                 self.assertNotIn(str(old_root), text, name)
-                self.assertIn(str(ROOT), text, name)
+                self.assertIn(str(self.playbook), text, name)
             before = self.snapshot(project)
             second = self.run_upgrade(project)
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
