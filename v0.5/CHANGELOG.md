@@ -42,6 +42,9 @@ This release protects project settings during upgrades, checks Cloud QA targets 
 *Why — correctness:* A settings refresh could hide active work or overwrite
 project choices. A mislabeled Cloud target could receive data changes.
 Security review also needed to work after the upstream skill disappeared.
+A provider change removed the previous model recommendation and broke
+price extraction. Choosing by discovery order could send routine tasks
+to a more expensive model.
 
 *Why — maintenance batch:* The managed gstack update follows the new command
 names, keeps upstream notices with each copy and preserves local edits

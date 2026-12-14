@@ -25,7 +25,7 @@ in progress.
    [glossary](../../GLOSSARY.md#language). Migration tests passed.
 2. The restore drill passed before the move. All four successors matched
    the packaged files on both discovery paths. Recovery details stay private.
-3. The [closeout review](../retros/2026-12-12-maintainer-closeouts.md)
+3. The [closeout review](../../planning/retros/2026-12-12-maintainer-closeouts.md)
    records seven dispositions. All 24 archived files match their original
    Git objects.
 4. The focused checks passed after correcting the decision index. Tests

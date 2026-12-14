@@ -1,5 +1,9 @@
 # Maintainer checks and security review · December 2026
 
+This report covers the public V0.5.0 maintainer repository from 12 to
+14 December. The starting release was v0.5.9. This checkout has no
+installed consumer release.
+
 ## Observational baseline
 
 | Period | Slices shipped | Rework rate | Time-to-merge (med/max) | Verifier passes | Catches |
@@ -18,13 +22,18 @@ original inventories after removal of the synthetic edits. Independent
 review confirmed that the raw uninstaller remains manually accessible.
 A user who runs it directly can still lose edits.
 
-A stale dashboard test expected 34 Claude skills after the security skill
-retired. Checking the 33 remaining Claude skills and 32 Codex skills against
-the actual source exposed the count mismatch. The test now matches the
-selected inventory. The release lane was corrected during independent review.
+On 14 December the full verifier caught a stale dashboard expectation of
+34 Claude skills. The registry selected 33 after the security skill retired.
+The corrected test passed. Independent review separately identified a
+low-severity changelog classification error. The manifest and Markdown
+checks passed after correction. Neither observation qualifies as an
+independent medium-or-higher defect catch.
 
 ## Verdict
 
 Keep the [two-host upgrade drill](../2026-12-14-gstack-migration.md)
 and the explicit ownership check. No autonomy threshold changes follow from
-this evidence. No budget or escalation event is attributed to this work.
+this evidence. The available records show no run-level budget stop, refusal to start
+implementation for missing acceptance criteria, or structured escalation.
+The earlier decision to hold an upgrade followed an executed uninstall
+test, after implementation had already started.

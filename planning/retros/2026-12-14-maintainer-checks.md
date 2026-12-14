@@ -41,6 +41,12 @@ original goals and their limits. No new deadline or runner change was adopted.
 
 ## 5. Learning coverage and observational evaluation
 
+We sampled skill discovery and upgrade recovery. The configuration tests
+and the [migration record](../../analysis/2026-12-14-gstack-migration.md)
+explain why scans can be shared within a read and why writes need fresh
+checks. No project learning log is tracked in this maintainer checkout.
+Coverage of private learning entries is unavailable.
+
 Git and CI record two merges for one feature. The times below use each
 branch's first implementation commit through merge, rounded to minutes.
 The first branch combined multiple slices. Per-slice rework and independent
