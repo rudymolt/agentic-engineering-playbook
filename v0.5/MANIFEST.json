@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "bfe113003a83c64455f4133f61ac6c802909abd14039b68445f50e08aab23d0a",
-      "size": 88276
+      "sha256": "ba94be66ca3dbaa92edf0b72d624a1688748fc03e04c55324655bca26813c9b0",
+      "size": 86990
     },
     {
       "path": "MAINTENANCE.md",
@@ -188,8 +188,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "5c98192cdb8058de72e5288f4cf4b1d36b59f5903497b94c255b31e0a6b1b2ae",
-      "size": 7768
+      "sha256": "5b0e9966c53b39faf3ed490a5f4511c8cbb9a3523d88f1528b6def4f4e16bde5",
+      "size": 7771
     },
     {
       "path": "assets/playbook-docs.css",
