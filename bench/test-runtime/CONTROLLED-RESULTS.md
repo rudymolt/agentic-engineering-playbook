@@ -78,6 +78,9 @@ outside the measured command.
 
 ## Individual test profiles
 
+The [configuration and recovery follow-up](CONFIGURATION-PERFORMANCE.md)
+compares the six selected cases and isolates CLI startup and clone setup.
+
 For a separate pass in order A, append `--durations 0 -v` to each unittest
 command passed to `parallel_verification.run_parallel`. The edition verifier
 passed in 755.5 s with the same skips. The five largest cases accounted for
@@ -119,8 +122,8 @@ All 548 cases in 15 files passed in 239.2 s with no skips.
 
 The [recovery file](../../v0.5/delivery/tests/test_interim_recovery.py)
 finished last at 212.5 s of file runtime. Its two largest cases accounted
-for 70.6% of that file. Next, attribute fixture setup and Git operations
-per fault using the [delivery profiler](../profile_delivery_tests.py)
+for 70.6% of that file. The [follow-up](CONFIGURATION-PERFORMANCE.md#delivery-diagnostics)
+counts Git operations per fault using the [delivery profiler](../profile_delivery_tests.py)
 with `--git-diagnostics`. Keep diagnostics separate from acceptance timing.
 Keep all malformed inputs, cancellation outcomes and recovery assertions.
 
