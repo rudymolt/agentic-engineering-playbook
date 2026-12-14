@@ -13,8 +13,8 @@
     },
     {
       "path": "10-process/00-prereqs.md",
-      "sha256": "99bec8d2af6f658a7a101aef8a5ef5a8313a5045b394fbb4a418e42fd64295e6",
-      "size": 20863
+      "sha256": "bda0a651218baf547dbc5975a7626dec2b94db83c408b3c79a90a91e8d5461da",
+      "size": 20988
     },
     {
       "path": "10-process/01-align.html",
@@ -73,8 +73,8 @@
     },
     {
       "path": "10-process/10-ship-and-deploy.md",
-      "sha256": "fb851eccf14072ade4c120384b477fbfd11c8bc522a8ba56b1892ac9c1dfa5d6",
-      "size": 18483
+      "sha256": "a6df9589bb53705a8e52c120259e1179fd1e98212b7521c7cfcdd4c623be9777",
+      "size": 18499
     },
     {
       "path": "10-process/11-debug.md",
@@ -178,13 +178,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8fe6a826460d6386a82d06f194a4628778bb44586cd83fca484ada8452360ef9",
-      "size": 87841
+      "sha256": "bfe113003a83c64455f4133f61ac6c802909abd14039b68445f50e08aab23d0a",
+      "size": 88276
     },
     {
       "path": "MAINTENANCE.md",
-      "sha256": "7dd6742c07c73acb903030f809442cbc48180fb28b921cb56c9be63bdd50d3e6",
-      "size": 7663
+      "sha256": "9f3185abe601963362e864360a212d496927ee422a263d133ccb55f284335da3",
+      "size": 8050
     },
     {
       "path": "README.md",
@@ -208,13 +208,13 @@
     },
     {
       "path": "bundles/gstack/README.md",
-      "sha256": "27f894e6128f4904d0e5818129d29993731fa317cc7ed64e91a5164a56eecb2c",
-      "size": 7349
+      "sha256": "39a6eddd05dacd68543c914f5e2be450423bed3aa74ab20eb8af4def87ae294b",
+      "size": 8004
     },
     {
       "path": "bundles/gstack/integrity.json",
-      "sha256": "208edb827a5a95caeaa354237c1efb79791d6cf3d3e8bf6273969d21b6ae7ce2",
-      "size": 1079324
+      "sha256": "6e5fd4f3598e42bbfa43b8190ee150e83d5c4e77ddc6a2d65ad379a195d95417",
+      "size": 1219534
     },
     {
       "path": "bundles/gstack/runtime.json",
@@ -1383,8 +1383,8 @@
     },
     {
       "path": "scripts/check-md-conventions.py",
-      "sha256": "26c1d9c139330015bd6696992a354eaea548aa562ee79e2d9edb36266589325e",
-      "size": 30174
+      "sha256": "66ca4b3c6c991223eb02a5798ad241cd2ddf213f4e266a149cfbda3c0408fd2a",
+      "size": 30063
     },
     {
       "path": "scripts/check-model-guidance.py",
@@ -1393,7 +1393,7 @@
     },
     {
       "path": "scripts/check-public-content.py",
-      "sha256": "c841af4f5fb4e67f48f4f5248932b2b78b70448b785a83de3be0f4d432dc1347",
+      "sha256": "78dac320ec50c5cd89fd80b575875f186d4ba47c16dfa53f1fba786b8d397ac0",
       "size": 5954
     },
     {
@@ -1438,8 +1438,8 @@
     },
     {
       "path": "scripts/convention_checks.py",
-      "sha256": "e99ec08d7271a1ccb3f8f6ec49d04a8397a02c723ea4cbf461974336126fe252",
-      "size": 25664
+      "sha256": "c08f8d13ede793ec545ea93e787c545c9fd8f532113b67d17909bafca1c330e1",
+      "size": 26238
     },
     {
       "path": "scripts/delivery_ci_scope.py",
@@ -1498,13 +1498,13 @@
     },
     {
       "path": "scripts/gstack_activation.py",
-      "sha256": "fb892e12983f5b9812f266a6be99a69e235cd6b038bf5ad0b9860ab7cf19cdaf",
-      "size": 26422
+      "sha256": "5381dcba40f9e67e0aadda857d9b931393e5a5a02e125fd70b58e8507c16b6c6",
+      "size": 28117
     },
     {
       "path": "scripts/gstack_package.py",
-      "sha256": "5493b6db7322a97249caed61429d98d378eee1c3ec27a251de0114ea7a55f59d",
-      "size": 18205
+      "sha256": "31b4cb8dc432fe53f370a4dd3837900bfbb1852fb3086c4f935bcbba464b5db6",
+      "size": 18195
     },
     {
       "path": "scripts/gstack_runtime.py",
@@ -1683,8 +1683,8 @@
     },
     {
       "path": "scripts/test_convention_checks.py",
-      "sha256": "0f33018a43c6f0346247ce95140eb6812109b304a648d27fb5366ce63d237b90",
-      "size": 26970
+      "sha256": "49ce0ae76236147e7b44f9d53578cc473fc99a218a02af53801ff97ad18c84e7",
+      "size": 27907
     },
     {
       "path": "scripts/test_custom_skill_bindings.py",
@@ -1703,7 +1703,7 @@
     },
     {
       "path": "scripts/test_generate_status.py",
-      "sha256": "36aee57cd6e5fadfbf687fe3e17bde5a26df5796037097a293c4e4559002c2da",
+      "sha256": "9b18c48226f63f37d6b65f9568d00e5f141ebf1d64439a4b28f9bc223ee1a18a",
       "size": 6820
     },
     {
@@ -1718,13 +1718,13 @@
     },
     {
       "path": "scripts/test_gstack_activation.py",
-      "sha256": "1fde04be19cf17a506ca20dde5ee85c0f4610655c96f4e84515fd23beb47ba19",
-      "size": 29877
+      "sha256": "300684111e10bdf2f5c24682cb7d7cc6ea476790237bfff161038091adc82146",
+      "size": 31509
     },
     {
       "path": "scripts/test_gstack_package.py",
-      "sha256": "609a28e9410d9b1e69e53e3e7be1e113e97cccf15680dc47d3c403179735aa70",
-      "size": 12968
+      "sha256": "9d0e00ce48b955b05aad6ae8f5c2a58d1f616adcdb812e0abd5728b83595dd16",
+      "size": 13965
     },
     {
       "path": "scripts/test_gstack_runtime.py",
@@ -1848,7 +1848,7 @@
     },
     {
       "path": "scripts/test_public_content.py",
-      "sha256": "2798d10d2edf94deafab38bd763b2dde4dec8073d9dd2478430736d47749963b",
+      "sha256": "2f293bb05e102770f21bbf47ac33cd72098bbfa47b81b449e9523f901a57a794",
       "size": 10284
     },
     {
@@ -1918,8 +1918,8 @@
     },
     {
       "path": "scripts/test_upstream_registry.py",
-      "sha256": "4658d72f6a65c723c24e5c3ffdb92749529603f5bd39aba7dc76a46ddd427464",
-      "size": 6927
+      "sha256": "f80599b76bfbadeb777ab1c4030f0ba9d2efd70c90e53c0c478de93c8dda62f4",
+      "size": 7533
     },
     {
       "path": "scripts/test_verification_harness_fixture.py",
@@ -1948,8 +1948,8 @@
     },
     {
       "path": "scripts/upstream_registry.py",
-      "sha256": "6283b41a48ba47cc907cf750044c644dda2d6ea0c486393cdc860167e86bdfd6",
-      "size": 13964
+      "sha256": "4187760cfeba2c1b0dc232a38b3ffedbc4e27f4042697510e0b89d393eaada4c",
+      "size": 14340
     },
     {
       "path": "scripts/verification_harness_fixture.py",
@@ -2048,8 +2048,8 @@
     },
     {
       "path": "skills/ai-playbook-upgrade-project/MIGRATIONS.md",
-      "sha256": "c20391657692877ef3584a9c0ad46dffe71b5294a27299e36bb4cb87327ea1d7",
-      "size": 11161
+      "sha256": "2396e6d4a382624a0edfde2b3129cf0ffb40405fd79f46d5f1ca28cdf28f6242",
+      "size": 12274
     },
     {
       "path": "skills/ai-playbook-upgrade-project/SKILL.md",
@@ -2263,13 +2263,13 @@
     },
     {
       "path": "upstream-integrations.json",
-      "sha256": "e868b0179ac545f637354aa59dc74ebc80966306ee52b76952397b05b44983e2",
+      "sha256": "5cf81c17ab735b551f38cdc21b9691c1a058889563d57473be1e53727bf9c2a6",
       "size": 8175
     },
     {
       "path": "upstream-skills.json",
-      "sha256": "48f2df78eb4eac168b030ee79f7105cbd1e8181ad987987e4f438da4fb66f6b7",
-      "size": 28249
+      "sha256": "1c9aa1b04d1ef4cdc3aed372ff43ef7f4cc6483d8b87a5b4c222b9c3b8c1e2ea",
+      "size": 28281
     }
   ],
   "schema_version": 1,

@@ -243,10 +243,7 @@ for md_file in sorted(ROOT.rglob("*.md")):
     text = md_file.read_text()
     for match in re.finditer(r"`/([a-z][a-z0-9-]+)`", text):
         command = match.group(1)
-        if md_file == SHIP_STAGE and command == "gstack-ship":
-            # Host-specific spelling documented alongside the pinned route.
-            continue
-        if command in LEGACY_COMMANDS:
+        if command in LEGACY_COMMANDS or (md_file == SHIP_STAGE and command == "ship"):
             line_start = text.rfind("\n", 0, match.start()) + 1
             line_end = text.find("\n", match.end())
             line = text[line_start:line_end if line_end != -1 else len(text)]

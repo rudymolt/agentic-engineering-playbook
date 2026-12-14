@@ -30,14 +30,14 @@ workflow checks the upstream comparison deadline independently.
 ## Upstream maintenance
 
 - Last verified 2026-12-13; next due 2027-01-13 (monthly cadence, procedure: [`v0.5/MAINTENANCE.md`](v0.5/MAINTENANCE.md)).
-- Upstream versions: matt_pocock_skills v1.3.2; gstack 1.101.0.0 (2767d22); pstack 93b00b8; claude_code_docs 2026-07-09; codex_docs 2026-07-09; cursor_docs 2026-07-09.
+- Upstream versions: matt_pocock_skills v1.3.2; gstack 1.111.2.0 (a3f7389); pstack 93b00b8; claude_code_docs 2026-07-09; codex_docs 2026-07-09; cursor_docs 2026-07-09.
 
 ## Upstream packages
 
 | Package | Level | Pin | Verified | Skills named |
 |---|---|---|---|---:|
 | mattpocock-skills | accelerator | v1.3.2 | 2026-12-13 | 20 |
-| gstack | accelerator | 1.101.0.0 (2767d22) | 2026-12-13 | 34 |
+| gstack | accelerator | 1.111.2.0 (a3f7389) | 2026-12-14 | 33 |
 | pstack | source | 93b00b89ef425a9c1bac0d0b317dfc49c930ac99 | 2026-09-08 | 0 |
 | playbook | local | — | — | 13 |
 

@@ -1,6 +1,10 @@
 # Monthly upstream review · 13 December 2026
 
-Retain all three source pins. The gstack candidate removed local edits in a
+**14 December update.** The [managed gstack migration](2026-12-14-gstack-migration.md)
+supersedes this review’s gstack hold for Playbook-managed projects. The warning
+about upstream uninstall still applies.
+
+On 13 December we retained all three source pins. The gstack candidate removed local edits in a
 disposable uninstall test. Stage 08 owns security review. Stage 10 requires
 explicit user intent and verified command ownership. The next source review
 is due **13 January 2027**, or earlier for a changed upstream contract.
@@ -63,6 +67,38 @@ helper and dependency lock hashes for both versions.
   also has broad directory matches. Use the managed journal, verify backups
   and inspect customisations before any removal. Do not invoke upstream
   uninstall on personal or managed inventories.
+
+### Follow-up on v1.111.1.0
+
+The [patch release](https://github.com/garrytan/gstack/releases/tag/v1.111.1.0)
+published later on 13 December protects nested state directories. The
+[uninstaller](https://github.com/garrytan/gstack/blob/2f2e799f262306c130b2c251f99dbd0311b74cbe/bin/gstack-uninstall)
+still accepts edited generated files. We kept the managed pin at 1.101.0.0 that day.
+The source ledger above describes the earlier comparison with 1.111.0.0.
+
+- Verified annotated tag `85816f9f48a907d26982bd02fd8bc250bd9d8683`
+  and all 5,822 Git entries at `2f2e799f262306c130b2c251f99dbd0311b74cbe`.
+  The Git archive SHA-256 was `217375567c204b744e448db0e77dc576dabc63a1bbe99189911ef4441ccc37d6`.
+  The lock, license and notices matched the previous candidate. Bun 1.4.4
+  installed the frozen lock with lifecycle scripts disabled. Codex generation
+  and all 18 design authentication tests passed.
+- In separate disposable macOS homes with network access and writes outside
+  the test area denied, test both the full shipping directory and a minimal
+  copy containing the skill and, for Codex, its agent metadata. Compare clean
+  copies with a comment appended to Claude's `SKILL.md` or Codex's
+  `agents/openai.yaml`. Exercise both affirmative confirmation and forced
+  removal with state retention. All eight clean copies and **all eight edited
+  copies** were removed. Unrelated skills, extra notes and state survived.
+  Never run this drill on real installations.
+- The managed two-host shipping journal detected duplicate declarations,
+  replayed without writes, refused to overwrite edited metadata and restored
+  the original inventories after the synthetic edit was removed. Five
+  reviewer sources differed on each host and the security command was absent.
+  All twelve checks retained manual fallbacks. No live commands were dispatched.
+
+Before considering upstream uninstall, require edited copies to survive byte for byte alongside
+the clean removal controls. Recheck host command resolution, reviewer
+compatibility, dependencies and rollback against the exact proposed tag.
 
 ## Installed-state audit and embedded checks
 

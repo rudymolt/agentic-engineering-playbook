@@ -6,6 +6,10 @@ Codex source directories. The source remains upstream MIT-licensed material; its
 unchanged `LICENSE` is included in the source archive and must accompany installed
 copies. This directory contains integrity metadata, not upstream runtime bytes.
 
+**Use the Playbook provisioner for every managed change.** Upstream uninstall
+can delete edited skills. Keep personal copies outside managed discovery roots
+and follow the [migration and rollback procedure](../../skills/ai-playbook-upgrade-project/MIGRATIONS.md#managed-gstack-111120).
+
 Generate the record from the pinned commit object using Bun 1.4.4:
 
 ```sh
@@ -28,9 +32,9 @@ python3 v0.5/scripts/generate-skill-bundle.py --package gstack --check --archive
 ```
 
 The directory name and frontmatter name are recorded separately: upstream Codex
-output uses prefixed directories and short declared names. `connect-chrome` maps
-to the browser skill, the upgrade command keeps its single prefix, and the Claude
-Codex wrapper has no Codex counterpart. Codex safety skills lack hook enforcement;
+output uses prefixed directories. The `ship` source declares `gstack-ship` on
+both hosts. The `connect-chrome` alias declares `open-gstack-browser`. The upgrade
+command keeps its single prefix. The Claude Codex wrapper has no Codex counterpart. Codex safety skills lack hook enforcement;
 activation must provide an honest adapter or explicit unsupported route.
 
 ## Runtime preparation
@@ -90,14 +94,19 @@ activation across both hosts. Both journals and staging trees are checked before
 publishing either host. A later write failure reports already changed paths;
 recovery validates the runtime referenced by restored endpoints before writing.
 
-Each endpoint includes the upstream license and original source identities.
+Each endpoint includes the upstream license, `NOTICE.md`, the license texts in
+`licenses/` and original source identities.
 Reports identify adapted bytes separately. Adapted instructions point helpers to
 the verified runtime through receipt-bound helper launchers that prepend packaged
 Bun to PATH. Original helper paths and source bytes remain intact. They defer installation/settings/upgrades to deliberate
-adoption. The managed start/end helpers report managed mode and skip upstream update checks,
+adoption. The Claude adapter removes the load-time helper that calls upstream startup
+directly. It keeps the local preamble and explicit managed start command.
+The managed start/end helpers report managed mode and skip upstream update checks,
 onboarding, telemetry and artifact sync. The native tools follow the tagged build’s
 flags that disable automatic loading of a consumer’s dotenv and Bun configuration.
-The managed CSO endpoint directs security review to the stage 08 manual procedure.
+Use stage 08 for security review. An upgrade retires the old security notice
+only when it matches the managed inventory. Shipping requires explicit user
+invocation and the stage 10 ownership check on both hosts.
 Codex hook-based safety skills explicitly report unsupported enforcement;
 the upgrade endpoint explains the reviewed release migration route. Explicit-only
 skills retain their policy through `agents/openai.yaml`. Adaptation grants no

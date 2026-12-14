@@ -155,6 +155,25 @@ rerun the public upgrade command and require a second run with no changed files
 for both conversion and retention. Check custom instructions and failure guards
 in the resulting diff; do not certify from a generic preview or exit code alone.
 
+## Managed gstack 1.111.2.0
+
+Keep the prior adopted release, its runtime and both host journals until
+verification succeeds. Never run upstream setup or uninstall against managed
+skills. The upstream uninstaller can remove edited generated files.
+
+1. Preview the [managed inventories](../../bundles/gstack/README.md) on both
+   hosts. Expect 33 Claude and 32 Codex skills. The old `cso` notice retires
+   on both hosts. Keep security review in stage 08.
+2. Save conflicting files outside discovery and reconcile local changes
+   before retrying. Only an unchanged managed copy may be retired. Keep
+   personal installations separate and preserve the originals.
+3. Apply through the adopted release and run `check-gstack`. Require a second
+   install with no changes. Verify ownership of `/gstack-ship` or
+   `$gstack-ship` before explicit invocation. Use manual stage 10 on ambiguity.
+4. For rollback, restore the prior release and runtime first, then use its
+   `recover-gstack` and `check-gstack`. Reconcile edits before recovery.
+   If a retired copy was already missing, follow the reinstall guidance below.
+
 ## gstack debugging and landing
 
 gstack retired `/investigate` in 1.98.0.0. On adoption of 1.101.0.0, route

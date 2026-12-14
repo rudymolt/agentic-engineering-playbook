@@ -370,6 +370,20 @@ class UpstreamContractTests(unittest.TestCase):
         path.write_text(path.read_text().replace("/writing-for-agents", ""))
         self.assertTrue(any("/writing-for-agents" in problem for problem in self.check(root)))
 
+    def test_only_disabled_retired_reviewers_keep_historical_versions(self) -> None:
+        root = self.root()
+        path = root / "upstream-integrations.json"
+        registry = upstream_registry.load()
+        entry = {"upstream": "garrytan/gstack", "tested_version": "previous",
+                 "embedded_compatible": False, "compatible_mode": "none", "embedded_invocation": None}
+        path.write_text(json.dumps({"integrations": {"cso": entry, "review": entry}}))
+        problems = upstream_version_problems(root, registry)
+        self.assertTrue(any("review tested_version" in problem for problem in problems))
+        self.assertFalse(any("cso" in problem for problem in problems))
+        entry["embedded_invocation"] = "invoke"
+        path.write_text(json.dumps({"integrations": {"cso": entry}}))
+        self.assertTrue(any("retired reviewer cso" in problem for problem in upstream_version_problems(root, registry)))
+
     def test_wrong_matt_version_is_rejected(self) -> None:
         root = self.root()
         (root / "guide.md").write_text("mattpocock/skills v8.8.8\n")

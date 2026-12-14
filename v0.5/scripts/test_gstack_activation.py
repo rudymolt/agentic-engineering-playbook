@@ -74,6 +74,10 @@ class ManagedInvocationTest(unittest.TestCase):
                 self.assertIn(f'`.{host}/skills/{directory}/SKILL.md`', adapted)
                 self.assertNotIn(str(support), adapted)
 
+            prompt = 'Read `$GSTACK_ROOT/document-release/SKILL.md` and its sections.'
+            self.assertEqual(gstack_activation.relocate(prompt, support, 'ship', {}),
+                             'Read `.agents/skills/gstack-document-release/SKILL.md` and its sections.')
+
     def test_user_only_claude_metadata_and_static_fallback(self):
         data = b'---\nname: learn\ndescription: Fixture\n---\nRun the original workflow.\n'
         support = Path('/fixture')
@@ -83,6 +87,22 @@ class ManagedInvocationTest(unittest.TestCase):
             notice = gstack_activation.adapt_skill(data, support, host, 'cso', {}, False)
             self.assertIn(b'manual static-review procedure', notice)
             self.assertNotIn(b'Run the original workflow', notice)
+
+    def test_claude_load_does_not_dispatch_raw_lifecycle(self):
+        base = '~/.claude/skills/gstack'
+        loader = base + '/bin/gstack-skill-load'
+        data = (f'---\nname: qa\nallowed-tools:\n  - Read\n  - Bash({loader}:*)\n---\n'
+                f'Read `{base}/qa/sections/preamble.md`\n!`{loader} preamble {base}/qa/sections/preamble.md`\n'
+                f'!`{loader} start --skill "qa" --model "claude"`\n{base}/bin/gstack-skill-start --skill "qa"\n')
+        def adapt(text):
+            return gstack_activation.adapt_skill(text.encode(), Path('/runtime'), 'claude', 'qa',
+                                                 {'gstack-skill-start'}, False).decode()
+        managed = adapt(data)
+        self.assertNotIn('gstack-skill-load', managed)
+        self.assertIn('Read `sections/preamble.md`', managed)
+        self.assertIn('/runtime/playbook-bin/gstack-skill-start', managed)
+        with self.assertRaisesRegex(ValueError, 'load-time command'):
+            adapt(data + '!`unexpected-command`\n')
 
     def test_shipping_requires_explicit_invocation_across_host_layouts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -138,7 +158,7 @@ class ManagedInvocationTest(unittest.TestCase):
             (build / 'LICENSE').write_text('MIT License')
             head = '---\nname: review\ndescription: Review changes\n---\n'
             (build / 'review/SKILL.md').write_text(head + 'Read `~/.claude/skills/gstack/review/checklist.md`.\n')
-            (codex_root / 'gstack-review/SKILL.md').write_text(head + 'Read `$GSTACK_ROOT/review/checklist.md`.\n')
+            (codex_root / 'gstack-review/SKILL.md').write_text(head + 'Read `$GSTACK_ROOT/review/checklist.md` (else INCOMPLETE)\n')
             checklist = build / 'review/checklist.md'
             checklist.write_text("A timing flake: route it to /investigate's flake recipe (timing flakes)\n")
             row = {'invocation': 'model', 'claude': gstack_package.endpoint(build, 'review'),
@@ -148,7 +168,7 @@ class ManagedInvocationTest(unittest.TestCase):
             for host in ('claude', 'codex'):
                 outputs, _ = gstack_activation.materials(record, target, host)
                 files = outputs[row[host]['directory']]
-                self.assertIn(b'Read `checklist.md` in this installed review skill directory.', files['SKILL.md'])
+                self.assertIn(b'Read `checklist.md` in this installed review skill directory', files['SKILL.md'])
                 self.assertIn(b'Playbook stage 11', files['checklist.md'])
                 self.assertNotIn(b'/investigate', files['checklist.md'])
                 provenance = json.loads(files['PLAYBOOK-PROVENANCE.json'])
@@ -204,6 +224,10 @@ class GstackActivationTest(unittest.TestCase):
         notice = (self.project / '.agents/skills/gstack-careful/SKILL.md').read_text()
         self.assertIn('unsupported', notice)
         self.assertNotIn('Safety mode is now', notice)
+        for path in ('.agents/skills/gstack-ship', '.claude/skills/ship'):
+            skill = self.project / path
+            self.assertEqual((skill / 'NOTICE.md').read_bytes(), b'Third-party notices\n')
+            self.assertEqual((skill / 'licenses/MIT-fixture.txt').read_bytes(), b'Fixture attribution\n')
         history_before = self.history_snapshot()
         before = (self.project / '.agents/skills/gstack-review/SKILL.md').stat().st_mtime_ns
         self.assertEqual(self.activate()['changed'], [])

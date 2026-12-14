@@ -15,7 +15,7 @@ import host_transaction
 from host_skill_name import declared_name
 import upstream_bundle as bundle
 
-ADAPTER_REVISION = 4
+ADAPTER_REVISION = 5
 SAFETY = {'careful', 'freeze', 'guard', 'unfreeze'}
 
 
@@ -47,6 +47,8 @@ def relocate(text, support, name, launchers):
     text = re.sub(r'^([ \t]*)\[ -d "\$\{GSTACK_ROOT:-/-\}/bin" \].*\|\|\{ _r=.*;GSTACK_ROOT=\$_r;\}$',
                   lambda m: f'{m[1]}GSTACK_ROOT={support}', text, flags=re.M)
     if name == 'ship':
+        text = text.replace('$GSTACK_ROOT/document-release/SKILL.md',
+                            '.agents/skills/gstack-document-release/SKILL.md')
         for host, directory in (('claude', 'document-release'), ('agents', 'gstack-document-release')):
             text = text.replace(f'${{HOME}}/.{host}/skills/gstack/document-release/SKILL.md',
                                 f'.{host}/skills/{directory}/SKILL.md')
@@ -56,8 +58,8 @@ def relocate(text, support, name, launchers):
     # Claude's absolute section references must load the adapted host copy.
     text = text.replace(f'{support}/{name}/sections/', 'sections/')
     if name == 'review':
-        text = text.replace(f'Read `{support}/review/checklist.md`.',
-                            'Read `checklist.md` in this installed review skill directory.')
+        text = text.replace(f'Read `{support}/review/checklist.md`',
+                            'Read `checklist.md` in this installed review skill directory')
 
     def helper_path(match):
         filename = match[1]
@@ -84,7 +86,19 @@ def relocate(text, support, name, launchers):
 
 
 def adapt_skill(data, support, host, name, launchers, user_only):
-    text = relocate(data.decode('utf-8'), support, name, launchers)
+    text = data.decode('utf-8')
+    if host == 'claude':
+        # The upstream load-time helper invokes its sibling raw lifecycle script.
+        # Keep the ordinary Read and managed start fallback already in the body.
+        loader = r'~/.claude/skills/gstack/bin/gstack-skill-load'
+        text = text.replace(f'  - Bash({loader}:*)\n', '')
+        text = re.sub(r'^!`' + re.escape(loader) + r' (?:preamble|start) [^`\n]+`\n\n?', '', text, flags=re.M)
+        text = text.replace('Unless the next line loaded that file: if your Read', 'If your Read')
+        text = text.replace('If the line above is not the start output, run this once; otherwise it already ran:',
+                            'Run the managed start command once.')
+        if 'gstack-skill-load' in text or re.search(r'^\s*!`', text, re.M):
+            raise bundle.BundleError('unreviewed Claude load-time command')
+    text = relocate(text, support, name, launchers)
     text = re.sub(r'^_UPD=.*$', '_UPD="" # Adopted releases update through Playbook migration.', text, flags=re.M)
     if not text.startswith('---\n') or '\n---\n' not in text[4:]:
         raise bundle.BundleError('pinned host skill lacks a frontmatter boundary')
@@ -114,7 +128,7 @@ def adapt_skill(data, support, host, name, launchers, user_only):
                 'This installation is owned by the adopted Playbook release. Report the recorded pin and '
                 'route an upgrade through a reviewed release, inventory preview and deliberate project adoption. '
                 'Preserve customizations and requalify changed host behavior. '
-                'Do not run upstream setup, pull latest, or replace this managed runtime directly.\n').encode()
+                'Never run upstream setup or uninstall against managed skills. Use the recorded Playbook recovery procedure.\n').encode()
     note = ('\n## Adopted runtime contract\n\n'
             f'Use the pinned runtime at `{support}` for helpers and shared references. '
             'The installed support tree is managed material; keep it unchanged. '
@@ -146,6 +160,14 @@ def shipping_invocation(files, host):
 def materials(record, target, host):
     support = target / 'payload/build'
     launchers = runtime.helper_launchers(record)
+    # Keep attribution beside each redistributable copy, including generated skills.
+    notices = {'LICENSE': (support / 'LICENSE').read_bytes()}
+    for path, entry in record['source_files'].items():
+        if path == 'NOTICE.md' or path.startswith('licenses/'):
+            data = (support / path).read_bytes()
+            if bundle.digest(data) != entry.get('sha256'):
+                raise bundle.BundleError('pinned third-party notice differs before activation')
+            notices[path] = data
     outputs, rows = {}, []
     for name, row in sorted(record['skills'].items()):
         spec = row[host]
@@ -179,7 +201,9 @@ def materials(record, target, host):
                     data = data.replace(b"route it to /investigate's flake recipe (timing flakes)",
                                         b'route the timing flake to Playbook stage 11 for diagnosis')
             files[relative] = data
-        files['LICENSE'] = (support / 'LICENSE').read_bytes()
+        if any(key in files and files[key] != data for key, data in notices.items()):
+            raise bundle.BundleError('host file conflicts with a pinned license or notice')
+        files.update(notices)
         header = files['SKILL.md'].split(b'\n---\n', 1)[0].splitlines()
         explicit = (user_only or b'disable-model-invocation: true' in header
                     or name == 'gstack-upgrade' or (host == 'codex' and name in SAFETY))

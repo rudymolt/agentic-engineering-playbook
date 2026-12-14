@@ -287,7 +287,7 @@ def validate(record, registry):
                     raise bundle.BundleError('Codex wrapper exclusion is missing')
                 continue
             directory = skill.name if host == 'claude' else codex_name(skill.name)
-            expected_name = 'open-gstack-browser' if skill.name == 'connect-chrome' else skill.name
+            expected_name = upstream_registry.GSTACK_COMMANDS.get(skill.name, skill.name)
             if (item.get('status') != 'available' or item.get('directory') != directory
                     or item.get('declared_name') != expected_name or 'SKILL.md' not in item.get('files', {})):
                 raise bundle.BundleError('host endpoint mapping differs from reviewed source contract')

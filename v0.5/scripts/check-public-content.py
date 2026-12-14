@@ -105,7 +105,7 @@ def problems(root: Path) -> list[str]:
                 found.append(f"{relative}:{number}: private marker or personal path")
             # The upstream Bun patch filename contains an npm version separator.
             if (relative == Path("v0.5/bundles/gstack/integrity.json")
-                    and line.strip() == '"patches/playwright-core' + '@' + '1.65.0.patch": {'):
+                    and line.strip() == '"patches/playwright-core' + '@' + '1.65.2.patch": {'):
                 continue
             for match in EMAIL.finditer(line):
                 value = match.group(0).lower()

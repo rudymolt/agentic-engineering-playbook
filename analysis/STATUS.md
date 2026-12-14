@@ -36,6 +36,10 @@ No open comparisons.
 
 ## Completed comparisons
 
+- [2026-12-14 managed gstack migration](2026-12-14-gstack-migration.md) —
+  adopt 1.111.2.0 through the Playbook provisioner only. This supersedes the
+  gstack hold in the monthly review.
+
 - [2026-12-13 monthly upstream review](2026-12-13-upstream-drift.md) — pins
   retained after an uninstall failure. [Source ledger](2026-12-13-upstream-sources.json).
   Next due 2027-01-13.

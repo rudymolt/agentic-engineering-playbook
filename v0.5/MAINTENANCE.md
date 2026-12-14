@@ -21,6 +21,12 @@ in the monthly review. Preserve approved runs and custom settings.
 The maintenance workflow checks sources on the first of the month and
 on manual dispatch. The weekly due-state check runs independently.
 
+For each proposed gstack pin, repeat the [managed migration checks](../analysis/2026-12-14-gstack-migration.md)
+in disposable projects. Verify the exact release, both generated inventories,
+load-time helpers, licenses and embedded review fallbacks. Test conflict
+preservation, replay and rollback with both runtimes available. Keep upstream
+setup and uninstall out of managed projects.
+
 ## Generated inventories
 
 After editing `upstream-skills.json`, run `python3 v0.5/scripts/generate-upstream-inventory.py`

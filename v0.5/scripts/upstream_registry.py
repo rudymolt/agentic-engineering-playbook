@@ -31,6 +31,8 @@ PACKAGE_KINDS = frozenset({"upstream", "local"})
 ADOPTION_LEVELS = frozenset({"source", "accelerator"})
 INSTALL_METHODS = frozenset({"skills-cli", "git-checkout", "plugin", "none"})
 PIN_KINDS = frozenset({"tag", "commit", "commit+version"})
+# Registry keys track source directories even when the host command changes.
+GSTACK_COMMANDS = {"ship": "gstack-ship", "connect-chrome": "open-gstack-browser"}
 SKILL_STATUSES = frozenset({"current", "removed"})
 INVOCATIONS = frozenset({"user", "model"})
 TIERS = frozenset({"core", "accelerated", "extended"})
@@ -125,11 +127,15 @@ class Registry:
         ]
 
     def check_b_commands(self, package: str) -> list[str]:
-        return [f"/{skill.name}" for skill in self.skills_for(package)]
+        return [self.harness_name(skill.name, "claude") for skill in self.skills_for(package)]
 
     def harness_name(self, skill: str, harness: str) -> str:
         package = self.packages[self.skills[skill].package]
         pattern = package.harness_name_pattern.get(harness, "/{name}")
+        if package.name == "gstack":
+            skill = GSTACK_COMMANDS.get(skill, skill)
+            if harness == "codex" and skill.startswith("gstack-"):
+                return "$" + skill
         return pattern.replace("{name}", skill)
 
 
