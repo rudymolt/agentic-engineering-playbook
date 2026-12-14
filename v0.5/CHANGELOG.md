@@ -2,14 +2,6 @@
 
 ## Unreleased
 
-- Queue the role configuration tests fourth during parallel edition checks.
-  Run the benchmark tooling tests alongside edition in CI. Both must pass.
-
-*Why — CI timing experiment:* In six December runs this file finished last,
-leaving two workers idle for 27–38 seconds. Starting it earlier tests whether
-we can reduce that wait with the same workers and coverage. Overlap also tests whether we
-can use the fourth CPU without delaying the three edition workers.
-
 ## V0.5.10 — 2026-12-14
 
 This release protects project settings during upgrades, checks Cloud QA targets before changing data and makes security review independent of external skills.

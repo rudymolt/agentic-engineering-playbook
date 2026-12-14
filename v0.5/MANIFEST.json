@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "bbb5cfdd535875d3c89e8ea40a14fcdb0b13fc704305172779edb8c4ca13cdbf",
-      "size": 87626
+      "sha256": "61f3762122e455aa35ae8b2fb09c80d23c4d3932e2c6a0a829fea8132fb0559c",
+      "size": 87158
     },
     {
       "path": "MAINTENANCE.md",
@@ -1543,8 +1543,8 @@
     },
     {
       "path": "scripts/parallel_verification.py",
-      "sha256": "5d7c2b995c4a6bf2afd7be25cdcee22220836df4da5b0798e5c89a05f91c3ed2",
-      "size": 2219
+      "sha256": "b11a45ae32cf88066b5bc78559d9664d82fb9a3ca9fb339163ee966c801ea3f8",
+      "size": 2173
     },
     {
       "path": "scripts/playbook-config.md",
@@ -1808,8 +1808,8 @@
     },
     {
       "path": "scripts/test_parallel_verification.py",
-      "sha256": "1f68cf99a031f6051d032a63baf714a1c1345bd9cc6758c5a5486d5cef445055",
-      "size": 4953
+      "sha256": "0f4f8eca9c6d00c6a1eeb504e01d1df0b46376a78a367f4e85673e0857fe162a",
+      "size": 3591
     },
     {
       "path": "scripts/test_personal_presets.py",

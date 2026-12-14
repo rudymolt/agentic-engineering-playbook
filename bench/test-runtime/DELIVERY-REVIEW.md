@@ -6,6 +6,8 @@ October targets as historical goals. For future work, time both jobs from
 the workflow trigger, break out queue time and compare repeated full runs
 on matched runners. Report variation alongside the median.
 
+See the [follow-up experiment](CI-TIMING.md) for the hosted comparison of test ordering and benchmark overlap.
+
 ## Where the numbers came from
 
 The [October verifier project](../../archive/2026-10-09-verifier-performance/align.md)

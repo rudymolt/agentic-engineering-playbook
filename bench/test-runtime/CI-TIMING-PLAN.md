@@ -3,12 +3,12 @@
 ## Decision to make
 
 Can maintainers shorten the wait for both required checks by about 10% without
-changing what they prove? The [delivery review](../bench/test-runtime/DELIVERY-REVIEW.md)
+changing what they prove? The [delivery review](DELIVERY-REVIEW.md)
 found that edition finished last. Six December workflows took 340–467 seconds
 from creation to the last required result (median 431.5 s). Four skipped delivery
 tests. Treat 390 s as an illustration, not a deadline or a full-suite baseline.
 
-## Method agreed before measuring
+## Method recorded before measuring
 
 1. Use the v0.5.10 release as control A. Trigger Playbook CI manually so both
    suites run. Record GitHub creation, job starts and finishes, edition and

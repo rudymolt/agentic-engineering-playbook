@@ -1,10 +1,10 @@
 # Planning status
 
-active_features: 1
+active_features: 0
 
 ## Active features
 
-[CI timing experiment](ci-timing.md) — compare full hosted runs before adopting a schedule.
+None.
 
 ## Completed work
 
