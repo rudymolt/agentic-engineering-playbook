@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f58360e781a6875c482d9143cc4f535bc8a66021aa22fe2c2b8d730e6aa645db",
-      "size": 87454
+      "sha256": "bbb5cfdd535875d3c89e8ea40a14fcdb0b13fc704305172779edb8c4ca13cdbf",
+      "size": 87626
     },
     {
       "path": "MAINTENANCE.md",
@@ -1808,8 +1808,8 @@
     },
     {
       "path": "scripts/test_parallel_verification.py",
-      "sha256": "a6d82c0d5df65c22664e27939f7c8283c82c3fa9c86a512bcc0a579ae5e5ef85",
-      "size": 3783
+      "sha256": "1f68cf99a031f6051d032a63baf714a1c1345bd9cc6758c5a5486d5cef445055",
+      "size": 4953
     },
     {
       "path": "scripts/test_personal_presets.py",

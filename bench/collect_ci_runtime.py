@@ -53,7 +53,14 @@ def parse_job(raw, suite, head_sha, expected_groups, *, suite_manifest=None):
         allowed.append(DELIVERY_WITH_PATH)
     prefixes = "|".join(re.escape("##[group]Run " + command) for command in allowed)
     pattern = re.compile(r"(?:" + prefixes + r")(?: --jobs ([1-4]))?$")
-    commands = [(stamp, text, match) for stamp, text in lines if (match := pattern.fullmatch(text))]
+    # The concurrent edition step backgrounds this exact command on its first line.
+    concurrent = "##[group]Run " + COMMANDS["edition"] + " --jobs 3 &"
+    commands = []
+    for stamp, text in lines:
+        if suite == "edition" and text == concurrent:
+            text = text.removesuffix(" &")
+        if match := pattern.fullmatch(text):
+            commands.append((stamp, text, match))
     starts = [stamp for stamp, _, _ in commands]
     ends = [stamp for stamp, text in lines if text == MARKERS[suite]]
     if len(starts) != 1 or len(ends) != 1 or seconds(starts[0], ends[0]) < 0:

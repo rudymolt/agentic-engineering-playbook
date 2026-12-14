@@ -34,7 +34,7 @@ logs and the job/step-prefixed `gh run view --log` format are supported. It reje
 partial commands, failed/skipped unittest groups, missing success markers,
 unexpected group counts, mismatched checkouts and conflicting duplicate run IDs.
 Legacy commands keep the default of one edition group and 15 delivery groups.
-The edition job also tests benchmark tooling in a separate step. Keep those
+The edition job also runs benchmark tooling concurrently and prints its buffered output after edition. Keep those
 counts outside the timed edition command. For new parallel manifests use
 `parallel_verification.test_files` on the checked-out scripts directory to
 capture the actual scheduling order, including long fixtures queued first.

@@ -135,6 +135,12 @@ class ParallelRuntimeTests(unittest.TestCase):
             self.row()
 
     def test_real_parallel_excerpts_are_complete(self):
+        # GitHub logs the first line of the concurrent step, including '&'.
+        original = self.logs["edition"]
+        self.logs["edition"] = original.replace("--skip-delivery --jobs 3", "--skip-delivery --jobs 3 &")
+        self.assertEqual(self.row()["jobs"]["edition"]["command"],
+                         "python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery --jobs 3")
+        self.logs["edition"] = original
         row = self.row()
         self.assertEqual(row["executions"], 1153)
         self.assertEqual(row["summed_test_seconds"], 2218.484)

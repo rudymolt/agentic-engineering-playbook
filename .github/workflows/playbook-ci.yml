@@ -58,10 +58,17 @@ jobs:
           fi
       - name: Verify public edition and content boundary
         if: steps.edition-scope.outputs.run_full == 'true'
-        run: python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery --jobs 3
-      - name: Test benchmark tooling outside the timed edition command
-        if: steps.edition-scope.outputs.run_full == 'true'
-        run: python3 -m unittest discover -s bench -p 'test_*.py'
+        run: |
+          python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery --jobs 3 &
+          edition_pid=$!
+          # Keep benchmark summaries outside the edition collector's time window.
+          bench_status=0
+          python3 -m unittest discover -s bench -p 'test_*.py' > "$RUNNER_TEMP/bench.log" 2>&1 || bench_status=$?
+          edition_status=0
+          wait "$edition_pid" || edition_status=$?
+          cat "$RUNNER_TEMP/bench.log"
+          if (( edition_status )); then exit "$edition_status"; fi
+          exit "$bench_status"
       - name: Verify editorial content and generated files
         if: steps.edition-scope.outputs.run_full == 'false'
         run: |
