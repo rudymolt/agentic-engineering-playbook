@@ -6,7 +6,7 @@
   notice, retain manual stage 08 review and require explicit invocation of
   `gstack-ship` on both hosts. Include upstream notices with each copy.
 
-*Why — preservation and compatibility:* Upstream changed shipping command
+*Why — maintenance batch:* Upstream changed shipping command
 ownership and removed the security skill. Its uninstaller can delete local
 edits. The managed journals preserve conflicts and support rollback.
 
