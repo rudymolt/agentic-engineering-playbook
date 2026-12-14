@@ -15,6 +15,9 @@ No open comparisons.
 
 ## Field reports
 
+- [2026-12-14 — Maintainer checks and security review](field-reports/2026-12-14-maintainer-checks.md)
+  — upgrade conflicts, independent review and the limits of timing evidence.
+
 - [2026-11-15 — Conductor workspace metadata](field-reports/2026-11-15-conductor-workspace-metadata.md)
   — optional metadata, bounded startup claims, interview friction and verified
   permission semantics for the test runner.

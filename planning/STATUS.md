@@ -1,14 +1,17 @@
 # Planning status
 
-active_features: 1
+active_features: 0
 
 ## Active features
 
-[Maintainer checks and security review](maintainer-checks/slices.md) — review checkpoint.
-The [scope](maintainer-checks/alignment.md) and [acceptance criteria](maintainer-checks/spec.md)
-cover the current maintenance work.
+None.
 
 ## Completed work
+
+[Maintainer checks and security review](retros/2026-12-14-maintainer-checks.md)
+shipped in two parts, `7685153` and `e4c6fff`. The [archive](../archive/2026-12-14-maintainer-checks/slices.md)
+records the checks. The [timing review](../bench/test-runtime/DELIVERY-REVIEW.md)
+separates the accepted October results from possible future experiments.
 
 The [seven retrospective closeouts](retros/2026-12-12-maintainer-closeouts.md)
 record the published changes, remaining measurements and qualification limits.
@@ -26,14 +29,14 @@ This maintainer checkout intentionally has no root `.playbook-state.yml`.
 The stage-10 closeout state is mirrored here; no consumer runtime state is created.
 
 ```yaml
-last_updated: 2026-12-12T19:19:18Z
+last_updated: 2026-12-14T14:37:09Z
 counters:
-  features_shipped_total: 14
+  features_shipped_total: 15
 last_run:
-  ship: 2026-11-15T19:36:27Z
-  feature_ship: 2026-11-15T19:36:27Z
-  doc_close: 2026-12-12T19:19:18Z
-  retro: 2026-12-12T19:19:18Z
+  ship: 2026-12-14T14:12:46Z
+  feature_ship: 2026-12-14T14:12:46Z
+  doc_close: 2026-12-14T14:37:09Z
+  retro: 2026-12-14T14:37:09Z
 pending_closeouts: []
 ```
 
