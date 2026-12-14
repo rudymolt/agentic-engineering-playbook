@@ -65,7 +65,12 @@ verifier on Linux arm64 (Python 3.12.15, Git 2.47.3). Benchmark tests took
 64.5 s separately. The verifier ran as root and three permission checks ran
 separately without privileges. Do not compare this to hosted parallel jobs.
 
-## Next decision
+## Follow-up
+
+The [controlled comparison and test profiles](CONTROLLED-RESULTS.md) record
+the fixture fix, six schedule measurements and the costliest individual cases.
+
+## Original next decision
 
 First isolate the untagged test fixtures from the checkout's real release
 evidence. Preserve coverage for verified tags. Then compare the simple reorder
