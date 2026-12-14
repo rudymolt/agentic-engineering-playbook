@@ -125,6 +125,14 @@ class BindingTests(ConfigurationFixture):
         self.assertEqual(self.bindings._installed()[key], [source])
         self.assertIn(source, self.bindings.source_failures[key])
 
+    def test_defaults_share_one_scan_but_never_reuse_the_previous_operation(self):
+        with patch.object(self.bindings, "_installed", wraps=self.bindings._installed) as scan:
+            first = self.bindings.defaults()
+            self.assertEqual(scan.call_count, 1)
+            first["jobs"].clear()
+            self.assertEqual(set(self.bindings.defaults()["jobs"]), set(JOBS))
+            self.assertEqual(scan.call_count, 2)
+
     def test_live_inventory_is_fresh_between_reads_and_shared_within_each_read(self):
         with patch.object(self.bindings, "_installed", wraps=self.bindings._installed) as scan:
             first = self.service.read()

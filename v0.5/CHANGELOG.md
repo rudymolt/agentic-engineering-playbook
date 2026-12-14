@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Defer loading the model evidence HTTP client until a fetch. Share one
+  installed skill inventory within each defaults lookup. Prepare preset
+  fixtures from the first read and set Git fixture identities during clone.
+
+*Why — configuration and test speed:* Offline replies loaded networking
+code and standalone defaults scanned once per job. Repeated fixture setup
+also added work to each recovery case. Subsequent operations and publication
+checks still take fresh observations.
+
 - Give bootstrap and public upgrade tests explicit untagged inputs when
   testing unknown release evidence.
 

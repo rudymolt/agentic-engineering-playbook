@@ -505,8 +505,35 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(calls, ["retrieve"])
         self.assertEqual(self.state.read_bytes(), self.original)
 
+    def test_offline_configuration_does_not_load_the_http_client(self):
+        # Import in a fresh interpreter so other tests cannot mask eager loading.
+        code = """
+import runpy
+import sys
+sys.path.insert(0, ".")
+before = set(sys.modules)
+runpy.run_path("configure-playbook.py")
+assert "urllib.request" not in set(sys.modules) - before
+"""
+        result = subprocess.run([sys.executable, "-I", "-c", code],
+                                cwd=Path(__file__).parent, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_live_fetch_uses_bounded_official_transport(self):
+        from model_source_http import OfficialRedirect
+        with patch("model_source_http.build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.url = GUIDANCE
+            response.read.return_value = b"controlled page"
+            self.assertEqual(OfficialSources._fetch(GUIDANCE), "controlled page")
+            self.assertIsInstance(opener.call_args.args[0], OfficialRedirect)
+            response.read.assert_called_once_with(2_000_001)
+            response.url = "https://example.test/"
+            with self.assertRaisesRegex(ValueError, "Nonofficial redirect"):
+                OfficialSources._fetch(GUIDANCE)
+
     def test_redirects_cannot_leave_the_official_host(self):
-        from model_recommendations import OfficialRedirect
+        from model_source_http import OfficialRedirect
         from urllib.request import Request
         from urllib.error import URLError
         for target in ("https://example.test/page", "http://developers.openai.com/page"):
