@@ -44,7 +44,9 @@ class ParallelVerificationTests(unittest.TestCase):
         directory = ROOT / "v0.5/scripts"
         files = test_files(directory)
         self.assertTrue(files)
-        self.assertEqual(files[0], "test_conductor_setup.py")
+        self.assertEqual(files[:4], ("test_conductor_setup.py", "test_skill_publication.py",
+                                     "test_personal_presets.py", "test_playbook_config_roles.py"))
+        self.assertEqual(files[4:], tuple(sorted(files[4:])))
         self.assertEqual(len(files), len(set(files)))
         loader = unittest.TestLoader()
         whole = loader.discover(str(directory), pattern="test_*.py").countTestCases()
