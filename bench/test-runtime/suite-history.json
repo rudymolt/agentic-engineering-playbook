@@ -2299,6 +2299,456 @@
       "queue_seconds": null,
       "overall_workflow_wall_seconds": null,
       "run_url": "https://github.com/rudymolt/agentic-engineering-playbook/actions/runs/37461176026"
+    },
+    {
+      "head_sha": "ef6507749ba7322a71630459c0d27d4534094185",
+      "run_id": 49493900187,
+      "observed_date": "2026-12-15",
+      "evidence_kind": "observed_normal_ci_not_controlled_benchmark",
+      "coverage": "full_edition_and_K4.1",
+      "jobs": {
+        "edition": {
+          "command": "python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery --jobs 3",
+          "checked_out_sha": "100eb8a6a6a8efb02bf7969264ccd3a0a76687b9",
+          "source_log_sha256": "210c926350c3a70bb25157f0c869fbec5bab26cfaad031a8e07b9a24bff87ca2",
+          "python": "3.12.16",
+          "git": "2.56.1",
+          "runner_image": "ubuntu-26.04",
+          "runner_image_version": "20261129.15.1",
+          "runner_hardware": null,
+          "privileged": false,
+          "groups": [
+            {
+              "executions": 9,
+              "test_seconds": 22.95,
+              "module": "test_skill_publication.py"
+            },
+            {
+              "executions": 8,
+              "test_seconds": 29.158,
+              "module": "test_apply_recovery_gitignore.py"
+            },
+            {
+              "executions": 3,
+              "test_seconds": 0.011,
+              "module": "test_audit_upstream_installed.py"
+            },
+            {
+              "executions": 3,
+              "test_seconds": 0.934,
+              "module": "test_blast_radius_skill.py"
+            },
+            {
+              "executions": 18,
+              "test_seconds": 6.849,
+              "module": "test_bootstrap_project.py"
+            },
+            {
+              "executions": 6,
+              "test_seconds": 5.005,
+              "module": "test_bootstrap_seed_routes.py"
+            },
+            {
+              "executions": 5,
+              "test_seconds": 0.016,
+              "module": "test_check_glossary.py"
+            },
+            {
+              "executions": 19,
+              "test_seconds": 0.378,
+              "module": "test_check_links.py"
+            },
+            {
+              "executions": 8,
+              "test_seconds": 0.029,
+              "module": "test_check_release_state.py"
+            },
+            {
+              "executions": 1,
+              "test_seconds": 0.073,
+              "module": "test_ci_python_path.py"
+            },
+            {
+              "executions": 8,
+              "test_seconds": 7.739,
+              "module": "test_config_repair_boundaries.py"
+            },
+            {
+              "executions": 40,
+              "test_seconds": 0.417,
+              "module": "test_convention_checks.py"
+            },
+            {
+              "executions": 37,
+              "test_seconds": 104.501,
+              "module": "test_personal_presets.py"
+            },
+            {
+              "executions": 7,
+              "test_seconds": 0.051,
+              "module": "test_delivery_ci_scope.py"
+            },
+            {
+              "executions": 4,
+              "test_seconds": 0.0,
+              "module": "test_edition_ci_scope.py"
+            },
+            {
+              "executions": 5,
+              "test_seconds": 0.642,
+              "module": "test_generate_status.py"
+            },
+            {
+              "executions": 4,
+              "test_seconds": 0.212,
+              "module": "test_generate_upstream_inventory.py"
+            },
+            {
+              "executions": 11,
+              "test_seconds": 1.911,
+              "module": "test_glossary_migration.py"
+            },
+            {
+              "executions": 34,
+              "test_seconds": 38.742,
+              "module": "test_custom_skill_bindings.py"
+            },
+            {
+              "executions": 15,
+              "test_seconds": 3.986,
+              "module": "test_gstack_package.py"
+            },
+            {
+              "executions": 14,
+              "test_seconds": 14.651,
+              "module": "test_gstack_runtime.py"
+            },
+            {
+              "executions": 6,
+              "test_seconds": 0.187,
+              "module": "test_host_transaction.py"
+            },
+            {
+              "executions": 23,
+              "test_seconds": 35.328,
+              "module": "test_gstack_activation.py"
+            },
+            {
+              "executions": 4,
+              "test_seconds": 11.547,
+              "module": "test_local_skill_setup.py"
+            },
+            {
+              "executions": 16,
+              "test_seconds": 18.504,
+              "module": "test_model_advice_projection.py"
+            },
+            {
+              "executions": 39,
+              "test_seconds": 168.319,
+              "module": "test_conductor_setup.py"
+            },
+            {
+              "executions": 5,
+              "test_seconds": 4.709,
+              "module": "test_model_estimate_projection.py"
+            },
+            {
+              "executions": 14,
+              "test_seconds": 35.926,
+              "module": "test_local_skill_transactions.py"
+            },
+            {
+              "executions": 6,
+              "test_seconds": 16.797,
+              "module": "test_model_claim_status.py"
+            },
+            {
+              "executions": 18,
+              "test_seconds": 4.699,
+              "module": "test_model_refresh.py"
+            },
+            {
+              "executions": 47,
+              "test_seconds": 5.7,
+              "module": "test_model_recommendations.py"
+            },
+            {
+              "executions": 13,
+              "test_seconds": 1.939,
+              "module": "test_model_replacement.py"
+            },
+            {
+              "executions": 3,
+              "test_seconds": 17.285,
+              "module": "test_model_input_boundaries.py"
+            },
+            {
+              "executions": 43,
+              "test_seconds": 70.007,
+              "module": "test_model_reviewed_guidance_boundaries.py"
+            },
+            {
+              "executions": 41,
+              "test_seconds": 67.314,
+              "module": "test_model_reviewed_guidance_declarations.py"
+            },
+            {
+              "executions": 70,
+              "test_seconds": 73.922,
+              "module": "test_model_reviewed_guidance.py"
+            },
+            {
+              "executions": 4,
+              "test_seconds": 0.354,
+              "module": "test_parallel_verification.py"
+            },
+            {
+              "executions": 37,
+              "test_seconds": 2.972,
+              "module": "test_playbook_config.py"
+            },
+            {
+              "executions": 6,
+              "test_seconds": 14.482,
+              "module": "test_model_subtotal_projection.py"
+            },
+            {
+              "executions": 9,
+              "test_seconds": 14.248,
+              "module": "test_playbook_config_directory.py"
+            },
+            {
+              "executions": 27,
+              "test_seconds": 0.006,
+              "module": "test_playbook_state.py"
+            },
+            {
+              "executions": 4,
+              "test_seconds": 20.021,
+              "module": "test_model_task_risk_boundaries.py"
+            },
+            {
+              "executions": 6,
+              "test_seconds": 0.04,
+              "module": "test_public_compute_status.py"
+            },
+            {
+              "executions": 13,
+              "test_seconds": 0.131,
+              "module": "test_public_content.py"
+            },
+            {
+              "executions": 9,
+              "test_seconds": 8.413,
+              "module": "test_public_upgrade_transition.py"
+            },
+            {
+              "executions": 5,
+              "test_seconds": 0.175,
+              "module": "test_release_provenance.py"
+            },
+            {
+              "executions": 7,
+              "test_seconds": 5.645,
+              "module": "test_rename_upstream_skill.py"
+            },
+            {
+              "executions": 3,
+              "test_seconds": 0.897,
+              "module": "test_retire_upstream_skill.py"
+            },
+            {
+              "executions": 2,
+              "test_seconds": 0.574,
+              "module": "test_retro_skills.py"
+            },
+            {
+              "executions": 11,
+              "test_seconds": 22.508,
+              "module": "test_skill_adoption.py"
+            },
+            {
+              "executions": 25,
+              "test_seconds": 5.744,
+              "module": "test_skill_bindings.py"
+            },
+            {
+              "executions": 11,
+              "test_seconds": 0.012,
+              "module": "test_skill_metadata.py"
+            },
+            {
+              "executions": 36,
+              "test_seconds": 57.643,
+              "module": "test_provision_skills.py"
+            },
+            {
+              "executions": 13,
+              "test_seconds": 0.027,
+              "module": "test_template_base.py"
+            },
+            {
+              "executions": 14,
+              "test_seconds": 0.011,
+              "module": "test_upstream_compatibility.py"
+            },
+            {
+              "executions": 7,
+              "test_seconds": 0.005,
+              "module": "test_upstream_drift.py"
+            },
+            {
+              "executions": 14,
+              "test_seconds": 0.019,
+              "module": "test_upstream_registry.py"
+            },
+            {
+              "executions": 10,
+              "test_seconds": 14.535,
+              "module": "test_source_recovery.py"
+            },
+            {
+              "executions": 13,
+              "test_seconds": 7.289,
+              "module": "test_verification_harness_fixture.py"
+            },
+            {
+              "executions": 3,
+              "test_seconds": 0.011,
+              "module": "test_why_how_skills.py"
+            },
+            {
+              "executions": 22,
+              "test_seconds": 7.889,
+              "module": "test_verification_harness_maintenance_fixture.py"
+            },
+            {
+              "executions": 27,
+              "test_seconds": 97.448,
+              "module": "test_playbook_config_roles.py"
+            }
+          ],
+          "executions": 945,
+          "test_seconds": 1051.537,
+          "verification_log_span_seconds": 374.477299,
+          "first_log_at": "2026-12-15T08:05:12.3865614Z",
+          "last_log_at": "2026-12-15T08:12:39.2616763Z",
+          "job_log_span_seconds": 446.875115,
+          "successful": true,
+          "skipped_executions": 0,
+          "concurrent_workers": 3,
+          "duration_semantics": "summed_unittest_durations_overlap",
+          "suite_manifest_sha256": "df573844f53ee8cc9e65d3b1db0233ba2c7cefc7e041f1d081044d4be85d4d61",
+          "job_id": 152366992484
+        },
+        "delivery": {
+          "command": "sudo env \"PATH=$pythonLocation/bin:$PATH\" \"$pythonLocation/bin/python3\" v0.5/delivery/scripts/verify.py --set K4.1 --jobs 3",
+          "checked_out_sha": "100eb8a6a6a8efb02bf7969264ccd3a0a76687b9",
+          "source_log_sha256": "b31097228dd0c85e78592ac95c53959723acbf6d8e6d24afe8635627564c335c",
+          "python": "3.12.16",
+          "git": "2.56.1",
+          "runner_image": "ubuntu-26.04",
+          "runner_image_version": "20261129.15.1",
+          "runner_hardware": null,
+          "privileged": true,
+          "groups": [
+            {
+              "executions": 78,
+              "test_seconds": 0.546,
+              "module": "test_core.py"
+            },
+            {
+              "executions": 11,
+              "test_seconds": 1.666,
+              "module": "test_checker_monitor.py"
+            },
+            {
+              "executions": 55,
+              "test_seconds": 0.183,
+              "module": "test_continuation.py"
+            },
+            {
+              "executions": 19,
+              "test_seconds": 1.066,
+              "module": "test_interim.py"
+            },
+            {
+              "executions": 80,
+              "test_seconds": 5.302,
+              "module": "test_cloud.py"
+            },
+            {
+              "executions": 8,
+              "test_seconds": 9.215,
+              "module": "test_pack_lifecycle.py"
+            },
+            {
+              "executions": 33,
+              "test_seconds": 31.078,
+              "module": "test_interim_repair.py"
+            },
+            {
+              "executions": 19,
+              "test_seconds": 8.48,
+              "module": "test_interim_stack.py"
+            },
+            {
+              "executions": 15,
+              "test_seconds": 5.905,
+              "module": "test_interim_watchdog.py"
+            },
+            {
+              "executions": 93,
+              "test_seconds": 34.677,
+              "module": "test_interim_monitor.py"
+            },
+            {
+              "executions": 18,
+              "test_seconds": 0.81,
+              "module": "test_interim_conductor_host.py"
+            },
+            {
+              "executions": 19,
+              "test_seconds": 24.272,
+              "module": "test_interim_host_continuation.py"
+            },
+            {
+              "executions": 26,
+              "test_seconds": 131.514,
+              "module": "test_interim_coordinator.py"
+            },
+            {
+              "executions": 45,
+              "test_seconds": 27.708,
+              "module": "test_interim_advance.py"
+            },
+            {
+              "executions": 29,
+              "test_seconds": 256.063,
+              "module": "test_interim_recovery.py"
+            }
+          ],
+          "executions": 548,
+          "test_seconds": 538.485,
+          "verification_log_span_seconds": 265.859721,
+          "first_log_at": "2026-12-15T08:05:12.2000668Z",
+          "last_log_at": "2026-12-15T08:09:40.2957286Z",
+          "job_log_span_seconds": 268.095662,
+          "successful": true,
+          "skipped_executions": 0,
+          "concurrent_workers": 3,
+          "duration_semantics": "summed_unittest_durations_overlap",
+          "suite_manifest_sha256": "df573844f53ee8cc9e65d3b1db0233ba2c7cefc7e041f1d081044d4be85d4d61",
+          "job_id": 152366992771
+        }
+      },
+      "executions": 1493,
+      "summed_test_seconds": 1590.022,
+      "parallel_jobs_log_span_seconds": 447.06161,
+      "queue_seconds": null,
+      "overall_workflow_wall_seconds": null,
+      "run_url": "https://github.com/rudymolt/agentic-engineering-playbook/actions/runs/49493900187"
     }
   ],
   "supplemental_evidence": [
