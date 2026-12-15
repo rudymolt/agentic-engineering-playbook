@@ -3581,6 +3581,38 @@
         "summed_test_percent_increase": 8.019191902999756,
         "causal_attribution": false
       }
+    },
+    {
+      "source": "GitHub Actions REST run and job metadata verified against successful final feature checks",
+      "run_id": 49493900187,
+      "head_sha": "ef6507749ba7322a71630459c0d27d4534094185",
+      "created_at": "2026-12-15T08:05:08Z",
+      "jobs": {
+        "edition": {
+          "job_id": 152366992484,
+          "started_at": "2026-12-15T08:05:11Z",
+          "completed_at": "2026-12-15T08:12:40Z",
+          "elapsed_seconds": 449,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "conclusion": "success"
+        },
+        "delivery": {
+          "job_id": 152366992771,
+          "started_at": "2026-12-15T08:05:11Z",
+          "completed_at": "2026-12-15T08:09:41Z",
+          "elapsed_seconds": 270,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "conclusion": "success"
+        }
+      },
+      "job_gate_span_seconds": 449,
+      "creation_to_last_required_result_seconds": 452,
+      "setup_compatibility_seconds": 12,
+      "selection": "Final combined feature review with full setup coverage. Child review and main push excluded as duplicate trees."
     }
   ]
 }
