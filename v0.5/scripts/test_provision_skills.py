@@ -412,7 +412,10 @@ runpy.run_path(cli, run_name='__main__')
                 if kind.endswith('denied'):
                     denied.chmod(0)
                     try:
-                        denied.open('rb') if kind == 'entry-denied' else list(denied.iterdir())
+                        if kind == 'entry-denied':
+                            denied.read_bytes()
+                        else:
+                            list(denied.iterdir())
                     except PermissionError:
                         pass
                     else:
