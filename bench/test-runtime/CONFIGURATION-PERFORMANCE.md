@@ -105,3 +105,6 @@ counts changed, down two per clone. Both runs made 4,192 pushes and
 1,356 fetches. Removing 1,102 small setup calls leaves publication and
 reload work intact. The isolated clone savings are small compared with
 the variation in the full matrices.
+
+See the [follow-up profiles and hosted observations](VERIFICATION-FOLLOWUP.md)
+for the remaining work and the baseline collection method.

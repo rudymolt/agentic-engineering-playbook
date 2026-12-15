@@ -506,18 +506,36 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(self.state.read_bytes(), self.original)
 
     def test_offline_configuration_does_not_load_the_http_client(self):
-        # Import in a fresh interpreter so other tests cannot mask eager loading.
+        # Exercise main() as well as imports, with a fresh interpreter per turn.
         code = """
 import runpy
 import sys
 sys.path.insert(0, ".")
+sys.argv = sys.argv[1:]
 before = set(sys.modules)
-runpy.run_path("configure-playbook.py")
-assert "urllib.request" not in set(sys.modules) - before
+try:
+    runpy.run_path(sys.argv[0], run_name="__main__")
+finally:
+    assert "urllib.request" not in set(sys.modules) - before
 """
-        result = subprocess.run([sys.executable, "-I", "-c", code],
-                                cwd=Path(__file__).parent, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        adapter = ("import json,sys; r=json.load(sys.stdin); "
+                   "json.dump(dict(request_id=r['request_id'],checked_at=r['started_at'],"
+                   "revision='controlled',authority='host-reported-selection',routes="
+                   + repr(self.routes) + "),sys.stdout)")
+        command = [sys.executable, "-I", "-c", code, "configure-playbook.py",
+                   "--project", str(self.project), "--now", NOW,
+                   "--discovery-command", json.dumps([sys.executable, "-c", adapter])]
+
+        def run(action, request):
+            result = subprocess.run(command + [action], cwd=Path(__file__).parent,
+                                    input=json.dumps(request), capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+        draft = run("read", {})
+        explained = run("reply", {"proposal": draft, "reply": "Explain Build"})
+        self.assertEqual(explained["after"], draft["after"])
+        run("resolve", {"role": "implementation"})
 
     def test_live_fetch_uses_bounded_official_transport(self):
         from model_source_http import OfficialRedirect

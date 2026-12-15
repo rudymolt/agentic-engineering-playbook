@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c3eea7452c52e8ed6a678df179369fa5ed975687e9aa6d4dbacb137fca2740b2",
-      "size": 87966
+      "sha256": "4ffc6fd944e2aacc1ecde01d11bb7eb38ae494e95abf752cc995381f342ec8cb",
+      "size": 88385
     },
     {
       "path": "MAINTENANCE.md",
@@ -1773,8 +1773,8 @@
     },
     {
       "path": "scripts/test_model_recommendations.py",
-      "sha256": "b2d757ae2efd4f06e9f282b5c8eec2c2d85a90a13108c4d8573fa67d59d06ea4",
-      "size": 56996
+      "sha256": "ec7ce619b4b2df50290b6b5e1164cc39e5f80e18f256a42a6193ff6ae62790f4",
+      "size": 57907
     },
     {
       "path": "scripts/test_model_refresh.py",
@@ -1843,8 +1843,8 @@
     },
     {
       "path": "scripts/test_provision_skills.py",
-      "sha256": "f390accc6f87b26bf35b51f8f535248cc5e485b4911517df8e692d3a8d9b0a34",
-      "size": 83609
+      "sha256": "0a4058b5ffe8840f55d74e5f1e7854c16d3bb5039ceb4f02c09f7aaef6309d33",
+      "size": 83693
     },
     {
       "path": "scripts/test_public_compute_status.py",

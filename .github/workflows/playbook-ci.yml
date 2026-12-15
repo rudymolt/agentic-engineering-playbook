@@ -56,6 +56,29 @@ jobs:
               echo "reason=main push or manual run"
             } >> "$GITHUB_OUTPUT"
           fi
+      - name: Provide Python 3.9 and zsh for setup compatibility tests
+        if: steps.edition-scope.outputs.run_full == 'true'
+        shell: bash
+        run: |
+          # Expose only python3.9. The verifier and its workers must stay on 3.12.
+          tools=$(mktemp -d "$RUNNER_TEMP/setup-compat.XXXXXXXX")
+          cd "$tools"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/astral-sh/python-build-standalone/releases/download/20251031/cpython-3.9.25%2B20251031-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz \
+            --output python39.tar.gz
+          echo "fe04e8b27bd69ca2144fc542428f8b9b5287b6a2e45516a4acfe2c2bc3102773  python39.tar.gz" | sha256sum --check
+          tar -xzf python39.tar.gz
+          mkdir bin
+          ln -s "$tools/python/bin/python3.9" bin/python3.9
+          if ! command -v zsh >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends zsh
+          fi
+          zsh --version
+          export PATH="$tools/bin:$PATH"
+          python3.9 -c 'import sys; assert sys.version_info[:2] == (3, 9)'
+          python3 -c 'import sys; assert sys.version_info[:2] == (3, 12)'
+          echo "$tools/bin" >> "$GITHUB_PATH"
       - name: Verify public edition and content boundary
         if: steps.edition-scope.outputs.run_full == 'true'
         run: python3 v0.5/scripts/verify-playbook.py --skip-drift --skip-delivery --jobs 3
