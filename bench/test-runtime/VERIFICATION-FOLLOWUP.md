@@ -57,10 +57,33 @@ where to investigate. Keep them out of acceptance timings.
   for less than 1% even before the change. In the 297 owned-inventory
   faults, median clone time rose from 33 to 90 ms between the first and
   last quarters on A and from 29 to 68 ms on B. Other operations also
-  slowed. Compare fixed and growing histories under matched load before
-  attributing this to repository growth. Keep independent transport
+  slowed. The paired check below isolates clone cost. Keep transport
   clones, complete history, real publication and all faults. Retain the
   [existing repack policy](CHECKPOINT-PERFORMANCE.md).
+
+### Cloning fixed and growing histories
+
+On `9ff657b`, wrap `RecoveryBoundaryTests.reload` for
+`test_owned_inventory_malformed_matrix`. Immediately before the first
+reload, copy the quiescent disposable bare remote once. Before every
+reload, time two extra `git clone --no-local` calls using the same
+identity settings, one from that fixed copy and one from the live
+fixture. Alternate order each time, remove each extra clone outside the
+timer and run the original reload unchanged. All 297 faults passed.
+
+| Faults | Fixed median (ms) | Growing median (ms) | Median paired difference (ms) |
+| --- | ---: | ---: | ---: |
+| 1–74 | 18.83 | 34.87 | 11.96 |
+| 75–148 | 19.56 | 43.55 | 23.84 |
+| 149–222 | 20.52 | 49.93 | 30.01 |
+| 223–297 | 22.04 | 62.91 | 41.58 |
+
+The fixed copy had 17 commits. The live remote grew from 17 to 2,554
+and was slower in 292 pairs. This implicates the evolving repository.
+History depth, object packing and cache state changed together. A
+concurrent verifier also shared the host. This diagnostic does not
+predict the time saved by any particular change. Test smaller groups
+only if each preserves the required history and cross-fault assertions.
 
 ## Baseline after coverage restoration
 
