@@ -510,10 +510,14 @@ class PersonalPresetTests(unittest.TestCase):
         store, source, proof, identity = self.reusable_skill_fixture()
         service = Configuration(self.projects[0], self.discover, lambda: "2026-10-01T12:00:00Z",
                                 preferences_dir=self.local, bindings=JobBindings(self.projects[0], custom_dir=store))
+        # Reuse only the initial fixture values. The public conversation below
+        # reads the newly written project and preferences independently.
+        initial = service.read()
+        self.assertFalse(initial["skills_adopted"])
         # Keep an older unresolved preset inert, including during presentation edits.
         existing = {"schema_version": 1, "presentation": "guided", "presets": {"Older": {
-            "schema_version": 1, "adopted": True, "models": service.read()["after"],
-            "skills": JobBindings(self.projects[0]).defaults()}}}
+            "schema_version": 1, "adopted": True, "models": initial["after"],
+            "skills": deepcopy(initial["skill_after"])}}}
         existing["presets"]["Older"]["skills"]["jobs"]["specification"] = [
             {"source_id": "custom:missing-spec", "source_sha256": "a" * 64, "contract_sha256": "b" * 64}]
         if replace:
@@ -527,7 +531,7 @@ class PersonalPresetTests(unittest.TestCase):
         personal_path.write_text(json.dumps(existing))
         # An adopted project and extra historical record must survive local saves.
         config = {"schema_version": 1, "adopted": True,
-                  "models": self.draft(service)["after"] if paired else service.read()["after"]}
+                  "models": self.draft(service)["after"] if paired else initial["after"]}
         service.path.write_bytes(encoded(config))
         history = self.projects[0] / "history.json"
         history.write_text('{"approved_binding":"retained"}\n')

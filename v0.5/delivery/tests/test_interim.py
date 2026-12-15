@@ -236,11 +236,10 @@ class InterimCheckpointFixture(unittest.TestCase):
             self.remote_maintenance.before_clone()
         path = self.root / name
         try:
-            self.git("clone", "-q", "--no-local", str(self.remote), str(path), cwd=self.root)
+            self.git("clone", "-q", "--no-local", "--config", "user.name=Interim Test",
+                     "--config", "user.email=interim@example.invalid", str(self.remote), str(path), cwd=self.root)
         except subprocess.CalledProcessError as exc:
             raise AssertionError(f"Git fixture clone failed: {exc.stderr.strip()}") from exc
-        self.git("config", "user.name", "Interim Test", cwd=path)
-        self.git("config", "user.email", "interim@example.invalid", cwd=path)
         return path
 
     def store(self, repository: Path) -> InterimCheckpointStore:

@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Run the Python 3.9 and zsh compatibility cases in full edition CI. Check
+  offline HTTP imports through CLI read, reply and resolve. Close the
+  permission probe even when the process can bypass file restrictions.
+
+*Why — verification coverage:* Three setup checks were skipped on the
+  hosted image. Import-only checks missed work inside the CLI entry point,
+  and privileged test runs reported an unclosed file.
+
+- Defer loading the model evidence HTTP client until a fetch. Share one
+  installed skill inventory within each defaults lookup. Prepare preset
+  fixtures from the first read and set Git fixture identities during clone.
+
+*Why — configuration and test speed:* Offline replies loaded networking
+code and standalone defaults scanned once per job. Repeated fixture setup
+also added work to each recovery case. Subsequent operations and publication
+checks still take fresh observations.
+
+- Give bootstrap and public upgrade tests explicit untagged inputs when
+  testing unknown release evidence.
+
+*Why — test reliability:* A clean published checkout supplied real tag evidence
+to fixtures that expected empty release fields. The fixtures now exercise
+the same cases on development branches and release tags.
+
 ## V0.5.10 — 2026-12-14
 
 This release protects project settings during upgrades, checks Cloud QA targets before changing data and makes security review independent of external skills.

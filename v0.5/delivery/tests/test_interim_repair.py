@@ -8,6 +8,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 PACK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACK / "src"))
@@ -262,12 +263,11 @@ class RepairPolicyTests(unittest.TestCase):
             self.remote_maintenance.before_clone()
         path = self.root / name
         try:
-            self.git("clone", "-q", "--no-local", str(self.remote), str(path), cwd=self.root)
+            self.git("clone", "-q", "--no-local", "--config", "user.name=Interim Repair Test",
+                     "--config", "user.email=repair@example.invalid", str(self.remote), str(path), cwd=self.root)
         except subprocess.CalledProcessError as exc:
             stderr = "".join(char for char in (exc.stderr or "").strip() if char.isprintable() or char == "\n")
             raise AssertionError(f"Git fixture clone failed: {stderr or '<empty stderr>'}") from exc
-        self.git("config", "user.name", "Interim Repair Test", cwd=path)
-        self.git("config", "user.email", "repair@example.invalid", cwd=path)
         return path
 
     def approval(self) -> dict:
@@ -791,7 +791,10 @@ class CloneTransportTests(unittest.TestCase):
                 fixture.tearDown()
 
     def test_both_fixture_helpers_reload_exact_checkpoint_without_copying_source_objects(self):
-        for fixture_type in (interim_tests.InterimCheckpointTests, RepairPolicyTests):
+        for fixture_type, name, email in (
+            (interim_tests.InterimCheckpointTests, "Interim Test", "interim@example.invalid"),
+            (RepairPolicyTests, "Interim Repair Test", "repair@example.invalid"),
+        ):
             with self.subTest(helper=fixture_type.__name__):
                 fixture = fixture_type("run")
                 fixture.setUp()
@@ -804,7 +807,11 @@ class CloneTransportTests(unittest.TestCase):
                     with self.assertRaises(subprocess.CalledProcessError) as local:
                         fixture.git("clone", "-q", str(fixture.remote), str(fixture.root / "local-copy"), cwd=fixture.root)
                     self.assertIn("symlink", local.exception.stderr)
-                    clone = fixture.clone("clean-reload")
+                    with patch.object(fixture, "git", wraps=fixture.git) as git:
+                        clone = fixture.clone("clean-reload")
+                    self.assertEqual(git.call_count, 1)
+                    for key, expected in (("user.name", name), ("user.email", email)):
+                        self.assertEqual(fixture.git("config", "--local", "--get", key, cwd=clone).stdout.strip(), expected)
                     self.assertNotEqual(clone / ".git", fixture.first / ".git")
                     reloaded = fixture.store(clone).reload(approved)
                     self.assertEqual(reloaded.commit_sha, published.commit_sha)

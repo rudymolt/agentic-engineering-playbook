@@ -266,8 +266,9 @@ class JobBindings:
                 "label": label, "form": form, "invocation": invocation, "provenance": provenance}
 
     def defaults(self):
-        return {"contract_version": VERSION, "jobs": {
-            job: [self.options(job)[0]["binding"]] for job in JOBS}}
+        with self.inventory_scope():
+            return {"contract_version": VERSION, "jobs": {
+                job: [self.options(job)[0]["binding"]] for job in JOBS}}
 
     @contextmanager
     def inventory_scope(self):

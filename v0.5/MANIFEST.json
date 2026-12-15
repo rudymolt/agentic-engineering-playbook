@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "61f3762122e455aa35ae8b2fb09c80d23c4d3932e2c6a0a829fea8132fb0559c",
-      "size": 87158
+      "sha256": "4ffc6fd944e2aacc1ecde01d11bb7eb38ae494e95abf752cc995381f342ec8cb",
+      "size": 88385
     },
     {
       "path": "MAINTENANCE.md",
@@ -528,7 +528,7 @@
     },
     {
       "path": "delivery/MANIFEST.yml",
-      "sha256": "d6d21faf45b2161527c101cccb7f9239dd78e2d1050005d9a9b5b363e99e8c33",
+      "sha256": "ed1a5f0614e3964013e04068c91bc86adc2bf7a120f85577d2dae587c3f42071",
       "size": 37316
     },
     {
@@ -1288,8 +1288,8 @@
     },
     {
       "path": "delivery/tests/test_interim.py",
-      "sha256": "38338e8ec8f6575bc2829bdd6fe9b928ea464ed6a95658365f7697b57dbc041d",
-      "size": 20479
+      "sha256": "a5bd670bb33ad9f723628f98469454946d5a6b07e876e92ad43066df62f1a7a2",
+      "size": 20444
     },
     {
       "path": "delivery/tests/test_interim_advance.py",
@@ -1323,8 +1323,8 @@
     },
     {
       "path": "delivery/tests/test_interim_repair.py",
-      "sha256": "6eec579f1963e9a783297c81aaf1c96026184656faf3210e756d0ed9c4be47d0",
-      "size": 59279
+      "sha256": "3095929ace8eacd7aac450d0327d8c88a890f6fc55e3e9428de4951ae74f711e",
+      "size": 59773
     },
     {
       "path": "delivery/tests/test_interim_stack.py",
@@ -1538,8 +1538,13 @@
     },
     {
       "path": "scripts/model_recommendations.py",
-      "sha256": "430e4194bed0868950ea599ed6b0bdd5fbd71521a72a2a419ecf4488bb6eb84e",
-      "size": 80926
+      "sha256": "bdfa72be0476fbd9b29006630caff43ba8f484c59e8fda5dd3bb691128a8b0e4",
+      "size": 79582
+    },
+    {
+      "path": "scripts/model_source_http.py",
+      "sha256": "af969e90c1f68581dce5fc6e384a4b45b989fea76cda137e85760cb6ef132e2c",
+      "size": 1611
     },
     {
       "path": "scripts/parallel_verification.py",
@@ -1618,8 +1623,8 @@
     },
     {
       "path": "scripts/skill_bindings.py",
-      "sha256": "aa0f93f690eaf9be8fc945428f8c741cb34de8f181a78ae28905c3595eeef317",
-      "size": 36133
+      "sha256": "6b55ddbfa777b6bfb3007185ae2ca19fa04ed4a52dd9a44bc75f01249b08b6f5",
+      "size": 36178
     },
     {
       "path": "scripts/template_base.py",
@@ -1643,8 +1648,8 @@
     },
     {
       "path": "scripts/test_bootstrap_project.py",
-      "sha256": "4bf7ae9a526b0259ac91c3deb9f63a83c28f8233d70fb66ce80812592f091ae9",
-      "size": 26969
+      "sha256": "17f2d6ed9deb128ec9a5ba4b4468ac417b5d7c79e2bb9c50c1a1534292398f56",
+      "size": 27077
     },
     {
       "path": "scripts/test_bootstrap_seed_routes.py",
@@ -1768,8 +1773,8 @@
     },
     {
       "path": "scripts/test_model_recommendations.py",
-      "sha256": "447f841a2a3b625d51dd98245cc868998be44115ff776967b599951c40892175",
-      "size": 55669
+      "sha256": "ec7ce619b4b2df50290b6b5e1164cc39e5f80e18f256a42a6193ff6ae62790f4",
+      "size": 57907
     },
     {
       "path": "scripts/test_model_refresh.py",
@@ -1813,8 +1818,8 @@
     },
     {
       "path": "scripts/test_personal_presets.py",
-      "sha256": "af5d76408a789324d9ee08c1f6eeb70d778c81e1624d778debabfcaecfabe45d",
-      "size": 67748
+      "sha256": "0fffe48bda5a0d0811289b567a523ba76301bf4ac006698187995d4771b1294c",
+      "size": 67963
     },
     {
       "path": "scripts/test_playbook_config.py",
@@ -1838,8 +1843,8 @@
     },
     {
       "path": "scripts/test_provision_skills.py",
-      "sha256": "f390accc6f87b26bf35b51f8f535248cc5e485b4911517df8e692d3a8d9b0a34",
-      "size": 83609
+      "sha256": "0a4058b5ffe8840f55d74e5f1e7854c16d3bb5039ceb4f02c09f7aaef6309d33",
+      "size": 83693
     },
     {
       "path": "scripts/test_public_compute_status.py",
@@ -1853,8 +1858,8 @@
     },
     {
       "path": "scripts/test_public_upgrade_transition.py",
-      "sha256": "a40b62396569041610a8db7a629fd0ad3d9000ceed23f5f2e9724889865a3843",
-      "size": 15697
+      "sha256": "ba000d4337cac89e90d9735b2b0712266340f6005a54e5f700b49fc6b0403a4a",
+      "size": 16633
     },
     {
       "path": "scripts/test_release_provenance.py",
@@ -1883,8 +1888,8 @@
     },
     {
       "path": "scripts/test_skill_bindings.py",
-      "sha256": "7602836ee91957cd5ff51923d84592b42dd968933c3ef83cfd91313829ad6b9e",
-      "size": 30923
+      "sha256": "7fca35412d62c99033b90559c14234541a9330d0a0a564bcf3009b65de26094e",
+      "size": 31359
     },
     {
       "path": "scripts/test_skill_metadata.py",

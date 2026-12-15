@@ -25,6 +25,7 @@ upgrade_spec.loader.exec_module(upgrade_project)
 
 
 class BootstrapProjectTest(unittest.TestCase):
+    @patch.object(bootstrap_project.release_provenance, "verified_release_evidence", new=lambda root: None)
     def test_full_non_ui_project_is_bootstrapped_and_second_run_is_a_noop(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "new-project"
