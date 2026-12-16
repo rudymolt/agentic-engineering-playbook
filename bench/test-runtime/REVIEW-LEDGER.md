@@ -1,6 +1,30 @@
 # Delivery test runtime review ledger
 
 
+## Full coverage baseline · 15 December 2026
+
+Use one final successful review head per feature. Record timestamps from
+GitHub run and job metadata. Wait includes start delays and ends at the
+later required completion. Job durations include setup. The
+[generated totals](TOTAL-RUNTIME.md) report overlapping test durations
+and log spans separately. Their historical percentage differences do
+not measure changes in wait time.
+
+| Feature head | Run ID | Start delays (edition / delivery) | Setup compatibility | Edition | Delivery | Last job | Wait |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `ef65077` | 49493900187 | 3 s / 3 s | 12 s | 449 s | 270 s | Edition | 452 s |
+
+The [inventory](manifests/ef6507749ba7322a71630459c0d27d4534094185.json)
+covers 945 edition tests, 548 delivery tests and 93 separate benchmark
+tests, all passing without skips. The runners used Ubuntu image
+`20261129.15.1`, four x86-64 CPUs, Python 3.12.16, Git 2.56.1 and three
+workers per verifier. The compatibility step is part of edition time.
+
+The stacked review (`49457175537`, 404 s) and main push
+(`49602415093`, 498 s) tested the same files. Keep them as context only.
+This is one observation. Collect at least two more distinct comparable
+features before [reviewing targets](VERIFICATION-FOLLOWUP.md#baseline-after-coverage-restoration).
+
 ## Integration correction — 2026-10-03
 
 This is integration of the existing October 3 batch, **not a new optimization**.

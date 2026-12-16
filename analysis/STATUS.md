@@ -15,6 +15,9 @@ No open comparisons.
 
 ## Field reports
 
+- [2026-12-15 — CI verification](field-reports/2026-12-15-ci-verification.md)
+  — tagged checkout failures, missing coverage and stacked merge checks.
+
 - [2026-12-14 — Maintainer checks and security review](field-reports/2026-12-14-maintainer-checks.md)
   — upgrade conflicts, independent review and the limits of timing evidence.
 

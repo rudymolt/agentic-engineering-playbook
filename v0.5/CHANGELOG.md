@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Record one comparable CI observation per completed maintainer feature
+  and link the collection procedure from the repository instructions.
+
+*Why — performance targets:* Repeated runs of the same changes had different
+wait times. Counting a stacked branch and its parent separately would give
+one feature extra weight.
+
 - Run the Python 3.9 and zsh compatibility cases in full edition CI. Check
   offline HTTP imports through CLI read, reply and resolve. Close the
   permission probe even when the process can bypass file restrictions.

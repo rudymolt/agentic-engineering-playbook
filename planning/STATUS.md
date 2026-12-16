@@ -8,6 +8,11 @@ None.
 
 ## Completed work
 
+[CI performance and verification coverage](retros/2026-12-15-ci-verification.md)
+shipped in `1632c48`. The [timing ledger](../bench/test-runtime/REVIEW-LEDGER.md)
+tracks the baseline. The [investigation](../bench/test-runtime/VERIFICATION-FOLLOWUP.md)
+records the remaining experiments and their limits.
+
 [Maintainer checks and security review](retros/2026-12-14-maintainer-checks.md)
 shipped in two parts, `7685153` and `e4c6fff`. The [archive](../archive/2026-12-14-maintainer-checks/slices.md)
 records the checks. The [timing review](../bench/test-runtime/DELIVERY-REVIEW.md)
@@ -29,14 +34,14 @@ This maintainer checkout intentionally has no root `.playbook-state.yml`.
 The stage-10 closeout state is mirrored here; no consumer runtime state is created.
 
 ```yaml
-last_updated: 2026-12-14T14:37:09Z
+last_updated: 2026-12-15T18:20:30Z
 counters:
-  features_shipped_total: 15
+  features_shipped_total: 16
 last_run:
-  ship: 2026-12-14T14:12:46Z
-  feature_ship: 2026-12-14T14:12:46Z
-  doc_close: 2026-12-14T14:37:09Z
-  retro: 2026-12-14T14:37:09Z
+  ship: 2026-12-15T17:26:45Z
+  feature_ship: 2026-12-15T17:26:45Z
+  doc_close: 2026-12-15T18:20:30Z
+  retro: 2026-12-15T18:20:30Z
 pending_closeouts: []
 ```
 

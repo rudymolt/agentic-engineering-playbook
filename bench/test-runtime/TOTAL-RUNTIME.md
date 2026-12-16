@@ -32,6 +32,7 @@ Comparison baseline: `parallel_unittest:3+3` (separate from serial durations).
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-10-03 / `a89fd242ae2e` | 1153 | 2218.484 s | — | — | 561.266 s | [run 37138186128](https://github.com/rudymolt/agentic-engineering-playbook/actions/runs/37138186128) |
 | 2026-10-06 / `825a92ace5f6` | 1177 | 2371.400 s | -152.916 s (-6.89%) | -152.916 s (-6.89%) | 637.159 s | [run 37461176026](https://github.com/rudymolt/agentic-engineering-playbook/actions/runs/37461176026) |
+| 2026-12-15 / `ef6507749ba7` | 1493 | 1590.022 s | +781.378 s (+32.95%) | +628.462 s (+28.33%) | 447.062 s | [run 49493900187](https://github.com/rudymolt/agentic-engineering-playbook/actions/runs/49493900187) |
 
 Execution-count changes remain part of the observed totals. No duration is
 subtracted for suite growth; per-test averages do not establish equivalence.
