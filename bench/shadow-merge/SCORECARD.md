@@ -12,7 +12,7 @@ recommendation still counts. Investigate why the reviewer missed a deleted
 assertion and replay that case before requesting a restart.
 
 Seven eligible changes are too few to infer improvement. We saw one
-unnecessary referral, one change without an assessment and one positive
+unnecessary referral, one missed review, one cancellation and one positive
 recommendation still awaiting follow-up. One routine merge click might
 have been avoidable on A. We automated no clicks. Time saved is unknown.
 
@@ -20,7 +20,7 @@ have been avoidable on A. We automated no clicks. Time saved is unknown.
 
 Use the same project and change types across three complete weeks and the
 trial. Intake began 23 November. This report covers intake through 30
-November at 00:00 UTC, with outcomes checked on 8 December at 00:00 UTC.
+November at 00:00 UTC, with outcomes checked on 6 December at 00:00 UTC.
 Use distinct changes instead of slices here. The ordinary eval row stays
 separate. Historical weeks have no shadow reviewer.
 
@@ -68,8 +68,8 @@ only. A dash means inapplicable, and ? means unavailable.
   for A and B2. On C, the reviewer confirmed a spelling correction had
   been mistaken for an instruction change. F needed a post-merge correction
   within seven days. Its missing review cannot be graded as a miss. The
-  owner handoff time for F was never recorded. H merged on 3 December
-  and remains open for follow-up until 10 December at the same time.
+  owner handoff time for F was never recorded. H started on 29 November
+  at 12:00 UTC and merged at 17:00. Follow-up ends on 6 December at 17:00.
   A missing review triggers investigation of coverage even if delivery succeeded.
 
 ### Why B counts once

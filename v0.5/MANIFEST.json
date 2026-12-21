@@ -83,8 +83,8 @@
     },
     {
       "path": "10-process/12-retro-and-learn.md",
-      "sha256": "b9f59b608633e0e10d32f2522e853ca152b35c6e881fc26b6d74649280535e0f",
-      "size": 13623
+      "sha256": "5bca930a992f338ab65adf36a586b6d4786456d4b8480786bd04d7aac59c692f",
+      "size": 13800
     },
     {
       "path": "10-process/README.md",
@@ -2258,8 +2258,8 @@
     },
     {
       "path": "templates/retro-template.md",
-      "sha256": "c721fbed797066b38f6094d1761d0eec2e2ac29a8ba1326dc1cfc7b994008c84",
-      "size": 5982
+      "sha256": "9ba4cb4b0840a389145c585333d996787e0e12fe69b8c5d541cd8dcf11d07f24",
+      "size": 6084
     },
     {
       "path": "templates/ui-kitchen-sink.html",

@@ -66,8 +66,9 @@ Definitions: rework happens after a slice passed stage 08/09; time-to-merge runs
 
 ### Shadow merge scorecard
 
-Omit unless participating in an approved trial. Keep private. Use the
-stage 12 record and mark gaps `unavailable — {reason}`.
+Remove this section from every shared retro. For an approved trial only,
+copy this blank section to the project's private trial record outside the
+repository. Fill it there using stage 12 and mark gaps `unavailable — {reason}`.
 
 **Owner summary** — {pause / continue observing / inconclusive and why}.
 {Most important miss, uncertainty and next action.}

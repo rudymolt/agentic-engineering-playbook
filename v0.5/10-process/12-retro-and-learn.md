@@ -50,11 +50,14 @@ These values are observational. Collect a three-period baseline for sample appli
 
 ### Shadow merge scorecard
 
-Only for a separately approved shadow trial, fill the optional section in
+Only for a separately approved shadow trial, copy the blank scorecard from
 [the retro template](../templates/retro-template.md#shadow-merge-scorecard)
-weekly and at feature close. Use the same evidence in both reports and
-count each change once across the trial. Keep the normal eval row intact.
-Keep the trial ledger private and omit it from shared field reports.
+into the project's access-controlled trial record outside the repository.
+Fill it there weekly and at feature close. Use the same evidence in both
+reports and count each change once across the trial. Keep the normal eval
+row intact. Omit the scorecard, trial ledger and private links from shared
+retros, release notes and field reports. If private storage is unavailable,
+pause collection.
 See the [worked example](../../bench/shadow-merge/SCORECARD.md).
 
 Use three comparable complete weeks before opt-in. Match project, change
