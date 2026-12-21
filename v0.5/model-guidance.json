@@ -102,9 +102,9 @@
       "summary": "Extended analysis and multistep research."
     },
     {
-      "model_id": "claude-opus-5-5",
+      "model_id": "claude-opus-5-6",
       "provider": "anthropic",
-      "label": "Claude Opus 5.5",
+      "label": "Claude Opus 5.6",
       "tasks": [
         "complex",
         "coding",
@@ -119,15 +119,15 @@
       "source_url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
       "heading": "Model selection matrix",
       "shape": "matrix_row",
-      "paragraph_sha256": "e0e81b5783fb9b43fea8f83896eed6dffdc4a982dd6dac6a293025b89eb3b66d",
+      "paragraph_sha256": "179f27cdb172ffabe436ce54c01fc36e67f7ab89b23645043b9a330d3669d25c",
       "link": "/docs/en/about-claude/models/choosing-a-model#model-selection-matrix",
-      "reviewed_at": "2026-12-13",
+      "reviewed_at": "2026-12-21",
       "summary": "Complex software changes and sustained work across systems."
     },
     {
-      "model_id": "claude-sonnet-5-5",
+      "model_id": "claude-sonnet-5-6",
       "provider": "anthropic",
-      "label": "Claude Sonnet 5.5",
+      "label": "Claude Sonnet 5.6",
       "tasks": [
         "coding",
         "analysis",
@@ -141,9 +141,9 @@
       "source_url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
       "heading": "Model selection matrix",
       "shape": "matrix_row",
-      "paragraph_sha256": "2f2c86c3192b3723b6aae43a54fefcb9bd5e8ca9f3bc599946953ebbb1c8f570",
+      "paragraph_sha256": "99da7d58417a593ca21eaf4a4bed95a5c791232762412e99cf5eef3db2b8c700",
       "link": "/docs/en/about-claude/models/choosing-a-model#model-selection-matrix",
-      "reviewed_at": "2026-12-13",
+      "reviewed_at": "2026-12-21",
       "summary": "Targeted programming, analysis and visual interpretation."
     },
     {

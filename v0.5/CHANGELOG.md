@@ -2,59 +2,50 @@
 
 ## Unreleased
 
-- Test skipped results in all 56 parallel groups and add repeatable
-  review cases for maintainers. Keep the stage 08 checklist unchanged.
+## V0.5.11 — 2026-12-21
 
-*Why — review evidence:* The original tests passed even when a faulty
-  copy accepted 54 invalid results. In 18 reviews, both checklist versions
-  reached the right decisions but neither demonstrated that the safe
-  change still rejected a later skip.
+This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.
 
-- Add a maintainer rehearsal for skill upgrades and a decision record
-  for affected skills, models, runners and settings.
+### For projects
 
-*Why — maintenance batch:* An installer can report success while losing
-a saved choice. Checking the files and resolving the job after upgrade
-and recovery makes that failure visible before adoption.
+- **Offline configuration.** Look up installed skills once across five jobs
+  when resolving defaults. Check again on the next request. Load the HTTP
+  client only when fetching model evidence. In a [local test](../bench/test-runtime/CONFIGURATION-PERFORMANCE.md#startup-in-isolation)
+  with a warm cache, median offline resolution fell from 214 ms to 164 ms.
+- **API pricing.** Read the Standard short-context input and output rates
+  when OpenAI lists short and long prices in the same cell. Withhold
+  ambiguous estimates. Subscription billing and model defaults are unchanged.
+- **Claude suggestions.** When available, task advice now suggests Sonnet
+  5.6 and Opus 5.6 in the same roles as 5.5. Saved choices stay in place.
+- **Upgrades.** Existing projects stay on their chosen tag until upgraded.
+  This patch keeps the Matt Pocock, gstack and pstack versions from V0.5.10.
+  The edition identifier for migrations remains V0.5.0.
 
-- Test a custom skill choice across cancellation, Apply and a later
-  change to the approved skill's source. Check new and previously approved
-  jobs in fresh processes.
+### For maintainers
 
-*Why — skill choices:* The previous test passed when a simulated fault
-saved a replacement despite cancellation. The extended test checks saved
-files as well as the choice each job will use.
+- [Rehearse skill upgrades](../bench/review-cases/UPGRADES.md) in disposable
+  projects. Check saved choices after cancellation, Apply and changes to an
+  approved skill. Verify local edits survive, a second install makes no
+  changes and recovery restores the original files.
+- Check skipped tests at all 56 positions in the two CI log fixtures.
+  The [18-review comparison](../analysis/2026-12-21-review-wording.md)
+  supported keeping the stage 08 checklist unchanged.
+- Run Python 3.9 and zsh compatibility tests in full edition CI. Exercise
+  offline configuration in fresh processes and isolate tests that need
+  an untagged checkout. Record each eligible feature once in the
+  [timing history](../bench/test-runtime/REVIEW-LEDGER.md).
 
-- Record one comparable CI observation per completed maintainer feature
-  and link the collection procedure from the repository instructions.
+*Why — correctness:* OpenAI began showing two context prices together.
+The previous reader could no longer confirm any of the four reviewed
+models’ Standard rates. Both price labels and their order must agree
+before the playbook uses a short-context rate. Anthropic also replaced
+the Sonnet and Opus entries in its model selection guide, so the old
+suggestions could no longer be confirmed.
 
-*Why — performance targets:* Repeated runs of the same changes had different
-wait times. Counting a stacked branch and its parent separately would give
-one feature extra weight.
-
-- Run the Python 3.9 and zsh compatibility cases in full edition CI. Check
-  offline HTTP imports through CLI read, reply and resolve. Close the
-  permission probe even when the process can bypass file restrictions.
-
-*Why — verification coverage:* Three setup checks were skipped on the
-  hosted image. Import-only checks missed work inside the CLI entry point,
-  and privileged test runs reported an unclosed file.
-
-- Defer loading the model evidence HTTP client until a fetch. Share one
-  installed skill inventory within each defaults lookup. Prepare preset
-  fixtures from the first read and set Git fixture identities during clone.
-
-*Why — configuration and test speed:* Offline replies loaded networking
-code and standalone defaults scanned once per job. Repeated fixture setup
-also added work to each recovery case. Subsequent operations and publication
-checks still take fresh observations.
-
-- Give bootstrap and public upgrade tests explicit untagged inputs when
-  testing unknown release evidence.
-
-*Why — test reliability:* A clean published checkout supplied real tag evidence
-to fixtures that expected empty release fields. The fixtures now exercise
-the same cases on development branches and release tags.
+*Why — maintenance batch:* Offline configuration repeated the same work.
+The original tests also missed a simulated save after cancellation and
+54 invalid results in a deliberately weakened collector. The new checks
+catch both faults without changing the review checklist.
 
 ## V0.5.10 — 2026-12-14
 

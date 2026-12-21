@@ -1044,7 +1044,7 @@ class ReviewedGuidanceTests(ReviewedGuidanceCase):
     def test_edition_list_covers_reviewed_models(self):
         entries = load_reviewed_guidance()
         expected = {"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
-                    "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"}
+                    "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5", "claude-fable-5-2"}
         self.assertEqual({entry["model_id"] for entry in entries}, expected)
 
     def test_malformed_lists_fail_closed(self):

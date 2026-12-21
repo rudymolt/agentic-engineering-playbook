@@ -48,12 +48,12 @@ Host effort labels must be available on the selected route.
 
 | Task | Typical work | Preferred model and effort | Claude alternative |
 |---|---|---|---|
-| `analysis` | Planning, specs, breakdown, retrospectives | Sol 6.2 high | Sonnet 5.5 |
-| `coding` | Standard implementation and returned fixes | Sol 6.2 medium | Sonnet 5.5 |
-| `review` | Independent code review | Sol 6.2 high | Sonnet 5.5 |
-| `complex` | Architecture, cross-service debugging, escalation | Astra 6.3 high | Opus 5.5, then Fable 5.2 |
-| `visual` | Screenshot comparison, layout and browser journeys | Terra 6.1 medium | Sonnet 5.5 |
-| `writing` | Documentation and release notes | Terra 6.1 medium | Sonnet 5.5 |
+| `analysis` | Planning, specs, breakdown, retrospectives | Sol 6.2 high | Sonnet 5.6 |
+| `coding` | Standard implementation and returned fixes | Sol 6.2 medium | Sonnet 5.6 |
+| `review` | Independent code review | Sol 6.2 high | Sonnet 5.6 |
+| `complex` | Architecture, cross-service debugging, escalation | Astra 6.3 high | Opus 5.6, then Fable 5.2 |
+| `visual` | Screenshot comparison, layout and browser journeys | Terra 6.1 medium | Sonnet 5.6 |
+| `writing` | Documentation and release notes | Terra 6.1 medium | Sonnet 5.6 |
 | `structured` | Classification, extraction and routine triage | Luna 6 low | Haiku 5.5 |
 
 For high-risk code or review, prefer Astra or Opus. Keep scope, evidence

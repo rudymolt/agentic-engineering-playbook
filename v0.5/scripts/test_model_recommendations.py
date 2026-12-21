@@ -141,21 +141,21 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(draft["recommendations"]["qa"]["choice"]["model_id"], "gpt-6.1-terra")
         context = {"task": "review", "build_runner": "codex"}
         draft = self.service(context).read()
-        self.assertEqual(draft["recommendations"]["verification"]["choice"]["model_id"], "claude-sonnet-5-5")
+        self.assertEqual(draft["recommendations"]["verification"]["choice"]["model_id"], "claude-sonnet-5-6")
         self.assertFalse((self.project / ".playbook-config.json").exists())
 
     def test_reviewed_card_and_matrix_bind_exact_visible_model_and_wording(self):
         entries = model_recommendations.load_reviewed_guidance()
         card = next(entry for entry in entries if entry["model_id"] == "gpt-6.1-terra")
-        matrix = next(entry for entry in entries if entry["model_id"] == "claude-sonnet-5-5")
+        matrix = next(entry for entry in entries if entry["model_id"] == "claude-sonnet-5-6")
         card["paragraph_sha256"] = hashlib.sha256(b"GPT-6.1 Terra Sample").hexdigest()
-        matrix["paragraph_sha256"] = hashlib.sha256(b"Testing | Claude Sonnet 5.5 | Sample").hexdigest()
+        matrix["paragraph_sha256"] = hashlib.sha256(b"Testing | Claude Sonnet 5.6 | Sample").hexdigest()
         card_html = ('<h2>Flagship models</h2><a href="/api/docs/models/gpt-6.1-terra">'
                      '<div>GPT-6.1 Terra</div><div>Sample</div></a>')
         matrix_html = ('<h2 id="model-selection-matrix">Model selection matrix</h2><p>Choose.</p>'
                        '<table><thead><tr><th>When you need...</th><th>Consider starting with...</th>'
                        '<th>Example use cases</th></tr></thead><tbody><tr><td>Testing</td>'
-                       '<td>Claude Sonnet 5.5</td><td>Sample</td></tr></tbody></table>')
+                       '<td>Claude Sonnet 5.6</td><td>Sample</td></tr></tbody></table>')
         for entry, html in ((card, card_html), (matrix, matrix_html)):
             def confirmed(source):
                 adapter = OfficialSources(lambda: NOW, fetch=lambda url: source, reviewed=[entry])
@@ -179,6 +179,38 @@ class RecommendationTests(unittest.TestCase):
         for changed in (sample.replace("Standard", "Fast"), sample.replace("Prompt caching", "Unknown"),
                         sample.replace("Output", "Cached input"), sample.replace("<table>", "<p>Long context</p><table>")):
             self.assertFalse(rates(changed))
+
+    def test_standard_prices_with_short_and_long_rates_in_each_cell(self):
+        def cell(short, long):
+            return (f'<td><span data-rate-context="short"><span class="sr-only"> Short </span>${short}</span>'
+                    f'<span data-rate-context="long"><span class="sr-only"> Long </span>${long}</span></td>')
+
+        sample = ('<p>Prices per 1M tokens.</p><h2>Standard</h2><table>'
+                  '<tr><th></th><th>Prompt caching</th></tr><tr><th>Model</th><th>Input</th>'
+                  '<th>Output</th><th>Cached input</th><th>30m write</th><th>12h write</th></tr>'
+                  '<tr><td>fixture-code</td>' + cell('1.25', '2.50') + cell('7', '11')
+                  + cell('0.10', '0.25') + cell('3', '6') + cell('4', '8') + '</tr></table>')
+
+        def rates(html):
+            return OfficialSources(lambda: NOW, fetch=lambda url: html).retrieve(urls=[PRICING])["rates"]
+
+        self.assertEqual([(r["input"], r["output"], r["billing_route"]) for r in rates(sample)],
+                         [(1.25, 7, "standard-short-context-uncached")])
+        for changed in (sample.replace("Standard", "Fast"), sample.replace("Standard", "Batch"),
+                        sample.replace(" Short ", " Long ", 1), sample.replace(" Long ", " Short ", 1),
+                        sample.replace('context="short"', 'context="long"', 1),
+                        sample.replace('context="long"', 'context="long" hidden', 1),
+                        sample.replace(cell('7', '11'), '<td><span data-rate-context="short">Short</span>'
+                                       '<span data-rate-context="long">$7 Long $11</span></td>'),
+                        sample.replace(cell('7', '11'), '<td><span data-rate-context="short" '
+                                       'data-rate-context="long">Short $7 Long $11</span></td>'),
+                        sample.replace(cell('7', '11'), '<td><span data-rate-context="short">Short $7'
+                                       '<span data-rate-context="long"> Long $11</span></span></td>'),
+                        sample.replace('$7</span>', '$7</span> plus fees'),
+                        sample.replace(cell('7', '11'), '<td>$7</td>'),
+                        sample.replace('$11', '$11 or $12'), sample.replace('$7', '$7 per request')):
+            with self.subTest(html=changed):
+                self.assertFalse(rates(changed))
 
     def test_configure_recommends_all_roles_without_selection_or_writes(self):
         service = self.service()
