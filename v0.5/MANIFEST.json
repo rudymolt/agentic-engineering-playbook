@@ -83,8 +83,8 @@
     },
     {
       "path": "10-process/12-retro-and-learn.md",
-      "sha256": "865c1a712d94a468645474ffcea009a942968f223ae9b116e3c88abb1775b67f",
-      "size": 10879
+      "sha256": "b9f59b608633e0e10d32f2522e853ca152b35c6e881fc26b6d74649280535e0f",
+      "size": 13623
     },
     {
       "path": "10-process/README.md",
@@ -178,8 +178,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f5de7bcffad747677783a558037c8f500f142eefe516382c75706ab1be444b34",
-      "size": 89708
+      "sha256": "d9124d4c70c2b0c87011c012d9db3e4443599ffffc6af2b0b5a2ef6b9aea9651",
+      "size": 89997
     },
     {
       "path": "MAINTENANCE.md",
@@ -2258,8 +2258,8 @@
     },
     {
       "path": "templates/retro-template.md",
-      "sha256": "bd69447725520ea57f3ffd659b5716f2fe3e2f5e31718c4ab06f816320388b33",
-      "size": 4767
+      "sha256": "c721fbed797066b38f6094d1761d0eec2e2ac29a8ba1326dc1cfc7b994008c84",
+      "size": 5982
     },
     {
       "path": "templates/ui-kitchen-sink.html",

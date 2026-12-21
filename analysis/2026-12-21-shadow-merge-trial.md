@@ -16,6 +16,7 @@ Both required jobs passed on the last ten changes. Two optional checkpoint
 jobs were skipped on each. The [live merge checks](../v0.5/10-process/delivery-mission.md#optional-k41-fresh-merge)
 require every reported result to succeed. Reproduce that distinction in
 the rehearsal. Keep the live rules unchanged.
+See the [check audit and replay instructions](../bench/shadow-merge/CHECKS.md).
 
 ## What the reviewer decides
 

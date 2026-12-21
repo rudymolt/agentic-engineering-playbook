@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add an optional private shadow merge scorecard to stage 12 and the retro
+  template. The offline check audit leaves live merge rules unchanged.
+
+*Why — maintenance batch:* A corrected change can hide an earlier unsafe
+recommendation. Retain each assessment and count the change once.
+
 ## V0.5.11 — 2026-12-21
 
 This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.
