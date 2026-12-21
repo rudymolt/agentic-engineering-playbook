@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Add a maintainer rehearsal for skill upgrades and a decision record
+  for affected skills, models, runners and settings.
+
+*Why — maintenance batch:* An installer can report success while losing
+a saved choice. Checking the files and resolving the job after upgrade
+and recovery makes that failure visible before adoption.
+
+- Test a custom skill choice across cancellation, Apply and a later
+  change to the approved skill's source. Check new and previously approved
+  jobs in fresh processes.
+
+*Why — skill choices:* The previous test passed when a simulated fault
+saved a replacement despite cancellation. The extended test checks saved
+files as well as the choice each job will use.
+
 - Record one comparable CI observation per completed maintainer feature
   and link the collection procedure from the repository instructions.
 

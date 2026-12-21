@@ -2,6 +2,7 @@
 import copy
 import unittest
 import json
+import re
 from pathlib import Path
 from functools import partial
 
@@ -142,6 +143,20 @@ class ParallelRuntimeTests(unittest.TestCase):
         self.assertEqual([row["jobs"][s]["executions"] for s in self.logs], [616, 537])
         self.assertEqual(row["jobs"]["edition"]["concurrent_workers"], 3)
         self.assertGreater(row["summed_test_seconds"], row["parallel_jobs_log_span_seconds"])
+
+    def test_skip_in_any_parallel_group_rejects_the_run(self):
+        original = self.logs.copy()
+        for job, expected in (("edition", 41), ("delivery", 15)):
+            raw = original[job]
+            results = list(re.finditer(r" OK$", raw, re.MULTILINE))
+            self.assertEqual(len(results), expected, job)
+            for position, result in enumerate(results, 1):
+                with self.subTest(job=job, position=position):
+                    end = result.end()
+                    self.logs = original.copy()
+                    self.logs[job] = raw[:end] + " (skipped=1)" + raw[end:]
+                    with self.assertRaisesRegex(ValueError, f"^{job}: failed/skipped/ambiguous unittest group$"):
+                        self.row()
 
     def test_manifest_is_required_and_bound_to_revision_and_counts(self):
         with self.assertRaises(ValueError):

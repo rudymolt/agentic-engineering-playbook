@@ -1,10 +1,24 @@
 # Planning status
 
-active_features: 0
+active_features: 5
 
 ## Active features
 
-None.
+- [Review wording](review-wording/spec.md) — `in-flight` · Phase 3.
+  [Trial results](review-wording/slices.md) support keeping the current wording.
+
+- [Upgrade evaluation](upgrade-evaluation/spec.md) — `in-flight` · Phase 5.
+  [Rehearsal and maintenance](upgrade-evaluation/slices.md) use isolated projects.
+
+- [Skill choice continuity](skill-choice-continuity/spec.md) — `in-flight` · Phase 4.
+  [S1](skill-choice-continuity/slices.md) follows cancellation, Apply and changed source.
+
+- [Offline review cases](review-cases/spec.md) — `in-flight` · Phase 2.
+  [Preparation and scoring](review-cases/slices.md) use synthetic examples only.
+
+- [CI skip coverage](ci-skip-coverage/spec.md) — `in-flight` · Phase 1 of the
+  [playbook evaluation plan](../analysis/2026-12-20-playbook-evaluation-plan.md).
+  [S1](ci-skip-coverage/slices.md) covers all skip positions in both jobs.
 
 ## Completed work
 
