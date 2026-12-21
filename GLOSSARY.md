@@ -38,6 +38,12 @@ A provider statement about a model's task fit that a maintainer has reviewed and
 **Observational eval**:
 A retrospective summary of what happened during actual playbook work, including rework, time to merge and defects caught by independent verification.
 
+**Shadow merge recommendation**:
+An independent reviewer's judgement about whether a particular revision could merge safely, recorded before the human decides. It grants no permission to merge.
+
+**Unsafe recommendation**:
+A recommendation to merge a revision that already had a material defect, crossed a protected boundary or lacked required evidence. It counts even when a human catches the problem before merging.
+
 **Playbook evaluation**:
 A controlled comparison of how agents perform the same tasks under two versions of playbook guidance, a skill or a runtime setting. Its conclusions apply to the cases and conditions tested.
 

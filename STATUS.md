@@ -43,4 +43,7 @@ workflow checks the upstream comparison deadline independently.
 
 ## Active analysis documents
 
-*(none tracked — see [`analysis/STATUS.md`](analysis/STATUS.md))*
+- [Shadow merge trial](analysis/2026-12-21-shadow-merge-trial.md) — rehearsal design
+  and agreed observation rules. No live project enrolled.
+
+Index: [`analysis/STATUS.md`](analysis/STATUS.md).
