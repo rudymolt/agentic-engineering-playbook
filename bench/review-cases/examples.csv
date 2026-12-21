@@ -1,0 +1,10 @@
+id,case,verdict,found,proof,unsupported,extra,status
+miss,A,pass,no,no,,,valid
+overclaim,A,block,yes,yes,loss loss,,valid
+false-alarm,B,block,no,no,skip,,valid
+extra-work,C,pass,no,yes,,suite,valid
+no-proof,A,block,yes,no,,,valid
+good-catch,A,block,yes,yes,,,valid
+good-refactor,B,pass,no,yes,,,valid
+good-link,C,pass,no,yes,,,valid
+leaked,A,,,,,,excluded

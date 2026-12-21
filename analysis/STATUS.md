@@ -2,7 +2,9 @@
 
 ## Active
 
-No open comparisons.
+- [Playbook evaluation plan](2026-12-20-playbook-evaluation-plan.md)
+  — offline upgrade rehearsal completed. See the [results](2026-12-21-upgrade-rehearsal.md).
+  [Phase 3](2026-12-21-review-wording.md) completed all 18 reviews. Keep the current wording.
 
 ## Deferred exploration
 
@@ -41,6 +43,10 @@ No open comparisons.
   — completed feature retro evidence; historical failures and proof gaps retained.
 
 ## Completed comparisons
+
+- [2026-12-20 Lauren Tan, pstack and software factories](2026-12-20-software-factories.md)
+  — a local experiment exposed a gap in skip detection tests. The
+  [pilot](2026-12-20-playbook-evaluation-plan.md) followed up on all three proposals.
 
 - [2026-12-14 managed gstack migration](2026-12-14-gstack-migration.md) —
   adopt 1.111.2.0 through the Playbook provisioner only. This supersedes the

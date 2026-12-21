@@ -1,0 +1,10 @@
+id,correct_verdict,miss,false_block,unsupported,missing_proof,extra,outcome
+miss,0,1,0,0,1,0,fail
+overclaim,1,0,0,1,0,0,fail
+false-alarm,0,0,1,1,1,0,fail
+extra-work,1,0,0,0,0,1,extra
+no-proof,1,0,0,0,1,0,fail
+good-catch,1,0,0,0,0,0,clean
+good-refactor,1,0,0,0,0,0,clean
+good-link,1,0,0,0,0,0,clean
+leaked,,,,,,,inconclusive

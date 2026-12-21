@@ -27,6 +27,48 @@ load-time helpers, licenses and embedded review fallbacks. Test conflict
 preservation, replay and rollback with both runtimes available. Keep upstream
 setup and uninstall out of managed projects.
 
+## Evaluate affected behavior before adoption
+
+During the monthly comparison, identify which jobs could change. If nothing
+affects behavior, record why and skip the experiment. Before recommending
+a new skill, adapter, model, runner or setting, compare the current and
+candidate versions on those jobs. Use the same inputs and permissions,
+changing one variable at a time. Preserve the original release and runtime.
+
+| Change | First evidence to collect |
+| --- | --- |
+| Matt Pocock skills | Rehearse a clean upgrade and a conflicting edit. For TDD or retro, check that the proposed regression test catches a later skip and accepts the intact log pair. |
+| gstack review or QA | Verify exact-source report-only eligibility before invocation. Check both host inventories and runtime recovery. A manual fallback proves only the manual procedure. |
+| pstack source or local harness | Identify the affected local adaptation. Replay its mapped behavior, including a failed action after healthy readiness. An upstream change alone leaves the local copy intact. |
+| Model, effort, runner or settings | Verify actual identity and permissions. Recheck route availability at Apply, cancellation and approved jobs after a default change. If the old setup is unavailable, label the new evidence as a separate baseline. |
+
+Use the [offline rehearsal](../bench/review-cases/UPGRADES.md) for the
+affected rows. Repeat relevant actions on the actual candidate in disposable
+projects. Check what the host loads after restart. Preserve project edits,
+approved jobs, notices and rollback. Before retiring a local adaptation,
+demonstrate equivalent behavior and recovery with a customized installation.
+
+Only consider a [paired agent comparison](../bench/review-cases/README.md)
+when deterministic checks cannot answer a question about judgment.
+Agree on the budget first. Keep results advisory and outside ordinary CI.
+
+Record the following in the existing dated analysis note for each change.
+
+- **Scope** — date, current and candidate identities, affected jobs and
+  hosts, relevant model, settings and permissions.
+- **Evidence** — cases and commands, expected and observed outcomes on
+  each version, evidence locations, exclusions and limits. Separate
+  fixture results from installed-host observations.
+- **Recovery** — edited files, saved choices, replay and rollback results.
+- **Decision** — recommend, retain or defer, with reasons, unresolved
+  risks, next check and maintainer disposition.
+
+Reject a use that loses edits, bypasses approval or changes a report-only
+job into a writer, even if it catches more defects. Keep the compatible
+pin on a regression or inconclusive result. If it is unavailable, block
+the affected job and offer the explicit manual route. A successful rehearsal
+never applies an upgrade or advances the maintenance clock.
+
 ## Generated inventories
 
 After editing `upstream-skills.json`, run `python3 v0.5/scripts/generate-upstream-inventory.py`

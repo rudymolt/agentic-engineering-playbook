@@ -35,6 +35,12 @@ A suggested model choice with an explanation of its suitability and expected cos
 **Reviewed guidance**:
 A provider statement about a model's task fit that a maintainer has reviewed and shipped with the edition. A live official page can confirm or withdraw it but never creates it. The playbook does not infer task fit from provider prose.
 
+**Observational eval**:
+A retrospective summary of what happened during actual playbook work, including rework, time to merge and defects caught by independent verification.
+
+**Playbook evaluation**:
+A controlled comparison of how agents perform the same tasks under two versions of playbook guidance, a skill or a runtime setting. Its conclusions apply to the cases and conditions tested.
+
 **Capability evidence**:
 Observed evidence that the intended tool or runner can perform a required
 action against the intended target under the required constraints. It is

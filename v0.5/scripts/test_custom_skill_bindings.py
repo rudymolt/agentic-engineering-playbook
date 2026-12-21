@@ -707,14 +707,40 @@ class CustomBindingTests(test_playbook_config.ConfigurationFixture):
         self.assertEqual(self.service.read()["skill_before"], preview["skill_after"])
         self.assertEqual(state.read_bytes(), before)
         approved = deepcopy(preview["skill_after"])
-        replacement = self.pick(self.preview(), "specification", ["playbook:specification-manual"])
+        manual = "playbook:specification-manual"
+
+        def resolve(expected, approved=None):
+            code, result = self.stage_entry(approved=approved)
+            self.assertEqual(code, 0)
+            self.assertFalse(result["launched"])
+            self.assertEqual(result["routes"][0]["binding"]["source_id"], expected)
+            return result
+
+        saved = self.stored_bytes()
+        replacement = self.pick(self.preview(), "specification", [manual])
+        self.assertEqual(replacement["state"], "proposal_ready")
+        self.assertEqual(self.service.reply(replacement, "Not now")["state"], "unchanged")
+        self.assertEqual(self.stored_bytes(), saved)
+        resolve(self.identity)
+
+        replacement = self.pick(self.preview(), "specification", [manual])
         self.assertEqual(self.service.reply(replacement, "Apply")["state"], "applied")
-        code, result = self.stage_entry(approved=approved)
-        self.assertEqual(code, 0)
+        resolve(manual)
+        result = resolve(self.identity, approved)
         self.assertEqual(result["origin"], "approved execution")
         self.assertIn("permission boundaries", result["retained_authority"])
         self.assertNotIn(str(self.local), json.dumps(result))
         self.assertEqual(state.read_bytes(), before)
+
+        self.source.write_text("changed after approval\n")
+        changed = self.stored_bytes()
+        code, blocked = self.stage_entry(approved=approved)
+        self.assertEqual(code, 2)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertFalse(blocked["launched"])
+        self.assertNotIn("routes", blocked)
+        resolve(manual)
+        self.assertEqual(self.stored_bytes(), changed)
 
     def test_no_self_declared_or_forged_evidence(self):
         preview = self.save_custom()

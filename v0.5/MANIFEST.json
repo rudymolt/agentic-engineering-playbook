@@ -178,13 +178,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ffecbe88f08f9611bdcb053b8f727e98269cf77468437e4c5f6fc54a2b47bae4",
-      "size": 88709
+      "sha256": "323db2010debcd43af3e45714baefb4a97807db5a9286af033cf2a2ab6233418",
+      "size": 89401
     },
     {
       "path": "MAINTENANCE.md",
-      "sha256": "9f3185abe601963362e864360a212d496927ee422a263d133ccb55f284335da3",
-      "size": 8050
+      "sha256": "5567d7c985b1cf97b6971fffa437f57e4d8a0ff4e89e3d02235b135614a1b3e1",
+      "size": 10899
     },
     {
       "path": "README.md",
@@ -1693,8 +1693,8 @@
     },
     {
       "path": "scripts/test_custom_skill_bindings.py",
-      "sha256": "3fb002f4a99c315ef494d8bcad71619180c1694346d7ebc402bc8b3413ce99c7",
-      "size": 57012
+      "sha256": "c2d30204d3f040cc602b42cafdef2173fee4c8a627b6834eba54165d539ea7bc",
+      "size": 58092
     },
     {
       "path": "scripts/test_delivery_ci_scope.py",
