@@ -607,6 +607,9 @@ other nonstandard tiers and ambiguous context cannot supply Standard estimates.
 The current Standard table requires the Prompt caching group, then Model,
 Input, Output, Cached input, 30m write and 12h write in that order. Read
 only the uncached Input and Output columns for the short-context estimate.
+When these cells contain two prices, both must mark their contexts as
+`short` then `long` and label the amounts Short then Long. Use only the
+Short amounts. Mixed formats or conflicting labels leave the rates unknown.
 Older four-column tables require explicit short-context evidence. Long-context
 restrictions remain incompatible regardless of hyphenation or HTML whitespace;
 unrecognized captions and negated context mentions do not establish provenance;

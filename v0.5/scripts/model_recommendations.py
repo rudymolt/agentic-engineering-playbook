@@ -29,7 +29,7 @@ STRUCTURED_KEYS = (GUIDANCE_KEYS - {"paragraph"}) | {"shape", "paragraph_sha256"
 # The edition orders only already eligible routes. Prices and launch authority
 # are independent of these task preferences.
 SOL, ASTRA = "gpt-6.2-sol", "gpt-6.3-astra"
-SONNET, OPUS = "claude-sonnet-5-5", "claude-opus-5-5"
+SONNET, OPUS = "claude-sonnet-5-6", "claude-opus-5-6"
 PREFERENCES = {
     "coding": (SOL, SONNET, ASTRA, OPUS),
     "analysis": (SOL, SONNET, ASTRA, OPUS, "claude-fable-5-2"),
@@ -656,13 +656,17 @@ class Page(HTMLParser):
                 tier = "unknown"
             if panes and self.heading_end > context_start and self.heading_text.lower() not in {"standard", "short context"}:
                 tier = "unknown"
-            self.table = {"prefix": " ".join(self.text)[-2500:], "rows": [],
+            self.table = {"prefix": " ".join(self.text)[-2500:], "rows": [], "rate_contexts": {},
                           "tier": tier, "tier_context": " ".join(self.text[context_start:]),
                           "caption": ""}
         if tag == "tr" and self.table is not None:
             self.row = []
         if tag in {"td", "th"} and self.row is not None:
             self.cell = []
+        if ("data-rate-context" in attributes and self.cell is not None
+                and self.table is not None and self.row is not None):
+            position = (len(self.table["rows"]), len(self.row))
+            self.table["rate_contexts"].setdefault(position, []).append((attributes["data-rate-context"], node))
         if tag in {"p", "div", "tr", "h1", "h2", "h3"}:
             self.text.append("\n")
 
@@ -879,6 +883,23 @@ class Page(HTMLParser):
                 self.cell.append(data)
 
 
+def paired_short_price(cell, contexts):
+    """Require each price to belong to its own labelled switcher span."""
+    if len(contexts) != 2:
+        return None
+    parts = []
+    for (context, node), expected in zip(contexts, ("short", "long")):
+        if context != expected or node.tag != "span" or not node.asserted():
+            return None
+        text = " ".join(node.raw_text().split())
+        if not re.fullmatch(rf"{expected.title()} \$[0-9]+(?:\.[0-9]+)?", text):
+            return None
+        parts.append(text)
+    if " ".join(parts) != " ".join(cell.split()):
+        return None
+    return parts[0].removeprefix("Short ")
+
+
 class OfficialSources:
     def __init__(self, clock=None, fetch=None, previous=None, reviewed=None):
         self.clock = clock or (lambda: datetime.now(timezone.utc).isoformat())
@@ -1036,11 +1057,17 @@ class OfficialSources:
                 continue
             if len(headers) == 9 and ["", "Short context", "Long context"] not in rows:
                 continue
-            for row in rows:
+            for index, row in enumerate(rows):
                 if len(row) != len(headers) or not re.fullmatch(r"[a-z0-9.-]+", row[0]):
                     continue
-                prices = [row[1], row[output_index]]
-                if not all(re.fullmatch(r"\$[0-9]+(?:\.[0-9]+)?", value) for value in prices):
+                columns = (1, output_index)
+                prices = [row[column] for column in columns]
+                contexts = [table["rate_contexts"].get((index, column), []) for column in columns]
+                if any(contexts):
+                    if headers != cache_columns:
+                        continue
+                    prices = [paired_short_price(cell, spans) for cell, spans in zip(prices, contexts)]
+                if not all(value and re.fullmatch(r"\$[0-9]+(?:\.[0-9]+)?", value) for value in prices):
                     continue
                 amounts = [float(price[1:]) for price in prices]
                 if not all(valid_rate_number(amount) for amount in amounts):
