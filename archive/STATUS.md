@@ -1,8 +1,17 @@
 # Archive status
 
-archived_features: 15
+archived_features: 20
 
 ## Shipped features
+
+The [evaluation pilot](../planning/retros/2026-12-21-playbook-evaluation.md)
+shipped five planned features together on 21 December 2026 in `4bc165e`.
+
+1. [CI skip coverage](2026-12-21-ci-skip-coverage/slices.md)
+2. [Offline review cases](2026-12-21-review-cases/slices.md)
+3. [Review wording](2026-12-21-review-wording/slices.md)
+4. [Skill choice continuity](2026-12-21-skill-choice-continuity/slices.md)
+5. [Upgrade evaluation](2026-12-21-upgrade-evaluation/slices.md)
 
 - [Maintainer checks and security review](2026-12-14-maintainer-checks/slices.md) — 2026-12-14, `7685153` and `e4c6fff`. [Retrospective](../planning/retros/2026-12-14-maintainer-checks.md).
 

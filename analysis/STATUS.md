@@ -2,9 +2,7 @@
 
 ## Active
 
-- [Playbook evaluation plan](2026-12-20-playbook-evaluation-plan.md)
-  — offline upgrade rehearsal completed. See the [results](2026-12-21-upgrade-rehearsal.md).
-  [Phase 3](2026-12-21-review-wording.md) completed all 18 reviews. Keep the current wording.
+No open comparisons.
 
 ## Deferred exploration
 
@@ -16,6 +14,9 @@
   and `benchmark-checklist` independently before an adoption decision.
 
 ## Field reports
+
+- [2026-12-21 — Playbook evaluation](field-reports/2026-12-21-playbook-evaluation.md)
+  — packet integrity and file permissions during verification.
 
 - [2026-12-15 — CI verification](field-reports/2026-12-15-ci-verification.md)
   — tagged checkout failures, missing coverage and stacked merge checks.
@@ -43,6 +44,10 @@
   — completed feature retro evidence; historical failures and proof gaps retained.
 
 ## Completed comparisons
+
+- [2026-12-21 — Five-phase evaluation pilot](2026-12-20-playbook-evaluation-plan.md)
+  — keep the current checklist after [18 reviews](2026-12-21-review-wording.md).
+  The [upgrade rehearsal](2026-12-21-upgrade-rehearsal.md) covered disposable projects.
 
 - [2026-12-20 Lauren Tan, pstack and software factories](2026-12-20-software-factories.md)
   — a local experiment exposed a gap in skip detection tests. The

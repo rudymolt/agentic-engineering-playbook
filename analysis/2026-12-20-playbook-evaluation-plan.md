@@ -14,8 +14,8 @@ release requirements stay unchanged.
 
 ## Rollout decision
 
-The maintainer agreed to pilot the changes here first. Start with the
-[Phase 1 test plan](../planning/ci-skip-coverage/spec.md). Consider guidance
+The [pilot retrospective](../planning/retros/2026-12-21-playbook-evaluation.md)
+records the outcome of all five phases in this repository. Consider guidance
 for projects using the playbook only after a demonstrated benefit and
 review under the existing [promotion criteria](../v0.5/40-self-improvement.md#promotion-criteria).
 

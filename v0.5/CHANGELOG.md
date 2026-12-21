@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Test skipped results in all 56 parallel groups and add repeatable
+  review cases for maintainers. Keep the stage 08 checklist unchanged.
+
+*Why — review evidence:* The original tests passed even when a faulty
+  copy accepted 54 invalid results. In 18 reviews, both checklist versions
+  reached the right decisions but neither demonstrated that the safe
+  change still rejected a later skip.
+
 - Add a maintainer rehearsal for skill upgrades and a decision record
   for affected skills, models, runners and settings.
 
