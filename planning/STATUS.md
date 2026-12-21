@@ -1,26 +1,18 @@
 # Planning status
 
-active_features: 5
+active_features: 0
 
 ## Active features
 
-- [Review wording](review-wording/spec.md) — `in-flight` · Phase 3.
-  [Trial results](review-wording/slices.md) support keeping the current wording.
-
-- [Upgrade evaluation](upgrade-evaluation/spec.md) — `in-flight` · Phase 5.
-  [Rehearsal and maintenance](upgrade-evaluation/slices.md) use isolated projects.
-
-- [Skill choice continuity](skill-choice-continuity/spec.md) — `in-flight` · Phase 4.
-  [S1](skill-choice-continuity/slices.md) follows cancellation, Apply and changed source.
-
-- [Offline review cases](review-cases/spec.md) — `in-flight` · Phase 2.
-  [Preparation and scoring](review-cases/slices.md) use synthetic examples only.
-
-- [CI skip coverage](ci-skip-coverage/spec.md) — `in-flight` · Phase 1 of the
-  [playbook evaluation plan](../analysis/2026-12-20-playbook-evaluation-plan.md).
-  [S1](ci-skip-coverage/slices.md) covers all skip positions in both jobs.
+No active features.
 
 ## Completed work
+
+The [five-phase evaluation pilot](retros/2026-12-21-playbook-evaluation.md)
+shipped in `4bc165e`. The new tests check skipped groups and saved skill
+choices. The [review comparison](../analysis/2026-12-21-review-wording.md)
+supports keeping the current checklist. Use the
+[upgrade rehearsal](../bench/review-cases/UPGRADES.md) during maintenance.
 
 [CI performance and verification coverage](retros/2026-12-15-ci-verification.md)
 shipped in `1632c48`. The [timing ledger](../bench/test-runtime/REVIEW-LEDGER.md)
@@ -48,14 +40,14 @@ This maintainer checkout intentionally has no root `.playbook-state.yml`.
 The stage-10 closeout state is mirrored here; no consumer runtime state is created.
 
 ```yaml
-last_updated: 2026-12-15T18:20:30Z
+last_updated: 2026-12-21T17:03:22Z
 counters:
-  features_shipped_total: 16
+  features_shipped_total: 21
 last_run:
-  ship: 2026-12-15T17:26:45Z
-  feature_ship: 2026-12-15T17:26:45Z
-  doc_close: 2026-12-15T18:20:30Z
-  retro: 2026-12-15T18:20:30Z
+  ship: 2026-12-21T16:57:03Z
+  feature_ship: 2026-12-21T16:57:03Z
+  doc_close: 2026-12-21T17:03:22Z
+  retro: 2026-12-21T17:03:22Z
 pending_closeouts: []
 ```
 

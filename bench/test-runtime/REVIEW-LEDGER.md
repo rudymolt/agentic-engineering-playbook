@@ -25,6 +25,15 @@ The stacked review (`49457175537`, 404 s) and main push
 This is one observation. Collect at least two more distinct comparable
 features before [reviewing targets](VERIFICATION-FOLLOWUP.md#baseline-after-coverage-restoration).
 
+## Evaluation pilot · 21 December 2026
+
+Review head `e724253`, run `50826012361`, waited **525 seconds** from
+workflow creation at 14:47:12 UTC to edition completion at 14:55:57 UTC.
+Edition passed 945 tests and 94 separate benchmark tests. Delivery finished
+at 14:47:27 UTC after the path check skipped the runtime suite. Both required
+jobs passed. Exclude this wait from the full-coverage comparison and leave
+the generated history unchanged. The local delivery run cannot fill the gap.
+
 ## Integration correction — 2026-10-03
 
 This is integration of the existing October 3 batch, **not a new optimization**.

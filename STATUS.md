@@ -43,8 +43,4 @@ workflow checks the upstream comparison deadline independently.
 
 ## Active analysis documents
 
-- [Playbook evaluation plan](analysis/2026-12-20-playbook-evaluation-plan.md)
-  — offline upgrade rehearsal completed. See the [results](analysis/2026-12-21-upgrade-rehearsal.md).
-  [Phase 3](analysis/2026-12-21-review-wording.md) completed all 18 reviews. Keep the current wording.
-
-Index: [`analysis/STATUS.md`](analysis/STATUS.md).
+*(none tracked — see [`analysis/STATUS.md`](analysis/STATUS.md))*
