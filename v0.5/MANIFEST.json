@@ -183,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1707df06f6569efda923c76123a8e3f6b4729161979e93cebac3951957f6c607",
-      "size": 90818
+      "sha256": "0199733e133aec5c4a883aad275e82c9ffb1e6f82e9266545fdd8486bff5e28b",
+      "size": 91950
     },
     {
       "path": "MAINTENANCE.md",
@@ -193,7 +193,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "3ed46fc1ff09f2677a082d914c69cb762c9f447cb97aacbfd94d61cd09ba7b44",
+      "sha256": "881b44db61de21472e35f2cce3d4b8fd30e4b82c965573f9dcbd733e91be2954",
       "size": 8122
     },
     {

@@ -1,28 +1,44 @@
 # Playbook changelog
 
-## Unreleased
+## V0.5.12 — 2026-12-22
 
-- Add an optional private shadow merge scorecard to stage 12 and the retro
-  template. The offline check audit leaves live merge rules unchanged.
+This release adds an optional trial for comparing independent merge advice with human decisions and production outcomes.
 
-*Why — maintenance batch:* A corrected change can hide an earlier unsafe
-recommendation. Retain each assessment and count the change once.
+### For projects
 
-- Add an opt-in [shadow merge trial](10-process/shadow-merge.md) with a
-  read-only compatibility check, private owner controls and human handoff.
-  Fresh installs and upgrades never enrol a project.
+- **Independent decisions.** In a [shadow merge trial](10-process/shadow-merge.md),
+  a fresh read-only reviewer records a recommendation before the owner
+  decides. The owner records an initial choice before seeing the advice.
+  Report safety findings immediately. A human performs every trial merge.
+- **Scope.** Start with descriptive spelling fixes and isolated test additions.
+  Owners can explicitly include application changes on branches that publish
+  on merge. Check customer impact, affected tests and recovery from failure.
+  Payments, permissions and migrations still require human judgement.
+- **Private scorecard.** Compare three prior weeks with up to 28 days of
+  observation. Track unsafe recommendations, unnecessary referrals, incidents,
+  interventions and AI usage by work type. Follow each merge for seven days.
+  Keep trial records outside the repository.
+- **Upgrades.** The trial stays off until the owner opts in. Preview the
+  [upgrade](skills/ai-playbook-upgrade-project/SKILL.md) and preserve local
+  edits and earlier records. Older experimental controls pause until the
+  owner confirms scope and deployment settings. The migration edition
+  remains V0.5.0. Bundled skills and live merge permissions are unchanged.
 
-*Why — shadow merge trial:* An owner can evaluate independent recommendations
-before changing how merges work. A change to the release, policy, tools or
-host requires a fresh compatibility review.
+### For maintainers
 
-- Allow explicit application trials on branches where human merges deploy.
-  Record the owner's choice before revealing advice. Track incidents, reviewer
-  effort and judgement by work type. Earlier controls pause for reapproval.
+- The [offline check audit](../bench/shadow-merge/CHECKS.md) distinguishes
+  a missing required job from a proven optional skip. Run the
+  [disposable exercises](../bench/shadow-merge/README.md) to test the
+  reviewer, including protected work and incomplete evidence. Never use
+  project data in the exercises.
+- The compatibility check compares the approved configuration with fresh
+  operator observations. Verify access and isolation separately. Use the
+  [worked scorecard](../bench/shadow-merge/SCORECARD.md) to practise
+  accounting for retries, corrections and safety warnings.
 
-*Why — independent decisions:* Owners need to evaluate real application
-changes without letting early advice bias their initial decisions or
-granting the reviewer any production access.
+*Why — independent judgement:* Seeing the recommendation first can influence
+the owner's decision. Recording both choices separately makes disagreement
+visible. Following the released change can reveal risks both reviewers missed.
 
 ## V0.5.11 — 2026-12-21
 
