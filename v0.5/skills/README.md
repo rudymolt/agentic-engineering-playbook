@@ -18,7 +18,7 @@ an implicit setup interview or replacement of customized tracker files.
 Every local skill carries `agents/openai.yaml` with Codex picker metadata (`interface.display_name` and `interface.short_description`). Metadata and frontmatter must agree on invocation ownership; picker visibility never broadens the user's authority grant.
 
 <!-- generated: upstream/local-skills -->
-local_skills[13]{name,invocation}:
+local_skills[15]{name,invocation}:
   whats-next, model
   model-router, model
   ai-playbook-upgrade-project, model
@@ -31,6 +31,8 @@ local_skills[13]{name,invocation}:
   ai-playbook-blast-radius, model
   ai-playbook-configure, user
   ship-release, model
+  bro, user
+  in-your-own-words, user
   matt-retro, user
 <!-- /generated: upstream/local-skills -->
 
@@ -54,6 +56,28 @@ an explicit approved **deliver to PR** or admitted K4.1 action starts it.
 | `/ai-playbook-blast-radius` | Concrete risky revisions need a discoverable route from material assumptions to executable affected-code evidence | It reports unproven risks and requests scoped proof helpers; it does not lower risk classes, authority gates, or fresh verification requirements |
 | `/ship-release` | Natural-language requests such as “cut a release” must reach the release reconciler | Its description requires explicit release intent; it preserves approval, push, tag, and GitHub invariants |
 | `/model-router` | Lane boundaries and typed `models` / `openai defaults` replies must reach one consistent chooser | It selects and launches a route only after the human's lane action; stage and external-mutation gates remain intact |
+
+## Ask for a clearer explanation
+
+Both commands come with the playbook. Use them explicitly at any stage.
+
+| When | Claude | Codex | What you get |
+|---|---|---|---|
+| Check that the agent understood your request | [`/in-your-own-words`](in-your-own-words/SKILL.md) | `$in-your-own-words` | The goal, the problem behind it and any important assumptions |
+| Simplify the agent's last answer | [`/bro`](bro/SKILL.md) | `$bro` | A shorter explanation that keeps the facts, risks and decisions |
+
+For example, suppose you want to see which orders need attention before
+packing them. With `/in-your-own-words`, a useful reply is “You want to catch
+orders with missing details before someone packs the wrong items. I’m
+assuming you still want staff to decide how to fix them.”
+
+After “The validator accepted 54 invalid inputs despite a green test suite”,
+`/bro` could reply “The program let 54 bad entries through. The tests passed
+because they missed that mistake.”
+
+Neither command starts work or grants approval. Both use the standard
+project skill installation. [Check for existing copies](ai-playbook-upgrade-project/MIGRATIONS.md#communication-commands)
+before upgrading.
 
 ## Two independently callable retros
 

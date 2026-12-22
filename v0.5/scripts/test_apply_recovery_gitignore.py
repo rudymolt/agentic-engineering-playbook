@@ -316,7 +316,7 @@ class ApplyRecoveryGitignoreTests(unittest.TestCase):
             for case in ('edited', 'partial', 'stale', 'owned-registry', 'source-manifest'):
                 with self.subTest(case=case):
                     project = root / case
-                    shutil.copytree(original, project)
+                    shutil.copytree(original, project, symlinks=True)
                     delivery = project / '.agents/skills/ai-playbook-deliver'
                     (delivery / 'user-owned.txt').write_text('Preserve this unrelated content\n')
                     lock = delivery / 'manifest-lock.yml'

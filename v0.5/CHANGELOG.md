@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## V0.5.13 — 2026-12-22
+
+This release adds two commands for checking your agent's understanding and simplifying its answers.
+
+- **Check understanding.** Use `/in-your-own-words` in Claude Code or `$in-your-own-words` in Codex to restate the goal, problem and assumptions before work starts.
+- **Simplify an answer.** Use `/bro` or `$bro` to restate the last reply in plain English while keeping risks, uncertainties and decisions visible.
+- **Install once.** Bootstrap and upgrade install [both commands](skills/README.md#ask-for-a-clearer-explanation) by default. They run only when requested. Setup flags [existing copies](skills/ai-playbook-upgrade-project/MIGRATIONS.md#communication-commands) for review and preserves customisations.
+
+*Why — shared understanding:* A short restatement can catch a misunderstanding
+before work starts or make a technical answer useful to the person deciding.
+
 ## V0.5.12 — 2026-12-22
 
 This release adds an optional trial for comparing independent merge advice with human decisions and production outcomes.

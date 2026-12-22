@@ -16,6 +16,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import communication_skills  # noqa: E402
 import template_base  # noqa: E402
 import release_provenance  # noqa: E402
 import skill_adoption  # noqa: E402
@@ -706,6 +707,9 @@ def migrate_templates(
         if Path(relative).parts[:2] == (".agents", "skills")
         and len(Path(relative).parts) > 2
     }
+    # Older projects may have recorded only root templates. Adding the two
+    # commands must not opt them into every other skill on the next upgrade.
+    had_skill_inventory = bool(known_skill_dirs.difference(communication_skills.NAMES))
     for relative in sorted(set(files) - set(managed)):
         report.add_provenance_review(
             f"{relative}: recorded provenance path is absent from the current managed-file "
@@ -731,7 +735,7 @@ def migrate_templates(
                     parts[:2] == (".agents", "skills")
                     and len(parts) > 2
                     and parts[2] not in known_skill_dirs
-                    and bool(known_skill_dirs)
+                    and (had_skill_inventory or parts[2] in communication_skills.NAMES)
                 )
                 if not is_new_default_skill:
                     continue
@@ -913,6 +917,10 @@ def upgrade_project(
             "the deterministic migrator supports V0.4 and V0.5 projects; "
             "use the explicit file-by-file migration plan for older editions"
         )
+    for review in communication_skills.reviews(project):
+        report.add_provenance_review(review)
+    if report.manual_reviews:
+        return report
     try:
         glossary_changes = glossary_migration.migrate(
             project, accept_renamed="GLOSSARY.md" in (adopt_current or set())
@@ -953,6 +961,8 @@ def upgrade_project(
         adopt_current or set(),
         render_root_override=playbook_root if previous_version else None,
     )
+    if not report.manual_reviews:
+        communication_skills.link_claude(project, report)
     install_or_upgrade_delivery(project, report)
 
     for relative in ("AGENTS.md", "CLAUDE.md", "docs/agents/domain.md", "GLOSSARY.md", "GLOSSARY-MAP.md"):
@@ -1154,6 +1164,7 @@ def main(argv: list[str] | None = None) -> int:
         print('inventory adoption blocked: ' + str(error), file=sys.stderr)
         return 2
     if args.plan:
+        communication_skills.print_plan(args.project)
         print('Upgrade plan: preserve project content, settings, bindings and setup; merge managed templates through the existing tiers.')
         print('Required migration review or preservation conflicts withhold certification and inventory adoption. Review tier-3 diffs before Apply.')
         if skill_plan is not None:

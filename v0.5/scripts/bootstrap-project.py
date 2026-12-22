@@ -12,6 +12,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import communication_skills  # noqa: E402
 import template_base  # noqa: E402
 import release_provenance  # noqa: E402
 import skill_adoption  # noqa: E402
@@ -319,6 +320,10 @@ def bootstrap_project(
                 "use /ai-playbook-upgrade-project for a reviewed patch-release migration"
             )
 
+    report.manual_reviews.extend(communication_skills.reviews(project))
+    if report.manual_reviews:
+        return report
+
     for source_name, target_name in ROOT_TEMPLATE_FILES.items():
         if target_name == ".playbook-state.yml" and state_path.exists():
             continue
@@ -360,6 +365,8 @@ def bootstrap_project(
                 project_name,
                 report,
             )
+    if not report.manual_reviews:
+        communication_skills.link_claude(project, report)
     install_delivery_skill(project, playbook_root, report)
 
     gitignore_path = project / ".gitignore"
@@ -460,6 +467,7 @@ def print_plan(project: Path, playbook_root: Path, *, ui: str, ci: str) -> None:
     else:
         print("CI: preserve and verify the existing mapping")
     print("Skills: install local skills plus manifest-owned /ai-playbook-deliver under .agents/skills/")
+    communication_skills.print_plan(project)
     print("Optional skills (not installed): " + (", ".join(OPTIONAL_LOCAL_SKILLS) or "none"))
     print("Provenance: record pristine template bases under .playbook-base/ (committed, machine-owned)")
     gitignore_path = project / ".gitignore"

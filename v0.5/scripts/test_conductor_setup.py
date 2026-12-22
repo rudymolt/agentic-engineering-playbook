@@ -553,7 +553,7 @@ class ConductorSetupTest(SetupFixture):
         shutil.copy2(bundled / 'LICENSE', conflict / 'LICENSE')
         (conflict / 'tests.md').write_text('Committed project guidance\n')
         alias = self.project / '.claude/skills/tdd'
-        alias.parent.mkdir(parents=True)
+        alias.parent.mkdir(parents=True, exist_ok=True)
         alias.symlink_to('../../.agents/skills/tdd', target_is_directory=True)
         partial = self.setup_report('0', code=2)
         rows = {(r['runtime'], r['path']): r for r in partial['discovery_aliases']}

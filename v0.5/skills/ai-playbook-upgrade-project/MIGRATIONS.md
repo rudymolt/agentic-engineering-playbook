@@ -92,6 +92,28 @@ After a clean run, verify that project `CLAUDE.md` and project `AGENTS.md` point
 Use a second checkout of public `main` for changes. Keep application projects pointed at the stable release checkout until a later upgrade is deliberately run. Do not retarget a project to the moving development checkout.
 
 
+## Communication commands
+
+Bootstrap and upgrade install `bro` and `in-your-own-words` under
+`.agents/skills/` from the playbook itself. Both require an explicit request.
+Setup links the same directories into `.claude/skills/` for Claude.
+Use the [discovery checks](../../10-process/00-prereqs.md) to verify
+the command resolves to the intended source. Check user-level skills too.
+
+When preview reports an existing command, keep the previous version active
+until the owner approves a migration. Back up the existing files and
+installer history outside discovery. Compare edits, retire only those two
+entries from any separate installer and move conflicting copies aside
+before retrying. Keep other personal skills intact. Do not run two installers
+for the same name. Restore the prior checkout, inventory and installer together
+if reverting. Reapply approved customisations to the managed copies and
+verify a second upgrade makes no changes.
+
+After host reload, try both [commands](../README.md#ask-for-a-clearer-explanation)
+on each host. Check that the goal restatement can be corrected and that
+simplification preserves any risk or unanswered decision. Recheck command
+ownership after updates to the playbook, upstream skills or host settings.
+
 ## Independent retro commands
 
 Upgrade installs the local `matt-retro` adapter, its pinned full workflow and
