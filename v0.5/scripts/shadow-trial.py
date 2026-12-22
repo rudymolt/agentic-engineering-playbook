@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 
 
-FIELDS = {"repository", "branch", "policy", "runner", "model", "skills", "host", "settings"}
+FIELDS = {"repository", "branch", "policy", "scope", "deployment",
+          "runner", "model", "skills", "host", "settings"}
 RESULTS = {
     "Off": (1, "No active control. Continue ordinary human review."),
     "Paused": (3, "Stop observation. Check the private control, edition and fresh evidence with the owner."),
@@ -44,6 +45,10 @@ def check(path):
         if (not isinstance(value, str) or not value.strip()
                 or value.partition("—")[0].strip().lower() in {"unknown", "unavailable"}):
             return "Paused", "missing_evidence"
+    if (approved["scope"], approved["deployment"]) not in {
+        ("routine", "manual"), ("application", "manual"), ("application", "on-merge")
+    }:
+        return "Paused", "unsupported_scope_or_deployment"
     if sys.stdin.isatty():
         return "Paused", "supply_current_json_on_stdin"
     current = json.load(sys.stdin, object_pairs_hook=unique_fields)

@@ -13,7 +13,7 @@
 
 Turn an idea into a clear specification, build it in manageable pieces, verify the result, and carry lessons into the next feature. You bring the goals and judgement. The playbook gives your agent a repeatable way to work.
 
-**Current release:** V0.5.11 · [Release notes](v0.5/CHANGELOG.md#v0511--2026-12-21)
+**Current release:** V0.5.12 · [Release notes](v0.5/CHANGELOG.md#v0512--2026-12-22)
 
 **Humans:** [Get started](#get-started) · [Glossary](GLOSSARY.md#language) · **Agents:** [Read the agent digest](v0.5/AGENT-DIGEST.md)
 
@@ -33,13 +33,13 @@ Use it when you are building a new product or working on an existing codebase an
 
 The human owns goals, acceptance criteria, and consequential decisions. The agent plans, implements, checks, and records the work within the agreed scope.
 
-## What's new in V0.5.11
+## What's new in V0.5.12
 
-- **Faster offline configuration.** The playbook checks installed skills once when looking up defaults and checks again on the next request.
-- **Restored API price estimates.** The playbook can read OpenAI’s Standard short-context prices when short and long rates appear together. Subscription billing is unchanged.
-- **Stronger upgrade checks.** Maintainers can test that cancelling a change preserves a saved skill choice and that an upgrade protects local edits.
+- **Try a second opinion on merges.** In an optional [shadow trial](v0.5/10-process/shadow-merge.md), a fresh reviewer records advice privately. You record your own decision before seeing the advice. Safety warnings reach you immediately.
+- **Review changes that go live.** You can include application changes even when merging publishes them to customers. The reviewer checks customer impact, tests and recovery plans. You still perform every trial merge.
+- **Measure the results.** A private scorecard tracks missed risks, unnecessary referrals, production incidents, review time and AI usage. Installing or upgrading leaves the trial off.
 
-Read the [V0.5.11 changelog](v0.5/CHANGELOG.md#v0511--2026-12-21) and preview your project’s upgrade with the [upgrade skill](v0.5/skills/ai-playbook-upgrade-project/SKILL.md).
+Read the [V0.5.12 changelog](v0.5/CHANGELOG.md#v0512--2026-12-22) and preview your project’s upgrade with the [upgrade skill](v0.5/skills/ai-playbook-upgrade-project/SKILL.md).
 
 ## How it works
 
@@ -149,7 +149,7 @@ You need a coding-agent environment, such as Codex or Claude Code, that can read
 Clone this repository into a separate directory using the repository URL from GitHub's **Code** button:
 
 ```sh
-git clone --branch v0.5.11 --depth 1 REPOSITORY_URL playbook
+git clone --branch v0.5.12 --depth 1 REPOSITORY_URL playbook
 ```
 
 Replace `REPOSITORY_URL` with the copied URL. Keep this checkout at the release tag so development changes cannot silently change the instructions your project uses.

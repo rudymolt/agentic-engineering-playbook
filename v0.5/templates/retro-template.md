@@ -83,6 +83,20 @@ repository. Fill it there using stage 12 and mark gaps `unavailable — {reason}
 | Week −1 | | | | | | | | |
 | Trial to date | | | | | | | | |
 
+Record each comparison privately against the same change ID, base, head,
+policy and evidence. Include UTC times for the assessment, initial owner
+choice, reveal and final action. Note reasons, any early warning or exposure,
+deployment outcome, incident IDs and follow-up end.
+
+Repeat by primary work type and deployment effect for each period.
+Report counts alongside their denominators and label missing data.
+
+| Type / deployment | Eligible / screened | Independent pairs / exposed | Unsafe / positives | Unnecessary / referrals | Production incidents / affected changes | Extra interventions | Review minutes / AI usage |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| {type / effect} | | | | | | | |
+
+- Explain disagreements and changes of mind. Include protected cases in
+  safety totals. Deduplicate incident IDs across rows.
 - Reconcile unique changes, exclusions, protected work, missing assessments,
   cancellations, withdrawals, open work and incomplete follow-up.
 - Reconcile attempts and verdicts by revision, including superseded results.

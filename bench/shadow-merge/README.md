@@ -51,12 +51,33 @@ failure stops handoff. Never retry outside isolation.
   It cannot authenticate an operator, prove the supplied facts or establish
   current GitHub state.
 - The worker inspects content without running it. A positive requires
-  bounded, reversible impact and no automatic production effect. Supported
+  bounded, reversible impact. The default routine scope requires no automatic
+  production effect. Supported
   examples are a single `teh` to `the` correction in an operator-approved
   README sentence about a guide, introduction, example or overview, and
   a literal length assertion in a new test function in the disposable count
   fixture (`tests/unit/test_*.py`). Test changes outside that grammar block for inspection.
   Mixed files, renames, commands and unfamiliar edits go to the owner.
+
+## Application examples
+
+The [application tests](../test_shadow_application.py) explicitly set
+`policy.trial_scope` to `application`. All 23 cases model a human merge
+that deploys. The operator supplies the assessment of customer harm,
+affected tests, rollback, deployment failure and business and protected
+work. Append that assessment as the fourth subject element before hashing.
+Changes to these inputs invalidate the earlier verification.
+
+Five examples pass, six require human judgement and twelve block. The
+application examples add only three exact edits to the routine grammar
+(focus styling, page count and a sort option). The tests include an
+unrelated script disguised as a filter edit, protected work, a failed
+rollout plan and stale evidence. The original routine guard still applies
+without the wider choice. Neither grammar can judge arbitrary project code.
+
+These synthetic commands display answers for testing. For real work follow
+the [private decision procedure](../../v0.5/10-process/shadow-merge.md#record-independently-before-revealing-advice)
+with a fresh reviewer and a separate recorder. Never send real changes here.
 
 ## Isolation and retention
 

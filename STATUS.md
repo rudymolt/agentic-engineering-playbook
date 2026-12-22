@@ -6,10 +6,10 @@
 
 ## Release
 
-**V0.5.11** — 2026-12-21. This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.
+**V0.5.12** — 2026-12-22. This release adds an optional trial for comparing independent merge advice with human decisions and production outcomes.
 
+- V0.5.11 — 2026-12-21. This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.
 - V0.5.10 — 2026-12-14. This release protects project settings during upgrades, checks Cloud QA targets before changing data and makes security review independent of external skills.
-- V0.5.9 — 2026-11-19. This release updates Matt Pocock’s skills to v1.3.2 and gstack to v1.101.0.0.
 
 Full history: [`v0.5/CHANGELOG.md`](v0.5/CHANGELOG.md).
 

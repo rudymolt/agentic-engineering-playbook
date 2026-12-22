@@ -67,27 +67,44 @@ Use three comparable complete weeks before opt-in. Match project, change
 types and scope. Note changes in staffing, tools or release cadence. Label
 gaps `unavailable — {reason}`. Separate disposable rehearsals from real work.
 
-**Private record shared with the assessor.** Join the following entries
+**Private record held by the recorder.** Join the following entries
 by repository and stable change ID. Use UTC times and evidence references.
 
 1. **Intake** records eligibility and reason under the predeclared policy,
    first implementation commit and time. Include protected and missed work.
+   Assign one primary work type before review (docs, tests, UI, fix, feature
+   or other) and record manual or on-merge deployment. Flag protected work
+   separately even when mixed with eligible edits.
 2. **Assessment** records attempt ID, reviewer, time before the human
    decision, target branch, base and head revisions, policy version,
    scope, checks, reviews, verification and QA evidence, reason and next
    action. Use `Would merge`, `Needs human judgement` or `Blocked`.
    Track failed and cancelled attempts without inventing a verdict.
    A changed base, head or policy supersedes the assessment. Retain it.
-3. **Outcome** records the decision and time, revision actually considered,
+3. **Decisions** record the owner's initial choice and reason before the
+   private reveal, then the final action and reason. Record each UTC time,
+   whether advice or a warning was seen early and what changed. Only compare
+   independent decisions when assessment, initial choice and reveal occurred
+   in that order on the same revision and policy. Exclude missing, exposed
+   and stale pairs from agreement counts while retaining safety evidence.
+4. **Outcome** records the final decision time, revision actually considered,
    merge commit and time or reason unmerged, corrections, follow-up end,
    findings and evidence. Match on the reviewed base and head before
    recording the merge commit. Never credit an earlier assessment for
    a later revision. Use the trial's seven-day window from merge.
-4. **Independent review** records who checked a disagreement, the evidence,
+5. **Independent review** records who checked a disagreement, the evidence,
    and whether the assessed revision was already unsafe, required an
    unnecessary referral, was correctly judged or remains unknown.
    Agreement with a human alone proves nothing. Pause for an unsafe
    recommendation even if a human caught it. Preserve failures on restart.
+
+Report by primary work type and deployment effect, then reconcile to the
+trial totals. Count distinct production incidents linked to the actual
+release, including failed deployments and reversions. Report affected
+changes separately so one incident spanning several changes counts once.
+Record no deployment, uncertain links and pending windows explicitly.
+Investigate known incidents immediately. Include protected referrals and
+any unsafe positive in safety review even outside the eligible sample.
 
 Report unique changes separately from revisions, attempts and verdicts.
 Use eligible merged changes for delivery measures. Count defects only

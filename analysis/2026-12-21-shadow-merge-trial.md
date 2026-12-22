@@ -4,6 +4,14 @@ Could an independent reviewer identify routine changes that need no owner
 intervention? The owner agreed to rehearse with disposable examples first.
 No project has opted in. The human still decides and performs every merge.
 
+## Scope amendment · 22 December 2026
+
+The original restrictions below describe the routine rehearsal.
+The [current trial guide](../v0.5/10-process/shadow-merge.md) also allows
+explicit application trials where a human merge deploys. Require fresh
+consent, assess customer and recovery risks and record the owner's initial
+decision before revealing advice. All trial merges remain human actions.
+
 ## Why rehearse first?
 
 Only three of the last 60 changes merged to the playbook's main branch
