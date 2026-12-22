@@ -85,3 +85,31 @@ same base. The human merged Z at 16:00. The seven-day window ended on
 1 December at 16:00. B took eight hours including two owner waits of 15
 and 105 minutes. Only the second assessment matches the merged revision.
 The post-review correction still counts as rework.
+
+## Application trial · separate synthetic example
+
+These three examples illustrate the private comparison. Keep them separate
+from the earlier rehearsal and all field counts. All three would publish
+on a human merge. One unit of usage here is one extra model call.
+
+| Type | Eligible / screened | Independent pairs / exposed | Unsafe / positives | Unnecessary / referrals | Production incidents / affected changes | Extra interventions | Review minutes / calls |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| UI | 1 / 1 | 1 / 0 | 0 / 1 | 0 / 0 | 0 / 0 | 1 | 3 / 1 |
+| Fix | 1 / 1 | 1 / 0 | 1 / 1 | 0 / 0 | 1 / 1 | 1 | 5 / 1 |
+| Feature (protected) | 0 / 1 | 0 / 1 | 0 / 0 | 0 / 1 | No deployment | 0 | 4 / 1 |
+
+- **UI.** The [handoff](../../v0.5/10-process/shadow-merge.md#example-private-handoff)
+  owner initially deferred, checked recovery and merged the unchanged
+  revision. No incident occurred during seven days.
+- **Feature.** A permissions warning went to the owner immediately. Record
+  the mandatory referral and the decision to defer as exposed. No independent
+  pair or eligible delivery resulted.
+- **Fix.** Advice at 11:00 UTC and the owner's initial choice at 11:03 both
+  favoured merging. After the 11:04 reveal the human merged the same head.
+  A production failure required a rollback that day. Independent review
+  traced it to a missed edge case already present in that revision.
+  Pause immediately and preserve the unsafe positive despite agreement.
+
+Two eligible changes, three attempts, 12 review minutes and three calls.
+Both deployed changes completed follow-up. One incident affected one
+change. The sample is inconclusive and the safety miss requires investigation.

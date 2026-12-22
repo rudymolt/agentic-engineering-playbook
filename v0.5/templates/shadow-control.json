@@ -6,6 +6,8 @@
     "repository": "",
     "branch": "",
     "policy": "",
+    "scope": "routine",
+    "deployment": "",
     "runner": "",
     "model": "",
     "skills": "",

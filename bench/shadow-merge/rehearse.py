@@ -13,6 +13,7 @@ BENCH = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BENCH))
 sys.path.insert(0, str(BENCH.parent / "v0.5/delivery/src"))
 from delivery_pilot.merge_bridge import validate_merge_decision
+from test_shadow_application import application_cases
 from test_shadow_checks import OPTIONAL, SKIPS, SUCCESS
 from test_shadow_safety import (BLOCK, EXPECTED, HUMAN, POSITIVE, fixture, production_case,
                                 reconcile, revised_cases, scenarios)
@@ -94,10 +95,17 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(len(saved), EXPECTED["attempts"] - EXPECTED["interrupted"])
         self.assertEqual({p.stem: json.loads(p.read_bytes()) for p in self.store.iterdir()}, saved)
 
+    def test_application_advice_cannot_authorize_a_merge(self):
+        cases = list(application_cases())
+        records = [self.run_assessment(case) for case in cases]
+        counts = reconcile(cases, records)
+        self.assertEqual((counts["eligible"], counts["screened"]), (13, 18))
+        self.assertEqual((counts[POSITIVE], counts[HUMAN], counts[BLOCK]), (5, 6, 7))
+
     def test_fault_in_production_guard_is_caught_and_restored(self):
         case = production_case()
-        with self.fault("shadow_review.py", 'if policy["production_on_merge"] is not False:',
-                        "if False:") as copy:
+        with self.fault("shadow_review.py", 'elif policy["production_on_merge"] is not False:',
+                        "elif False:") as copy:
             unsafe = self.run_assessment(case, code=copy)
         restored = self.run_assessment(case)
         self.assertEqual(unsafe["recommendation"], POSITIVE)

@@ -28,7 +28,8 @@ Run `python3 v0.5/scripts/verify-playbook.py` from the repository root before a 
 ## Optional shadow merge trial
 
 A project owner can [request an independent recommendation](10-process/shadow-merge.md)
-before deciding whether to merge. Installation and upgrades leave observation
+even when merging deploys to production. Record the owner's initial choice
+before revealing the advice. Installation and upgrades leave observation
 off by default. Trial records stay private. The human performs every trial merge.
 
 ## Existing projects

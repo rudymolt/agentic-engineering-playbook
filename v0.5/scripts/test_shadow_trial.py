@@ -19,6 +19,7 @@ class ShadowTrialTests(unittest.TestCase):
         self.addCleanup(private.cleanup)
         self.control = Path(private.name) / "control.json"
         self.current = dict(repository="sample/project", branch="main", policy="scope-2",
+                            scope="routine", deployment="manual",
                             runner="isolated-1", model="verified-1", skills="inventory-1",
                             host="rules-1", settings="settings-1")
         self.approval = dict(mode="observe", consent="decision-1", approved=self.current,
@@ -79,3 +80,18 @@ class ShadowTrialTests(unittest.TestCase):
         for text in ("{", "[]", '{"mode":"paused",' + json.dumps(self.approval)[1:]):
             self.control.write_text(text)
             self.check("Paused")
+
+    def test_wider_scope_requires_matching_explicit_owner_choice(self):
+        legacy = {k: v for k, v in self.current.items() if k not in ("scope", "deployment")}
+        self.control.write_text(json.dumps(dict(self.approval, approved=legacy)))
+        self.check("Paused", legacy)
+        current = dict(self.current, scope="application", deployment="on-merge")
+        self.control.write_text(json.dumps(self.approval))
+        self.check("Paused", current)
+        self.control.write_text(json.dumps(dict(self.approval, approved=current)))
+        self.check("Compatible", current)
+        self.check("Paused", dict(current, deployment="manual"))
+        for override in (dict(scope="routine"), dict(scope="auto"), dict(deployment="uncertain")):
+            bad = {**current, **override}
+            self.control.write_text(json.dumps(dict(self.approval, approved=bad)))
+            self.check("Paused", bad)

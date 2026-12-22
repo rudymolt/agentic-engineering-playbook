@@ -16,6 +16,14 @@ recommendation. Retain each assessment and count the change once.
 before changing how merges work. A change to the release, policy, tools or
 host requires a fresh compatibility review.
 
+- Allow explicit application trials on branches where human merges deploy.
+  Record the owner's choice before revealing advice. Track incidents, reviewer
+  effort and judgement by work type. Earlier controls pause for reapproval.
+
+*Why — independent decisions:* Owners need to evaluate real application
+changes without letting early advice bias their initial decisions or
+granting the reviewer any production access.
+
 ## V0.5.11 — 2026-12-21
 
 This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.

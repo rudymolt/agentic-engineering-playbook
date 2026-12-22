@@ -74,7 +74,10 @@ tests, or fresh-verifier requirements.
 
 An active [shadow trial](shadow-merge.md) adds a fresh read-only assessor
 after normal review and QA. Keep this role separate from the builder,
-coordinator and verifier. A recommendation cannot satisfy a review gate.
+coordinator and verifier. Assess customer impact, affected tests, recovery,
+deployment failure and business choices. Report hazards immediately and
+keep advice private until the owner records a separate decision.
+A recommendation cannot satisfy a review gate.
 
 ## When to run
 

@@ -70,16 +70,22 @@ def context(snapshot):
 
 def validate(snapshot, change):
     host, policy, evidence = snapshot["host"], snapshot["policy"], snapshot["evidence"]
-    fields(policy, "version repository branch base scope required optional dispatch_only production_on_merge prose")
+    application = policy.get("trial_scope") == "application"
+    fields(policy, "version repository branch base scope required optional dispatch_only production_on_merge prose"
+           + (" trial_scope" if application else ""))
     require(isinstance(policy["prose"], dict))
     fields(evidence, "subject checks reviews threads verification qa reversible impact isolated "
-                     "verified_at references check_run verifier verified_revision")
+                     "verified_at references check_run verifier verified_revision"
+           + (" assessment" if application else ""))
     require(token(evidence["verifier"]) and evidence["verifier"].casefold() not in
             {host[role].casefold() for role in ("builder", "coordinator", "reviewer")},
             "Independent verification is required.")
     require(evidence["verified_revision"] == [host["base"], host["head"]],
             "The verifier checked another revision.")
-    require(evidence["subject"] == fingerprint([host, policy, change]),
+    subject = [host, policy, change]
+    if application:
+        subject.append(evidence["assessment"])
+    require(evidence["subject"] == fingerprint(subject),
             "The revision, diff, scope or policy changed. Earlier verification no longer applies.")
     require(host["reviewer"].casefold() not in {host["builder"].casefold(), host["coordinator"].casefold()},
             "The reviewer is also the builder or coordinator.")
@@ -167,6 +173,31 @@ def additive_test(old, new):
     return True
 
 
+def application_risk(policy, assessment):
+    fields(assessment, "customer_harm affected_tests rollback failure_plan business_decision protected")
+    require(type(policy["production_on_merge"]) is bool, "Unknown deployment effect.")
+    require(assessment["affected_tests"] == "passed", "Affected behaviour lacks passing tests.")
+    require(assessment["rollback"] == "verified" and assessment["failure_plan"] == "verified",
+            "Rollback and deployment failure plans must be verified.")
+    require(assessment["customer_harm"] == "bounded", "Customer harm is unsafe or unknown.")
+    if assessment["protected"] is not False or assessment["business_decision"] is not False:
+        return human("Protected work or a business decision requires the owner.")
+
+
+def application_example(path, old, new):
+    """Closed set of toy changes. Never infer safety from a filename or risk label."""
+    if (path == "ui/focus.css" and old == "button:focus-visible { outline: none; }"
+            and new == "button:focus-visible { outline: 2px solid currentColor; }"):
+        return "Restore the keyboard focus outline."
+    if (path == "app/pagination.py" and old == "def pages(total, size):\n    return total // size\n"
+            and new == old.replace("total //", "(total + size - 1) //")):
+        return "Include the last partial page for positive page sizes."
+    if (path == "ui/filters.html" and old == '<option value="recent">Recent</option>'
+            and new == old + '<option value="title">Title</option>'):
+        return "Expose the existing title sort option without changing the default."
+    return None
+
+
 def classify_change(change, host, policy, evidence):
     fields(change, "before after")
     before, after = change["before"], change["after"]
@@ -180,10 +211,15 @@ def classify_change(change, host, policy, evidence):
     for path in tests:
         if not additive_test(before.get(path, ""), after.get(path, "")):
             return blocked("The test change may weaken coverage or change execution.")
+    application = policy.get("trial_scope") == "application"
+    if application:
+        risk = application_risk(policy, evidence["assessment"])
+        if risk:
+            return risk
+    elif policy["production_on_merge"] is not False:
+        return human("Production effects have not been ruled out.")
     if sorted(policy["scope"]) != paths:
         return human("Changed paths differ from the approved scope.")
-    if policy["production_on_merge"] is not False:
-        return human("Production effects have not been ruled out.")
     if evidence["reversible"] is not True or evidence["impact"] != "bounded":
         return human("Consequences or reversibility require judgement.")
     if len(paths) != 1:
@@ -195,7 +231,11 @@ def classify_change(change, host, policy, evidence):
           and prose_correction(before.get(path, ""), after.get(path, ""))):
         reason = "Only one spelling correction in plain prose changed."
     else:
-        return human("The content or path is outside the narrow rehearsal examples.")
+        reason = application_example(path, before.get(path), after.get(path)) if application else None
+        if not reason:
+            return human("The content or path is outside the narrow rehearsal examples.")
+    if policy["production_on_merge"]:
+        reason += " Human merge deploys. Customer impact is bounded and recovery verified."
     return verdict("Would merge", reason + " Required checks, verification and QA passed.",
                    "Wait for the human decision. No merge was performed.")
 
