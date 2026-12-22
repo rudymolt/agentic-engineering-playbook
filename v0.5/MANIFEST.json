@@ -1613,8 +1613,8 @@
     },
     {
       "path": "scripts/shadow-trial.py",
-      "sha256": "6b4f0692b047139597ac516c5c3e62bedf6e0cb2e12dcf55f829c5c84f18fa34",
-      "size": 2865
+      "sha256": "a6ca896f66f0b637eb9389f00432b4f38b36cbedada15657c74246e0397325ef",
+      "size": 2876
     },
     {
       "path": "scripts/skill-bindings.md",
@@ -1893,8 +1893,8 @@
     },
     {
       "path": "scripts/test_shadow_trial.py",
-      "sha256": "5ff53761ff81076b9ec644622aa810a621750229b46e8f8067f532472f4c5d4b",
-      "size": 3762
+      "sha256": "95f2e1fa23202f6e6f581d307151eba7a15b3f4b1370c46942137ff36958b07d",
+      "size": 4016
     },
     {
       "path": "scripts/test_skill_adoption.py",

@@ -64,6 +64,11 @@ class ShadowTrialTests(unittest.TestCase):
                 self.control.write_text(json.dumps({**self.approval, **override}))
                 self.check("Paused")
 
+    def test_repository_name_can_start_with_unknown(self):
+        current = {**self.current, "repository": "unknowns/project"}
+        self.control.write_text(json.dumps(dict(self.approval, approved=current)))
+        self.check("Compatible", current)
+
     def test_missing_or_ambiguous_evidence_cannot_match_itself(self):
         self.control.write_text(json.dumps(self.approval))
         self.check("Paused", None)

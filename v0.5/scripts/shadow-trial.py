@@ -42,7 +42,7 @@ def check(path):
         return "Paused", "invalid_inventory"
     for value in [control["consent"], *approved.values()]:
         if (not isinstance(value, str) or not value.strip()
-                or value.strip().lower().startswith(("unknown", "unavailable"))):
+                or value.partition("—")[0].strip().lower() in {"unknown", "unavailable"}):
             return "Paused", "missing_evidence"
     if sys.stdin.isatty():
         return "Paused", "supply_current_json_on_stdin"
