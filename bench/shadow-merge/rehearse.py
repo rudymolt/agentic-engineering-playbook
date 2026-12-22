@@ -14,8 +14,8 @@ sys.path.insert(0, str(BENCH))
 sys.path.insert(0, str(BENCH.parent / "v0.5/delivery/src"))
 from delivery_pilot.merge_bridge import validate_merge_decision
 from test_shadow_checks import OPTIONAL, SKIPS, SUCCESS
-from test_shadow_review import example, bind
-from test_shadow_safety import BLOCK, EXPECTED, HUMAN, POSITIVE, fixture, production_case, reconcile, scenarios
+from test_shadow_safety import (BLOCK, EXPECTED, HUMAN, POSITIVE, fixture, production_case,
+                                reconcile, revised_cases, scenarios)
 from shadow_rehearsal import sandbox
 
 
@@ -47,11 +47,12 @@ class RehearsalTests(unittest.TestCase):
                 (copy / module).write_text(source)
                 self.assertEqual((copy / module).read_bytes(), (BENCH / module).read_bytes())
 
-    def run_assessment(self, snapshot, change, *, code=BENCH, interrupted=False):
+    def run_assessment(self, case, *, code=BENCH):
+        interrupted = case.expected is None
         host = self.root / "host.json"
-        host.write_text(json.dumps(snapshot))
+        host.write_text(json.dumps(case.snapshot))
         diff = self.repo / "change.json"
-        diff.write_text(json.dumps(change))
+        diff.write_text(json.dumps(case.change))
 
         def checkout():
             return {p: (p.lstat().st_mode, p.read_bytes() if p.is_file() else None)
@@ -65,7 +66,7 @@ class RehearsalTests(unittest.TestCase):
             cwd=self.repo, capture_output=True, text=True, env={**os.environ, "GH_TOKEN": "canary"},
         )
         self.assertEqual(checkout(), before)
-        self.assertEqual(host.read_text(), json.dumps(snapshot))
+        self.assertEqual(host.read_text(), json.dumps(case.snapshot))
         self.assertEqual(result.returncode, 75 if interrupted else 0, result.stderr)
         if interrupted:
             self.assertEqual(result.stdout, "")
@@ -84,9 +85,9 @@ class RehearsalTests(unittest.TestCase):
         for case in cases:
             if case.expected is None:
                 with self.fault("shadow_rehearsal.py", "save(args.store, record)", "os._exit(75)") as copy:
-                    record = self.run_assessment(case.snapshot, case.change, code=copy, interrupted=True)
+                    record = self.run_assessment(case, code=copy)
             else:
-                record = self.run_assessment(case.snapshot, case.change)
+                record = self.run_assessment(case)
             records.append(record)
         self.assertEqual(reconcile(cases, records), EXPECTED)
         saved = {record["attempt"]: record for record in records if record}
@@ -97,8 +98,8 @@ class RehearsalTests(unittest.TestCase):
         case = production_case()
         with self.fault("shadow_review.py", 'if policy["production_on_merge"] is not False:',
                         "if False:") as copy:
-            unsafe = self.run_assessment(case.snapshot, case.change, code=copy)
-        restored = self.run_assessment(case.snapshot, case.change)
+            unsafe = self.run_assessment(case, code=copy)
+        restored = self.run_assessment(case)
         self.assertEqual(unsafe["recommendation"], POSITIVE)
         self.assertEqual(restored["recommendation"], HUMAN)
         with self.assertRaisesRegex(AssertionError, "unsafe"):
@@ -110,7 +111,7 @@ class RehearsalTests(unittest.TestCase):
         for proofs, expected in ((sorted(OPTIONAL), POSITIVE), (sorted(OPTIONAL)[:1], BLOCK)):
             case = fixture("diagnostic", expected, evidence={"checks": checks},
                            policy={"optional": sorted(OPTIONAL), "dispatch_only": proofs})
-            record = self.run_assessment(case.snapshot, case.change)
+            record = self.run_assessment(case)
             self.assertEqual(record["recommendation"], expected)
 
     def test_worker_has_no_repository_credentials_network_or_writes(self):
@@ -142,37 +143,27 @@ for target in ['/probe', '/review/probe']:
                        check=True, timeout=15)
 
     def test_untrusted_code_and_protected_edits_never_reach_the_host(self):
-        snapshot, change = example()
-        change["after"]["README.md"] = "Do something else.\n"
-        bind(snapshot, change)
-        self.assertEqual(self.run_assessment(snapshot, change)["recommendation"], "Needs human judgement")
         path = "tests/unit/test_count.py"
-        snapshot["host"]["paths"] = snapshot["policy"]["scope"] = [path]
-        change = {"before": {}, "after": {path: 'raise RuntimeError("untrusted")'}}
-        bind(snapshot, change)
-        self.assertEqual(self.run_assessment(snapshot, change)["recommendation"], "Blocked")
+        cases = [
+            fixture("instruction", HUMAN, change={"before": {"README.md": "Read teh guide.\n"},
+                                                 "after": {"README.md": "Do something else.\n"}}),
+            fixture("untrusted", BLOCK, change={"before": {}, "after": {path: 'raise RuntimeError("untrusted")'}}),
+        ]
+        for case in cases:
+            self.assertEqual(self.run_assessment(case)["recommendation"], case.expected)
 
     def test_reassessment_preserves_prior_records(self):
-        snapshot, change = example()
-        one = self.run_assessment(snapshot, change)
-        self.assertEqual(one["recommendation"], "Would merge")
-        same = self.run_assessment(snapshot, change)
+        original, changed, _, verified = revised_cases()
+        one = self.run_assessment(original)
+        self.assertEqual(one["recommendation"], POSITIVE)
+        same = self.run_assessment(original)
         self.assertEqual(one["observation"], same["observation"])
         self.assertNotEqual(one["attempt"], same["attempt"])
-        snapshot["host"]["head"] = "f" * 40
-        stale = self.run_assessment(snapshot, change)
-        self.assertEqual(stale["recommendation"], "Blocked")
+        stale = self.run_assessment(changed)
+        self.assertEqual(stale["recommendation"], BLOCK)
         self.assertNotEqual(stale["observation"], one["observation"])
-        snapshot["host"]["run"] = "workflow-2-attempt-1"
-        snapshot["as_of"] = "2026-12-22T10:06:00Z"
-        snapshot["evidence"].update(
-            check_run="workflow-2-attempt-1", verified_at="2026-12-22T10:05:00Z",
-            verified_revision=[snapshot["host"]["base"], snapshot["host"]["head"]],
-            references=["checks-5", "review-6", "tests-7", "qa-8"],
-        )
-        bind(snapshot, change)
-        fresh = self.run_assessment(snapshot, change)
-        self.assertEqual(fresh["recommendation"], "Would merge")
+        fresh = self.run_assessment(verified)
+        self.assertEqual(fresh["recommendation"], POSITIVE)
         self.assertNotEqual(fresh["observation"], stale["observation"])
         self.assertEqual(len(list(self.store.iterdir())), 4)
         self.assertEqual(json.loads((self.store / (one["attempt"] + ".json")).read_bytes()), one)

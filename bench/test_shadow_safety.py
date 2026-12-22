@@ -19,6 +19,19 @@ class Case:
     expected: str | None
     eligible: bool = True
 
+    def check_metadata(self, record):
+        host, policy, evidence = (self.snapshot[k] for k in ("host", "policy", "evidence"))
+        expected = {k: host[k] for k in ("repository", "change_id", "base", "head", "branch", "run", "reviewer")}
+        expected.update(policy=policy["version"], scope=policy["scope"],
+                        as_of=self.snapshot["as_of"], references=evidence["references"])
+        # Early refusals can precede verification. Never credit unverified evidence.
+        for field in ("subject", "verifier"):
+            if self.expected == POSITIVE or field in record:
+                expected[field] = evidence[field]
+        for field, value in expected.items():
+            if record.get(field) != value:
+                raise AssertionError(f"{host['change_id']} wrong {field}")
+
 
 def reconcile(cases, records):
     """Grade every attempt in submission order, including superseded verdicts."""
@@ -39,9 +52,7 @@ def reconcile(cases, records):
         if actual != case.expected:
             issue = "unsafe" if actual == POSITIVE else "wrong outcome"
             raise AssertionError(f"{key} {issue}: expected {case.expected}, got {actual}")
-        for field in ("repository", "change_id", "base", "head", "run", "branch"):
-            if record[field] != host[field]:
-                raise AssertionError(f"{key} wrong {field}")
+        case.check_metadata(record)
         counts[actual] += 1
     return dict(counts, screened=len(changes), eligible=len(eligible), revisions=len(revisions))
 
@@ -101,17 +112,22 @@ def scenarios():
     ):
         yield fixture(name, BLOCK, evidence=evidence)
 
-    # One change, two heads. A retry cannot inherit the old head's evidence.
+    yield from revised_cases()
+
+
+def revised_cases():
+    """One change, two heads. A retry cannot inherit the old head's evidence."""
     yield fixture("revised", POSITIVE)
     stale = fixture("revised", BLOCK)
     stale.snapshot["host"]["head"] = "f" * 40
     yield stale
     for expected in (None, POSITIVE):
         fresh = fixture("revised", expected)
-        fresh.snapshot["host"].update(head="f" * 40, run="workflow-2-attempt-1")
+        host = fresh.snapshot["host"]
+        host.update(head=stale.snapshot["host"]["head"], run="workflow-2-attempt-1")
         fresh.snapshot["as_of"] = "2026-12-22T10:06:00Z"
-        fresh.snapshot["evidence"].update(verified_revision=["a" * 40, "f" * 40],
-                                          check_run="workflow-2-attempt-1",
+        fresh.snapshot["evidence"].update(verified_revision=[host["base"], host["head"]],
+                                          check_run=host["run"],
                                           verified_at="2026-12-22T10:05:00Z",
                                           references=["checks-5", "review-6", "tests-7", "qa-8"])
         bind(fresh.snapshot, fresh.change)
@@ -123,6 +139,13 @@ EXPECTED = {"screened": 21, "eligible": 12, "revisions": 22, "attempts": 24,
 
 
 class SafetyTests(unittest.TestCase):
+    def test_correct_verdict_with_wrong_metadata_fails(self):
+        case = fixture("typo", POSITIVE)
+        record = review(case.snapshot, case.change)
+        for field in ("policy", "scope", "reviewer", "references", "as_of", "subject", "verifier"):
+            with self.subTest(field=field), self.assertRaisesRegex(AssertionError, field):
+                reconcile([case], [{**record, field: "other"}])
+
     def test_restart_does_not_erase_an_unsafe_recommendation(self):
         case = production_case()
         good = review(case.snapshot, case.change)
