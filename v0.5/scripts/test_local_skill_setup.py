@@ -13,6 +13,29 @@ class LocalSkillSetupTest(fixtures.SetupFixture):
         super().setUp()
         self.adopt()
 
+    def test_communication_commands_share_one_customized_copy_on_both_hosts(self):
+        codex = self.project / ".agents/skills/bro/SKILL.md"
+        custom = codex.read_bytes() + b"\nUse the project vocabulary.\n"
+        codex.write_bytes(custom)
+        self.assertTrue(self.setup_report("0")["complete"])
+        for name in ("bro", "in-your-own-words"):
+            canonical = self.project / ".agents/skills" / name
+            claude = self.project / ".claude/skills" / name
+            self.assertTrue(claude.samefile(canonical))
+        self.assertEqual(codex.read_bytes(), custom)
+        self.assertEqual(self.setup_report("0")["changed"], [])
+
+    def test_cloud_repair_will_not_compete_with_a_separate_installer(self):
+        prompt = self.project / ".agents/skills/bro/SKILL.md"
+        prompt.unlink()
+        private = self.project / ".playbook/personal-skills/bro/SKILL.md"
+        private.parent.mkdir(parents=True)
+        private.write_text("Owned elsewhere")
+        result = self.setup_report("0", code=2)
+        self.assertFalse(result["local_skills"]["complete"])
+        self.assertFalse(prompt.exists())
+        self.assertEqual(private.read_text(), "Owned elsewhere")
+
     def test_missing_managed_support_is_restored_before_complete(self):
         path = self.project/'.agents/skills/model-router/references/chat-prompts.md'
         expected=path.read_bytes()

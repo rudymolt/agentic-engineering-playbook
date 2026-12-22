@@ -183,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d055aa225d8c02084d722feeeeae5dda3f16e93c7ab061fd13bc47cadc4ad3d6",
-      "size": 91965
+      "sha256": "190963621dc97672e944a8aab3495465317b3e21f3afade868f68140d8283984",
+      "size": 92462
     },
     {
       "path": "MAINTENANCE.md",
@@ -193,8 +193,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "881b44db61de21472e35f2cce3d4b8fd30e4b82c965573f9dcbd733e91be2954",
-      "size": 8122
+      "sha256": "6c5e6cb8f63059485b93c5aab6e51091aea3092114bc958c717176f4a43c30e3",
+      "size": 8476
     },
     {
       "path": "assets/playbook-docs.css",
@@ -1363,8 +1363,8 @@
     },
     {
       "path": "scripts/bootstrap-project.py",
-      "sha256": "c343075a186a9c273808b5e6b698a232d81525062928026d2168e726a6016895",
-      "size": 26375
+      "sha256": "aed4d1601e46f38a52dd7f0cfca4eb44ab74eab8b20e1dba6c074be0400ba972",
+      "size": 26679
     },
     {
       "path": "scripts/bootstrap_seed.py",
@@ -1415,6 +1415,11 @@
       "path": "scripts/check-upstream-drift.py",
       "sha256": "a41fbee4ec4e87c4b756a1f519deb911fe62d3bc525671e506cb307729b3722d",
       "size": 4353
+    },
+    {
+      "path": "scripts/communication_skills.py",
+      "sha256": "75df96d6babd8a9f48039cf6010c861f8280532dbd1e5e682123acb3d1c391a6",
+      "size": 3605
     },
     {
       "path": "scripts/compute-status.py",
@@ -1533,8 +1538,8 @@
     },
     {
       "path": "scripts/local_skill_transaction.py",
-      "sha256": "1a788efdf79fdb35b1bf52b4e9f348e845cccbf76ba744a2a10a3cbd95a82f19",
-      "size": 12894
+      "sha256": "dad29c7c2c8bf7f1843bc25ba7eae0a91bd75771a17c24e757f6b47e263162b6",
+      "size": 13097
     },
     {
       "path": "scripts/model_evidence_cache.py",
@@ -1643,8 +1648,8 @@
     },
     {
       "path": "scripts/test_apply_recovery_gitignore.py",
-      "sha256": "a11ba136cb49f3dc3974d14d8bb2e9d3e86ceb11c9c5c3f53e67fbad804c3709",
-      "size": 23061
+      "sha256": "3057672b0afff9bb318d31bf549914d9f2ae0d3a07f46bd733e8394ecec6086c",
+      "size": 23076
     },
     {
       "path": "scripts/test_audit_upstream_installed.py",
@@ -1687,9 +1692,14 @@
       "size": 2785
     },
     {
+      "path": "scripts/test_communication_skills.py",
+      "sha256": "ef768d0670d6f954b4097711b0f289fa79c5c287f02633976456257acf4e2446",
+      "size": 7320
+    },
+    {
       "path": "scripts/test_conductor_setup.py",
-      "sha256": "5d76611277957f9d75e3f7b319d8e9f795d029a57e7270e993c55bb134d3edfe",
-      "size": 68001
+      "sha256": "aada062b0a07a33a5e369e9f8525954a7e4b62f639cf9ca2ab71c47962c6fb58",
+      "size": 68016
     },
     {
       "path": "scripts/test_config_repair_boundaries.py",
@@ -1753,8 +1763,8 @@
     },
     {
       "path": "scripts/test_local_skill_setup.py",
-      "sha256": "e60763d8f41b36e83a397e4ac4aa036a9d9a2c587106818f891ea7fe33515153",
-      "size": 2991
+      "sha256": "8deb08b4c1d178fdbb812d2f922ccf540ced569dbc36c1d07aaa6c1f43d5cfbd",
+      "size": 4191
     },
     {
       "path": "scripts/test_local_skill_transactions.py",
@@ -1868,8 +1878,8 @@
     },
     {
       "path": "scripts/test_public_upgrade_transition.py",
-      "sha256": "ba000d4337cac89e90d9735b2b0712266340f6005a54e5f700b49fc6b0403a4a",
-      "size": 16633
+      "sha256": "a324b35adceb865ffd19ce82c292f6d082db05823973fdd9db0394be8c85872f",
+      "size": 16894
     },
     {
       "path": "scripts/test_release_provenance.py",
@@ -1958,8 +1968,8 @@
     },
     {
       "path": "scripts/upgrade-project.py",
-      "sha256": "c385fcce9e51fcc072e3537dd21fd953beabf2a0bf3c5673760c549f74d78666",
-      "size": 55186
+      "sha256": "7cb06d3cdee5774956376f012c098cc7119a15a7f800d3a25bdf5ae20f607963",
+      "size": 55809
     },
     {
       "path": "scripts/upstream_bundle.py",
@@ -1988,8 +1998,8 @@
     },
     {
       "path": "skills/README.md",
-      "sha256": "337bcf22d0e53a4337da3da42a7c1479d46e55fdbbbe579bbfd6a7e6806f3fc3",
-      "size": 10557
+      "sha256": "5346d2c0cb52e4566c4bd1bc84decb076b335b5380e1c7e27028a5a40ca71b7c",
+      "size": 11782
     },
     {
       "path": "skills/ai-playbook-blast-radius/NOTICE",
@@ -2068,8 +2078,8 @@
     },
     {
       "path": "skills/ai-playbook-upgrade-project/MIGRATIONS.md",
-      "sha256": "2396e6d4a382624a0edfde2b3129cf0ffb40405fd79f46d5f1ca28cdf28f6242",
-      "size": 12274
+      "sha256": "95727e0fae106ff46630772b7b367dc8655072d6dae312e2f27208b477769e87",
+      "size": 13523
     },
     {
       "path": "skills/ai-playbook-upgrade-project/SKILL.md",
@@ -2110,6 +2120,26 @@
       "path": "skills/ai-playbook-why/agents/openai.yaml",
       "sha256": "4ca2c413bc515e5e170b9fa1ef6295df07047a5d27ccd6b6ea962ca3ecb101dd",
       "size": 254
+    },
+    {
+      "path": "skills/bro/SKILL.md",
+      "sha256": "e1c840bcd8c212097458b2d4aefefc9af2d7524bd64e5fc65fc13bdc16f25bc6",
+      "size": 583
+    },
+    {
+      "path": "skills/bro/agents/openai.yaml",
+      "sha256": "8eeaeb7c8fd75041167a294f110b7779ea01000d5ee782d335e7180d7d9a31cf",
+      "size": 218
+    },
+    {
+      "path": "skills/in-your-own-words/SKILL.md",
+      "sha256": "f3313fe8fffa88f98ee0fe680fecadc2ebd46f3a9266cf8af7515fd49d9ca83c",
+      "size": 671
+    },
+    {
+      "path": "skills/in-your-own-words/agents/openai.yaml",
+      "sha256": "f30a5f0cb9bdff3d2d490cc52c52807e02e04a57565a8b8ac1765a7eff1da4ec",
+      "size": 251
     },
     {
       "path": "skills/matt-retro/NOTICE",
@@ -2293,8 +2323,8 @@
     },
     {
       "path": "upstream-skills.json",
-      "sha256": "1c9aa1b04d1ef4cdc3aed372ff43ef7f4cc6483d8b87a5b4c222b9c3b8c1e2ea",
-      "size": 28281
+      "sha256": "f2aa12a90cdaf1875ba0f82efe3088546c9fff6db4117f8c6400ffafb1fca0ec",
+      "size": 28847
     }
   ],
   "schema_version": 1,

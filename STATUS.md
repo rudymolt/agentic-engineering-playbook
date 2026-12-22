@@ -39,7 +39,7 @@ workflow checks the upstream comparison deadline independently.
 | mattpocock-skills | accelerator | v1.3.2 | 2026-12-13 | 20 |
 | gstack | accelerator | 1.111.2.0 (a3f7389) | 2026-12-14 | 33 |
 | pstack | source | 93b00b89ef425a9c1bac0d0b317dfc49c930ac99 | 2026-09-08 | 0 |
-| playbook | local | — | — | 13 |
+| playbook | local | — | — | 15 |
 
 ## Active analysis documents
 

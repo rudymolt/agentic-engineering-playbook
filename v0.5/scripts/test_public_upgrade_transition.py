@@ -241,6 +241,10 @@ class PublicTransitionTest(unittest.TestCase):
             first = self.run_upgrade(project)
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
             self.assertNotIn("manual review:", first.stdout)
+            for name in ("bro", "in-your-own-words"):
+                skill = project / ".agents/skills" / name
+                self.assertTrue((skill / "SKILL.md").is_file())
+                self.assertTrue((project / ".claude/skills" / name).samefile(skill))
             state = (project / ".playbook-state.yml").read_text()
             self.assertIn("playbook_version: V0.5.0", state)
             self.assertIn("playbook_release: null", state)

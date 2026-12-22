@@ -12,6 +12,13 @@ Pin a public release tag in a stable local checkout. Ask an agent to invoke [`/a
 
 The bootstrap installs `CLAUDE.md`, `AGENTS.md`, `GLOSSARY.md`, state and cadence files, planning/archive scaffolding, and selected local skills. It records the absolute path to the pinned checkout. In project state, `playbook_version: V0.5.0` names the **edition used for migrations**; `playbook_release: v0.5.12` names the **installed release** when a clean checkout's annotated tag matches the public repository. The state also records that verified tag object and commit so later sessions can detect local checkout changes without a network request. If the tag cannot be verified, the release and proof are `null` and status says `unknown (unverified source)`. An unknown release is not evidence that the project is out of date. Application projects should use a pinned release checkout so their instructions do not change before a deliberate upgrade.
 
+### Check understanding or simplify an answer
+
+In releases containing the [communication commands](skills/README.md#ask-for-a-clearer-explanation),
+use `/in-your-own-words` to check what the agent thinks you want or `/bro` to
+simplify its last reply. In Codex use `$in-your-own-words` or `$bro`. Both
+are installed by default and run only when you ask.
+
 ## Use and maintain the playbook
 
 - The [agent digest](AGENT-DIGEST.md) routes each request to the right stage. Stage files live under [`10-process/`](10-process/).

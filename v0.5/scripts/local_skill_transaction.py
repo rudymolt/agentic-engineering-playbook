@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import stat
 
+import communication_skills
 import provisioning_state as history
 import skill_adoption
 from local_skill_inventory import plan, read_regular
@@ -161,6 +162,10 @@ def provision(project, source, identity, action):
             raise ValueError('local skill repair requires the exact adopted release; explicitly upgrade before changing it')
         record = skill_adoption.setup_record(project)
         skill_adoption.validate_setup_inventory(project, source, proof, record)
+        if action != 'recover':
+            conflicts = communication_skills.reviews(project)
+            if conflicts:
+                raise ValueError('; '.join(conflicts))
         # Validate every ancestor through the same regular-file reader.
         record = load(path) if read_regular(project, str(path.relative_to(project))) is not None else None
         if action in ('install', 'recover'):

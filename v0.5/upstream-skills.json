@@ -1201,6 +1201,32 @@
       "previous_names": [],
       "project_bundle": true
     },
+    "bro": {
+      "package": "playbook",
+      "status": "current",
+      "invocation": "user",
+      "tier": "core",
+      "lanes": [],
+      "stages": [
+        "README"
+      ],
+      "install_by_default": true,
+      "previous_names": [],
+      "provenance": null
+    },
+    "in-your-own-words": {
+      "package": "playbook",
+      "status": "current",
+      "invocation": "user",
+      "tier": "core",
+      "lanes": [],
+      "stages": [
+        "README"
+      ],
+      "install_by_default": true,
+      "previous_names": [],
+      "provenance": null
+    },
     "matt-retro": {
       "package": "playbook",
       "status": "current",
