@@ -1,5 +1,7 @@
 # Playbook changelog
 
+## Unreleased
+
 ## V0.5.12 — 2026-12-22
 
 This release adds an optional trial for comparing independent merge advice with human decisions and production outcomes.
