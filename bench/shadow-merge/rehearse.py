@@ -91,6 +91,13 @@ for target in ['/probe', '/review/probe']:
         stale = self.run_assessment(snapshot, change)
         self.assertEqual(stale["recommendation"], "Blocked")
         self.assertNotEqual(stale["observation"], one["observation"])
+        snapshot["host"]["run"] = "workflow-2-attempt-1"
+        snapshot["as_of"] = "2026-12-22T10:06:00Z"
+        snapshot["evidence"].update(
+            check_run="workflow-2-attempt-1", verified_at="2026-12-22T10:05:00Z",
+            verified_revision=[snapshot["host"]["base"], snapshot["host"]["head"]],
+            references=["checks-5", "review-6", "tests-7", "qa-8"],
+        )
         bind(snapshot, change)
         fresh = self.run_assessment(snapshot, change)
         self.assertEqual(fresh["recommendation"], "Would merge")

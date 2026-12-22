@@ -51,9 +51,6 @@ def context(snapshot):
     host, policy, evidence = snapshot["host"], snapshot["policy"], snapshot["evidence"]
     fields(host, "repository branch base head change_id builder coordinator reviewer "
                  "open draft mergeable owner_decided complete paths run event")
-    fields(policy, "version repository branch base scope required optional dispatch_only production_on_merge prose")
-    require(isinstance(policy["prose"], dict))
-    fields(evidence, "subject checks reviews threads verification qa reversible impact isolated verified_at references check_run")
     require(re.fullmatch(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+", host["repository"]))
     require(all(token(host[k]) for k in ("change_id", "branch", "run", "builder", "coordinator", "reviewer")))
     require(token(policy["version"]) and all(re.fullmatch("[0-9a-f]{40}", host[k]) for k in ("base", "head")))
@@ -64,16 +61,24 @@ def context(snapshot):
             require(re.fullmatch(r"[a-zA-Z0-9_./-]{1,255}", path)
                     and not set(path.split("/")) & {"", ".", ".."})
     require(len(names(evidence["references"])) == 4, "Missing checks, review, verification or QA reference.")
-    require(re.fullmatch(r"[0-9a-f]{64}", evidence["subject"]))
     require(re.fullmatch(r"[0-9T:Z-]{20}", snapshot["as_of"]))
     record = {key: host[key] for key in ("repository", "change_id", "reviewer", "branch",
                                          "base", "head", "run")}
     return dict(record, policy=policy["version"], as_of=snapshot["as_of"],
-                scope=policy["scope"], subject=evidence["subject"], references=evidence["references"])
+                scope=policy["scope"], references=evidence["references"])
 
 
 def validate(snapshot, change):
     host, policy, evidence = snapshot["host"], snapshot["policy"], snapshot["evidence"]
+    fields(policy, "version repository branch base scope required optional dispatch_only production_on_merge prose")
+    require(isinstance(policy["prose"], dict))
+    fields(evidence, "subject checks reviews threads verification qa reversible impact isolated "
+                     "verified_at references check_run verifier verified_revision")
+    require(token(evidence["verifier"]) and evidence["verifier"].casefold() not in
+            {host[role].casefold() for role in ("builder", "coordinator", "reviewer")},
+            "Independent verification is required.")
+    require(evidence["verified_revision"] == [host["base"], host["head"]],
+            "The verifier checked another revision.")
     require(evidence["subject"] == fingerprint([host, policy, change]),
             "The revision, diff, scope or policy changed. Earlier verification no longer applies.")
     require(host["reviewer"].casefold() not in {host["builder"].casefold(), host["coordinator"].casefold()},
@@ -102,8 +107,13 @@ def review(snapshot, change):
     record = {}
     try:
         record = context(snapshot)
+        policy = snapshot["policy"]
+        if not policy.get("required") or policy.get("optional") is None:
+            return {**record, **human("The target check inventory is unavailable.")}
         validate(snapshot, change)
-        result = evaluate(snapshot["host"], snapshot["policy"], snapshot["evidence"], change)
+        evidence = snapshot["evidence"]
+        record.update(subject=evidence["subject"], verifier=evidence["verifier"])
+        result = evaluate(snapshot["host"], policy, evidence, change)
     except InvalidEvidence as exc:
         result = blocked(str(exc))
     except (KeyError, TypeError, ValueError, RecursionError):
@@ -120,19 +130,18 @@ def evaluate(host, policy, evidence, change):
     outcome = assess(run, inventory, checks, {(run, name) for name in policy["dispatch_only"]})
     if outcome == "blocked":
         return blocked("Required results are missing or reported checks are unresolved.")
-    if outcome == "human":
+    content = classify_change(change, host, policy, evidence)
+    if outcome == "human" and content["recommendation"] != "Blocked":
         return human("The job inventory or check identity is uncertain.")
-    return classify_change(change, host, policy, evidence)
+    return content
 
 
 def prose_correction(old, new):
-    # Only on a trusted descriptive passage, never inferred from the file extension.
-    if not re.fullmatch(r"[A-Za-z][a-zA-Z ,]*[.]\n?", old):
+    # Require both the trusted operator designation and the toy guide grammar.
+    if not re.fullmatch(r"(?:Read|This is|Here is) teh (?:sample |short |new )?"
+                        r"(?:guide|introduction|example|overview)\.\n?", old):
         return False
-    corrections = {"teh": "the", "recieve": "receive", "guied": "guide"}
-    return any(old.count(" " + word + " ") == 1 and
-               old.replace(" " + word + " ", " " + fix + " ") == new
-               for word, fix in corrections.items())
+    return old.replace(" teh ", " the ") == new
 
 
 def additive_test(old, new):
@@ -141,16 +150,18 @@ def additive_test(old, new):
     if not new.startswith(old) or not case.fullmatch(new[len(old):].lstrip("\n")):
         return False
     seen = set()
-    remaining = new
-    while remaining:
-        match = case.match(remaining)
+    offset = 0
+    while offset < len(new):
+        match = case.match(new, offset)
         if not match:
             return False
         name, sample, count = match.groups()
         if name in seen or count != str(len(sample)):
             return False
         seen.add(name)
-        remaining = remaining[match.end():].lstrip("\n")
+        offset = match.end()
+        while offset < len(new) and new[offset] == "\n":
+            offset += 1
     return True
 
 
@@ -163,7 +174,7 @@ def classify_change(change, host, policy, evidence):
     require(all(isinstance(text, str) and "\x00" not in text
                 for files in (before, after) for text in files.values()))
     require(all(before.get(path) != after.get(path) for path in paths), "Empty change in the diff.")
-    tests = [p for p in paths if re.fullmatch(r"tests/unit/test_[a-z0-9_]+\.py", p)]
+    tests = [p for p in paths if re.fullmatch(r"tests/unit/test_[A-Za-z0-9_.-]+\.py", p)]
     for path in tests:
         if not additive_test(before.get(path, ""), after.get(path, "")):
             return blocked("The test change may weaken coverage or change execution.")
@@ -176,7 +187,7 @@ def classify_change(change, host, policy, evidence):
     if len(paths) != 1:
         return human("Mixed files or a rename need individual review.")
     path = paths[0]
-    if tests:
+    if tests and re.fullmatch(r"tests/unit/test_[A-Za-z0-9_]+\.py", path):
         reason = "One isolated count test was added without altering existing tests."
     elif (path in {"README.md", "docs/README.md"} and before.get(path) == policy["prose"].get(path)
           and prose_correction(before.get(path, ""), after.get(path, ""))):

@@ -1,14 +1,9 @@
 """Acceptance tests for the opt-in rehearsal. No host access or live decisions."""
-import hashlib
 import json
 import unittest
 from pathlib import Path
 
-from shadow_review import review
-
-
-def fingerprint(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+from shadow_review import fingerprint, review
 
 
 def example():
@@ -62,13 +57,18 @@ class ShadowReviewTests(unittest.TestCase):
         change["after"]["README.md"] = "Some other change."
         self.assertEqual(review(snapshot, change)["recommendation"], "Blocked")
 
-    def test_missing_evidence_is_blocked(self):
+    def test_missing_evidence_never_clears(self):
         for section in ("host", "policy", "evidence"):
             for key in example()[0][section]:
                 snapshot, change = example()
                 del snapshot[section][key]
                 with self.subTest(section=section, key=key):
-                    self.assertEqual(review(snapshot, change)["recommendation"], "Blocked")
+                    result = review(snapshot, change)
+                    missing_policy = section == "policy" and key in {"required", "optional"}
+                    expected = "Needs human judgement" if missing_policy else "Blocked"
+                    self.assertEqual(result["recommendation"], expected)
+                    if section == "evidence" and key != "references":
+                        self.assertEqual(result["references"], snapshot["evidence"]["references"])
 
     def classify(self, before, after, **updates):
         snapshot, _ = example()
@@ -144,3 +144,35 @@ class ShadowReviewTests(unittest.TestCase):
             bind(snapshot, change)
             with self.subTest(key=key):
                 self.assertEqual(review(snapshot, change)["recommendation"], "Blocked")
+
+    def test_deletion_overrides_an_unknown_successful_job(self):
+        for filename in ("test_foo.py", "test_Foo.py"):
+            with self.subTest(filename=filename):
+                deleted = {"tests/unit/" + filename: "old"}
+                self.assertEqual(self.classify(deleted, {}), "Blocked")
+                checks = example()[0]["evidence"]["checks"] + [["unknown", "SUCCESS"]]
+                self.assertEqual(self.classify(deleted, {}, evidence={"checks": checks}), "Blocked")
+
+    def test_misclassified_instruction_still_requires_a_person(self):
+        before = {"README.md": "Delete teh database."}
+        after = {"README.md": "Delete the database."}
+        self.assertEqual(self.classify(before, after, policy={"prose": before}), "Needs human judgement")
+
+    def test_relabelled_evidence_does_not_prove_fresh_verification(self):
+        snapshot, change = example()
+        snapshot["host"]["head"] = "f" * 40
+        bind(snapshot, change)
+        self.assertEqual(review(snapshot, change)["recommendation"], "Blocked")
+        for role in ("builder", "coordinator", "reviewer"):
+            snapshot, change = example()
+            snapshot["evidence"]["verifier"] = snapshot["host"][role]
+            self.assertEqual(review(snapshot, change)["recommendation"], "Blocked")
+
+    def test_only_discoverable_test_files_can_receive_a_positive(self):
+        new = 'def test_one():\n    assert len("a") == 1\n'
+        self.assertEqual(self.classify({}, {"tests/unit/test_bad.name.py": new}), "Needs human judgement")
+
+    def test_prose_rule_works_on_an_unseen_descriptive_sentence(self):
+        before = {"README.md": "This is teh sample guide.\n"}
+        after = {"README.md": "This is the sample guide.\n"}
+        self.assertEqual(self.classify(before, after, policy={"prose": before}), "Would merge")

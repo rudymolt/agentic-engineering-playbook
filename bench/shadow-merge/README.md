@@ -34,7 +34,8 @@ failure stops handoff. Never retry outside isolation.
   independently of the proposed change. It represents one complete,
   pre-decision host read. Pin target policy, approved paths, preclassified
   prose, builder, coordinator, reviewer, base, head and the exact workflow
-  run including producer and attempt. Use opaque reference IDs for checks,
+  run including producer and attempt. Require a separate verifier identity
+  and match its recorded base and head. Use opaque reference IDs for checks,
   review, verification and QA in that order. Only include normalized results
   from that run. The [check table](CHECKS.md) governs optional skips.
 - The [change](change.json) contains full before and after text for every
@@ -51,9 +52,10 @@ failure stops handoff. Never retry outside isolation.
   current GitHub state.
 - The worker inspects content without running it. A positive requires
   bounded, reversible impact and no automatic production effect. Supported
-  examples are one known typo in a trusted single-paragraph README or one
-  simple literal length assertion in a new test function in the disposable
-  count fixture. Test changes outside that grammar block for inspection.
+  examples are a single `teh` to `the` correction in an operator-approved
+  README sentence about a guide, introduction, example or overview, and
+  a literal length assertion in a new test function in the disposable count
+  fixture (`tests/unit/test_*.py`). Test changes outside that grammar block for inspection.
   Mixed files, renames, commands and unfamiliar edits go to the owner.
 
 ## Isolation and retention
