@@ -73,8 +73,8 @@
     },
     {
       "path": "10-process/10-ship-and-deploy.md",
-      "sha256": "40be996409c027066a3d2565480c5cae8aa88be9666a45442dc0e8ebf5d5d539",
-      "size": 18823
+      "sha256": "2d597de8600136b2013f39f8a79b107820cd8a5620fffa60ec1f1e8300257f00",
+      "size": 18894
     },
     {
       "path": "10-process/11-debug.md",
@@ -113,8 +113,8 @@
     },
     {
       "path": "10-process/shadow-merge.md",
-      "sha256": "22b3455e3d9ca1e8c29c9a8cff3f46c9f9b4831fe4e0733391dab013c206194c",
-      "size": 8764
+      "sha256": "8c8bfa9a9337f19ffb13da3efcba9afcac84143207bef8d13b7c12b432d7f9b7",
+      "size": 9090
     },
     {
       "path": "20-frontend-track.md",
@@ -1613,8 +1613,8 @@
     },
     {
       "path": "scripts/shadow-trial.py",
-      "sha256": "afeae900250416d0d93af78dba152d719e443d7fe5c739272cae2bebc975d954",
-      "size": 2133
+      "sha256": "6b4f0692b047139597ac516c5c3e62bedf6e0cb2e12dcf55f829c5c84f18fa34",
+      "size": 2865
     },
     {
       "path": "scripts/skill-bindings.md",
@@ -1658,8 +1658,8 @@
     },
     {
       "path": "scripts/test_bootstrap_project.py",
-      "sha256": "4887f1017cee1bf877719dbe04f163186c632e3ea8f7d902cda0d5600f6515c8",
-      "size": 29923
+      "sha256": "e835281db8d22e47cc75e67c77356b65f9f323ef00637533d09f0fd093985e35",
+      "size": 29949
     },
     {
       "path": "scripts/test_bootstrap_seed_routes.py",
@@ -1893,8 +1893,8 @@
     },
     {
       "path": "scripts/test_shadow_trial.py",
-      "sha256": "e9940b7d5cdf6ce030e0078b4aa6a295c94a167f75e05957dbfb36649e945877",
-      "size": 3417
+      "sha256": "5ff53761ff81076b9ec644622aa810a621750229b46e8f8067f532472f4c5d4b",
+      "size": 3762
     },
     {
       "path": "scripts/test_skill_adoption.py",

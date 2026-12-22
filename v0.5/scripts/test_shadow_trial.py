@@ -9,6 +9,7 @@ import unittest
 
 
 EDITION = Path(__file__).resolve().parents[1]
+OMITTED = object()
 COMMAND = [sys.executable, "-ISB", str(EDITION / "scripts/shadow-trial.py")]
 
 
@@ -23,11 +24,15 @@ class ShadowTrialTests(unittest.TestCase):
         self.approval = dict(mode="observe", consent="decision-1", approved=self.current,
                              manifest=hashlib.sha256((EDITION / "MANIFEST.json").read_bytes()).hexdigest())
 
-    def check(self, status, current=None):
+    def check(self, status, current=OMITTED):
         result = subprocess.run([*COMMAND, str(self.control)], capture_output=True, text=True,
-                                input=json.dumps(self.current if current is None else current))
-        self.assertEqual(result.returncode, 0 if status == "Compatible" else 1, result.stderr)
-        self.assertTrue(result.stdout.startswith(status), result.stdout)
+                                input=json.dumps(self.current if current is OMITTED else current))
+        codes = {"Compatible": 0, "Off": 1, "Paused": 3}
+        self.assertEqual(result.returncode, codes[status], result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["status"], status)
+        self.assertTrue(report["reason"])
+        self.assertTrue(report["next_action"])
         self.assertNotIn("sample/project", result.stdout + result.stderr)
 
     def test_enable_pause_and_remove_leave_history_intact(self):
@@ -60,7 +65,10 @@ class ShadowTrialTests(unittest.TestCase):
                 self.check("Paused")
 
     def test_missing_or_ambiguous_evidence_cannot_match_itself(self):
-        for bad in ({}, None, {**self.current, "skills": ""}, {**self.current, "host": True}):
+        self.control.write_text(json.dumps(self.approval))
+        self.check("Paused", None)
+        for bad in ({}, None, {**self.current, "skills": ""}, {**self.current, "host": True},
+                    {**self.current, "runner": "unavailable — no inventory"}):
             self.control.write_text(json.dumps(dict(self.approval, approved=bad)))
             self.check("Paused", bad)
         for text in ("{", "[]", '{"mode":"paused",' + json.dumps(self.approval)[1:]):

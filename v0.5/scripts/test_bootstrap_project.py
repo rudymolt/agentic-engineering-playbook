@@ -66,8 +66,7 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertTrue((project / "ci-gates.md").exists())
             self.assertIn("Time-to-merge (med/max)", (project / "retro-template.md").read_text())
             self.assertIn("Shadow merge scorecard", (project / "retro-template.md").read_text())
-            self.assertFalse(list(project.rglob("shadow-control.json")))
-            self.assertNotIn("shadow_trial", state)
+            self.assert_shadow_off(project)
             self.assertIn("Observational eval baseline", (project / "field-report.md").read_text())
             self.assertIn(".playbook-routing/", (project / ".gitignore").read_text())
             claude = (project / "CLAUDE.md").read_text()
@@ -113,6 +112,10 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertEqual(second.manual_reviews, [])
             self.assertEqual(before, after)
 
+    def assert_shadow_off(self, project):
+        self.assertFalse(list(project.rglob("shadow-control.json")))
+        self.assertNotIn("shadow_trial", (project / ".playbook-state.yml").read_text())
+
     def test_shadow_upgrade_preserves_choices_edits_and_private_record_through_recovery(self):
         render = bootstrap_project.template_base.render
 
@@ -150,8 +153,7 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertEqual(retro.read_text().count("### Shadow merge scorecard"), 1)
             self.assertIn("shadow-merge.md", retro.read_text())
             self.assertIn("technical_decisions: ask", state.read_text())
-            self.assertNotIn("shadow_trial", state.read_text())
-            self.assertFalse(list(project.rglob("shadow-control.json")))
+            self.assert_shadow_off(project)
             self.assertEqual(history.read_text(), "prior observation")
 
     def test_verified_release_is_separate_from_edition_and_patch_upgrade_is_idempotent(self):

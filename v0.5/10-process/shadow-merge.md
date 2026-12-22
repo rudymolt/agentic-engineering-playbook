@@ -11,7 +11,8 @@ review. Unresolved safety failures block field use.
 1. Use a verified release containing this guide. Preview the normal
    [bootstrap or upgrade](../README.md#start-a-project), review local
    differences and apply only with the project's approval. Keep the
-   playbook checkout pinned. The only trial content installed in the project
+   playbook checkout pinned at its recorded stable path. Verify that the
+   installed guide link resolves there before use. The only trial content installed in the project
    is a blank section in the retro template. No approval, credentials,
    automation or skill edits are installed.
 2. Ask the owner to name one repository, target branch and trial period.
@@ -74,9 +75,10 @@ Check the pinned release through [stage 00](00-prereqs.md) first.
 python3 -ISB v0.5/scripts/shadow-trial.py "$PRIVATE/shadow-control.json" < "$PRIVATE/current.json"
 ```
 
-Only **Compatible** with exit zero passes this comparison. **Off** means
-there is no control file. **Paused**, an error or missing facts stop
-collection. The helper reads supplied values and the edition manifest.
+The JSON report gives a status, reason code and next action. Only
+**Compatible** (exit 0) passes this comparison. **Off** (1) means there
+is no control file. **Paused** (3), invalid arguments (2), any other error
+or missing facts stop collection. The helper reads supplied values and the edition manifest.
 It cannot authenticate them, detect a stale operator report, enforce consent
 or launch a review. Confirm actual owner consent and limits separately.
 Never treat a past match as current permission.
@@ -106,7 +108,9 @@ Never treat a past match as current permission.
 
 1. At [alignment](01-align.md) and [scope](03-spec.md), record every
    screened change privately by repository and stable ID, including
-   exclusions. Recheck actual paths and impact at handoff.
+   exclusions. Before handoff, check intake even for a one-line correction
+   that skipped planning. Record missed cases without inventing a verdict.
+   Recheck actual paths and impact at handoff.
 2. Finish ordinary [review](08-review.md) and [QA](09-qa.md). Select a
    new agent using the verified review route, distinct from the builder,
    coordinator and verifier. Check its actual session identity, model,
