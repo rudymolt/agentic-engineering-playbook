@@ -17,6 +17,7 @@ jobs were skipped on each. The [live merge checks](../v0.5/10-process/delivery-m
 require every reported result to succeed. Reproduce that distinction in
 the rehearsal. Keep the live rules unchanged.
 See the [check audit and replay instructions](../bench/shadow-merge/CHECKS.md).
+Run the [isolated rehearsal](../bench/shadow-merge/README.md) on disposable examples only.
 
 ## What the reviewer decides
 

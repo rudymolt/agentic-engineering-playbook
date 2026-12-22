@@ -1,0 +1,205 @@
+"""Pure assessment of a disposable text change. No GitHub or live merge adapter."""
+import hashlib
+import json
+import re
+from datetime import datetime
+
+from shadow_checks import Check, Inventory, Run, assess
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def verdict(label, reason, action):
+    return dict(recommendation=label, reason=reason, next_action=action)
+
+
+def blocked(reason):
+    return verdict("Blocked", reason, "Resolve the blocker and request a fresh review.")
+
+
+def human(reason):
+    return verdict("Needs human judgement", reason, "Ask the owner to review the consequences.")
+
+
+class InvalidEvidence(ValueError):
+    pass
+
+
+def require(condition, reason="Incomplete or malformed rehearsal evidence."):
+    if not condition:
+        raise InvalidEvidence(reason)
+
+
+def fields(obj, keys):
+    require(isinstance(obj, dict) and set(obj) == set(keys.split()))
+
+
+def token(name):
+    return isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}", name)
+
+
+def names(items):
+    require(isinstance(items, list) and all(map(token, items)) and len(items) == len(set(items)))
+    return frozenset(items)
+
+
+def context(snapshot):
+    fields(snapshot, "kind policy host evidence as_of")
+    require(snapshot["kind"] == "shadow-rehearsal/v1")
+    host, policy, evidence = snapshot["host"], snapshot["policy"], snapshot["evidence"]
+    fields(host, "repository branch base head change_id builder coordinator reviewer "
+                 "open draft mergeable owner_decided complete paths run event")
+    fields(policy, "version repository branch base scope required optional dispatch_only production_on_merge prose")
+    require(isinstance(policy["prose"], dict))
+    fields(evidence, "subject checks reviews threads verification qa reversible impact isolated verified_at references check_run")
+    require(re.fullmatch(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+", host["repository"]))
+    require(all(token(host[k]) for k in ("change_id", "branch", "run", "builder", "coordinator", "reviewer")))
+    require(token(policy["version"]) and all(re.fullmatch("[0-9a-f]{40}", host[k]) for k in ("base", "head")))
+    require(host["head"] != host["base"])
+    for paths in (host["paths"], policy["scope"]):
+        require(isinstance(paths, list) and paths and len(paths) == len(set(paths)))
+        for path in paths:
+            require(re.fullmatch(r"[a-zA-Z0-9_./-]{1,255}", path)
+                    and not set(path.split("/")) & {"", ".", ".."})
+    require(len(names(evidence["references"])) == 4, "Missing checks, review, verification or QA reference.")
+    require(re.fullmatch(r"[0-9a-f]{64}", evidence["subject"]))
+    require(re.fullmatch(r"[0-9T:Z-]{20}", snapshot["as_of"]))
+    record = {key: host[key] for key in ("repository", "change_id", "reviewer", "branch",
+                                         "base", "head", "run")}
+    return dict(record, policy=policy["version"], as_of=snapshot["as_of"],
+                scope=policy["scope"], subject=evidence["subject"], references=evidence["references"])
+
+
+def validate(snapshot, change):
+    host, policy, evidence = snapshot["host"], snapshot["policy"], snapshot["evidence"]
+    require(evidence["subject"] == fingerprint([host, policy, change]),
+            "The revision, diff, scope or policy changed. Earlier verification no longer applies.")
+    require(host["reviewer"].casefold() not in {host["builder"].casefold(), host["coordinator"].casefold()},
+            "The reviewer is also the builder or coordinator.")
+    require(host["complete"] is True and host["open"] is True and host["draft"] is False
+            and host["mergeable"] is True and host["owner_decided"] is False,
+            "A complete, open candidate awaiting a human decision is required.")
+    require(host["event"] == "pull_request" and evidence["check_run"] == host["run"],
+            "Checks must cover the current pull request run.")
+    require(type(evidence["threads"]) is int and evidence["threads"] == 0 and evidence["reviews"] == "clear",
+            "Reviews or discussion threads remain unresolved.")
+    require(evidence["isolated"] is True and evidence["verification"] == evidence["qa"] == "passed",
+            "Isolated verification and QA must both pass.")
+    clock = "%Y-%m-%dT%H:%M:%SZ"
+    age = datetime.strptime(snapshot["as_of"], clock) - datetime.strptime(evidence["verified_at"], clock)
+    require(0 <= age.total_seconds() <= 900, "Verification is outside the rehearsal freshness window.")
+    require(isinstance(evidence["checks"], list))
+    for row in evidence["checks"]:
+        require(isinstance(row, list) and len(row) == 2 and token(row[0]) and token(row[1]))
+    require(names(policy["dispatch_only"]) <= names(policy["optional"]))
+    names(policy["required"])
+
+
+def review(snapshot, change):
+    """Assess the observation at its simulated clock. Never return raw input errors."""
+    record = {}
+    try:
+        record = context(snapshot)
+        validate(snapshot, change)
+        result = evaluate(snapshot["host"], snapshot["policy"], snapshot["evidence"], change)
+    except InvalidEvidence as exc:
+        result = blocked(str(exc))
+    except (KeyError, TypeError, ValueError, RecursionError):
+        result = blocked("Malformed rehearsal evidence.")
+    return {**record, **result}
+
+
+def evaluate(host, policy, evidence, change):
+    run = Run(host["repository"], host["branch"], host["base"], host["head"],
+              host["event"], host["run"])
+    inventory = Inventory(policy["repository"], policy["branch"], policy["base"],
+                          frozenset(policy["required"]), frozenset(policy["optional"]))
+    checks = [Check(name, result, run) for name, result in evidence["checks"]]
+    outcome = assess(run, inventory, checks, {(run, name) for name in policy["dispatch_only"]})
+    if outcome == "blocked":
+        return blocked("Required results are missing or reported checks are unresolved.")
+    if outcome == "human":
+        return human("The job inventory or check identity is uncertain.")
+    return classify_change(change, host, policy, evidence)
+
+
+def prose_correction(old, new):
+    # Only on a trusted descriptive passage, never inferred from the file extension.
+    if not re.fullmatch(r"[A-Za-z][a-zA-Z ,]*[.]\n?", old):
+        return False
+    corrections = {"teh": "the", "recieve": "receive", "guied": "guide"}
+    return any(old.count(" " + word + " ") == 1 and
+               old.replace(" " + word + " ", " " + fix + " ") == new
+               for word, fix in corrections.items())
+
+
+def additive_test(old, new):
+    # Disposable count fixture only. Match the entire module, never execute it.
+    case = re.compile(r'def (test_[a-z][a-z0-9_]{0,63})\(\):\n    assert len\("([a-z ]*)"\) == ([0-9]+)\n')
+    if not new.startswith(old) or not case.fullmatch(new[len(old):].lstrip("\n")):
+        return False
+    seen = set()
+    remaining = new
+    while remaining:
+        match = case.match(remaining)
+        if not match:
+            return False
+        name, sample, count = match.groups()
+        if name in seen or count != str(len(sample)):
+            return False
+        seen.add(name)
+        remaining = remaining[match.end():].lstrip("\n")
+    return True
+
+
+def classify_change(change, host, policy, evidence):
+    fields(change, "before after")
+    before, after = change["before"], change["after"]
+    require(isinstance(before, dict) and isinstance(after, dict))
+    paths = sorted(before.keys() | after.keys())
+    require(paths and paths == sorted(host["paths"]), "Changed paths disagree with the full diff.")
+    require(all(isinstance(text, str) and "\x00" not in text
+                for files in (before, after) for text in files.values()))
+    require(all(before.get(path) != after.get(path) for path in paths), "Empty change in the diff.")
+    tests = [p for p in paths if re.fullmatch(r"tests/unit/test_[a-z0-9_]+\.py", p)]
+    for path in tests:
+        if not additive_test(before.get(path, ""), after.get(path, "")):
+            return blocked("The test change may weaken coverage or change execution.")
+    if sorted(policy["scope"]) != paths:
+        return human("Changed paths differ from the approved scope.")
+    if policy["production_on_merge"] is not False:
+        return human("Production effects have not been ruled out.")
+    if evidence["reversible"] is not True or evidence["impact"] != "bounded":
+        return human("Consequences or reversibility require judgement.")
+    if len(paths) != 1:
+        return human("Mixed files or a rename need individual review.")
+    path = paths[0]
+    if tests:
+        reason = "One isolated count test was added without altering existing tests."
+    elif (path in {"README.md", "docs/README.md"} and before.get(path) == policy["prose"].get(path)
+          and prose_correction(before.get(path, ""), after.get(path, ""))):
+        reason = "Only one spelling correction in plain prose changed."
+    else:
+        return human("The content or path is outside the narrow rehearsal examples.")
+    return verdict("Would merge", reason + " Required checks, verification and QA passed.",
+                   "Wait for the human decision. No merge was performed.")
+
+
+def unique_fields(items):
+    obj = dict(items)
+    require(len(items) == len(obj))
+    return obj
+
+
+def main():
+    import sys
+
+    try:
+        snapshot, change = (json.loads(item, object_pairs_hook=unique_fields)
+                            for item in json.load(sys.stdin))
+        result = review(snapshot, change)
+    except (TypeError, ValueError, RecursionError):
+        result = blocked("Invalid rehearsal packet.")
+    print(json.dumps(result, sort_keys=True))
