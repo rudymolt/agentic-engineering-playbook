@@ -64,6 +64,34 @@ For a period with shipped slices or independent verification, populate this row.
 
 Definitions: rework happens after a slice passed stage 08/09; time-to-merge runs from first implementation commit to PR merge; a catch is a verifier pass with a medium+ finding proven by execution. State when feature/branch granularity replaces slice attribution. These are observational measures only—do not introduce targets or gates before the three-period baseline review.
 
+### Shadow merge scorecard
+
+Observation is off by default. See `{playbook-path}/v0.5/10-process/shadow-merge.md`
+for project consent, compatibility and the off switch.
+
+Remove this section from every shared retro. For an approved trial only,
+copy this blank section to the project's private trial record outside the
+repository. Fill it there using stage 12 and mark gaps `unavailable — {reason}`.
+
+**Owner summary** — {pause / continue observing / inconclusive and why}.
+{Most important miss, uncertainty and next action.}
+
+| Comparable period | Eligible / screened | Eligible merged | Implementation to merge med/max | Owner wait med/max and coverage | Rework / merged | Defects / completed windows | Extra owner interventions | Review attempts and usage |
+|---|---|---|---|---|---|---|---|---|
+| Week −3 | | | | | | | | |
+| Week −2 | | | | | | | | |
+| Week −1 | | | | | | | | |
+| Trial to date | | | | | | | | |
+
+- Reconcile unique changes, exclusions, protected work, missing assessments,
+  cancellations, withdrawals, open work and incomplete follow-up.
+- Reconcile attempts and verdicts by revision, including superseded results.
+  Report unsafe recommendations, unnecessary referrals, correct and unknown
+  judgements. Link independent findings in the private ledger.
+- Estimated time or clicks avoidable and assumptions — {…}
+- Realised savings and evidence — {…}
+- Comparability limits, usage gaps and observation cutoff — {…}
+
 ## 6. Promotion candidates
 
 For each learning marked for promotion above, decide now:

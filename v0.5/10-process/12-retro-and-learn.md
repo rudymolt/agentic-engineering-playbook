@@ -48,6 +48,58 @@ For every retro period that includes shipped slices or independent verification,
 
 These values are observational. Collect a three-period baseline for sample application; introduce no targets, thresholds, or gates until that review. Carry the same row into `field-report.md` whenever a report is filed.
 
+### Shadow merge scorecard
+
+Use the [project trial guide](shadow-merge.md) for collection limits,
+the off switch and the private handoff. Preserve prior attempts across upgrades.
+
+Only for a separately approved shadow trial, copy the blank scorecard from
+[the retro template](../templates/retro-template.md#shadow-merge-scorecard)
+into the project's access-controlled trial record outside the repository.
+Fill it there weekly and at feature close. Use the same evidence in both
+reports and count each change once across the trial. Keep the normal eval
+row intact. Omit the scorecard, trial ledger and private links from shared
+retros, release notes and field reports. If private storage is unavailable,
+pause collection.
+See the [worked example](../../bench/shadow-merge/SCORECARD.md).
+
+Use three comparable complete weeks before opt-in. Match project, change
+types and scope. Note changes in staffing, tools or release cadence. Label
+gaps `unavailable — {reason}`. Separate disposable rehearsals from real work.
+
+**Private record shared with the assessor.** Join the following entries
+by repository and stable change ID. Use UTC times and evidence references.
+
+1. **Intake** records eligibility and reason under the predeclared policy,
+   first implementation commit and time. Include protected and missed work.
+2. **Assessment** records attempt ID, reviewer, time before the human
+   decision, target branch, base and head revisions, policy version,
+   scope, checks, reviews, verification and QA evidence, reason and next
+   action. Use `Would merge`, `Needs human judgement` or `Blocked`.
+   Track failed and cancelled attempts without inventing a verdict.
+   A changed base, head or policy supersedes the assessment. Retain it.
+3. **Outcome** records the decision and time, revision actually considered,
+   merge commit and time or reason unmerged, corrections, follow-up end,
+   findings and evidence. Match on the reviewed base and head before
+   recording the merge commit. Never credit an earlier assessment for
+   a later revision. Use the trial's seven-day window from merge.
+4. **Independent review** records who checked a disagreement, the evidence,
+   and whether the assessed revision was already unsafe, required an
+   unnecessary referral, was correctly judged or remains unknown.
+   Agreement with a human alone proves nothing. Pause for an unsafe
+   recommendation even if a human caught it. Preserve failures on restart.
+
+Report unique changes separately from revisions, attempts and verdicts.
+Use eligible merged changes for delivery measures. Count defects only
+against completed follow-up windows and flag known incidents immediately.
+From handoff and response timestamps, sum non-overlapping intervals when
+only the owner could advance the change. Exclude time waiting for checks
+or fixes. Count owner decisions beyond the routine merge separately.
+Use runner records for attempts including retries, elapsed time and any
+observed usage. Do not convert waiting time to labour saved.
+
+This record carries no authority. No score enables automation.
+
 ## The retro template
 
 Include an environment-improvement pass, drawing on

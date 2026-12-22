@@ -25,6 +25,12 @@ Run `python3 v0.5/scripts/verify-playbook.py` from the repository root before a 
 
 **Conductor setup lane:** when bootstrap runs in Conductor, the bootstrap skill inspects project-specific workspace settings and presents the exact setup and run-command changes in its read-only plan before applying them. Select `--adopt-skills --conductor-setup` in that same preview/Apply when adopting the shared provisioning hook (configuration composition requires Python 3.11+). It preserves existing setup, restores the adopted inventory in Cloud, and only discovers locally. See [setup and activation](scripts/skill-provisioning.md#optional-conductor-setup-adoption); fixtures do not establish actual runtime qualification.
 
+## Optional shadow merge trial
+
+A project owner can [request an independent recommendation](10-process/shadow-merge.md)
+before deciding whether to merge. Installation and upgrades leave observation
+off by default. Trial records stay private. The human performs every trial merge.
+
 ## Existing projects
 
 Use `/ai-playbook-configure` to review and edit Plan, Build, Verify and escalated

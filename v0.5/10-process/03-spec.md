@@ -62,6 +62,10 @@ The Matt skill enforces most of this, but for reference:
 - **Testing decisions.** Which modules need unit tests, which need integration tests, and which need a stage-09 browser/device pass.
 - **Open questions.** Anything stage 01 couldn't settle. Mark explicitly — don't bury.
 
+For an active [shadow trial](shadow-merge.md), compare intended paths and
+effects against the predeclared scope. Record eligibility privately. Keep
+protected work on the human route even when described as routine.
+
 ## Where the output lives
 
 ```

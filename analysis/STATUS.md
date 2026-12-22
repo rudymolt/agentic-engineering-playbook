@@ -2,7 +2,8 @@
 
 ## Active
 
-No open comparisons.
+- [Shadow merge trial](2026-12-21-shadow-merge-trial.md) — rehearsal design
+  and agreed observation rules. No live project enrolled.
 
 ## Deferred exploration
 

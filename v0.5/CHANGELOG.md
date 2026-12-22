@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Add an optional private shadow merge scorecard to stage 12 and the retro
+  template. The offline check audit leaves live merge rules unchanged.
+
+*Why — maintenance batch:* A corrected change can hide an earlier unsafe
+recommendation. Retain each assessment and count the change once.
+
+- Add an opt-in [shadow merge trial](10-process/shadow-merge.md) with a
+  read-only compatibility check, private owner controls and human handoff.
+  Fresh installs and upgrades never enrol a project.
+
+*Why — shadow merge trial:* An owner can evaluate independent recommendations
+before changing how merges work. A change to the release, policy, tools or
+host requires a fresh compatibility review.
+
 ## V0.5.11 — 2026-12-21
 
 This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.

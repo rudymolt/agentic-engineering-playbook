@@ -65,6 +65,8 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertTrue((project / "archive" / "STATUS.md").exists())
             self.assertTrue((project / "ci-gates.md").exists())
             self.assertIn("Time-to-merge (med/max)", (project / "retro-template.md").read_text())
+            self.assertIn("Shadow merge scorecard", (project / "retro-template.md").read_text())
+            self.assert_shadow_off(project)
             self.assertIn("Observational eval baseline", (project / "field-report.md").read_text())
             self.assertIn(".playbook-routing/", (project / ".gitignore").read_text())
             claude = (project / "CLAUDE.md").read_text()
@@ -109,6 +111,50 @@ class BootstrapProjectTest(unittest.TestCase):
             self.assertEqual(second.changed_files, [])
             self.assertEqual(second.manual_reviews, [])
             self.assertEqual(before, after)
+
+    def assert_shadow_off(self, project):
+        self.assertFalse(list(project.rglob("shadow-control.json")))
+        self.assertNotIn("shadow_trial", (project / ".playbook-state.yml").read_text())
+
+    def test_shadow_upgrade_preserves_choices_edits_and_private_record_through_recovery(self):
+        render = bootstrap_project.template_base.render
+
+        def before_scorecard(text, root, name):
+            start = text.find("### Shadow merge scorecard")
+            if start >= 0:
+                text = text[:start] + text[text.index("## 6. Promotion candidates", start):]
+            return render(text, root, name)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            with patch.object(bootstrap_project.template_base, "render", before_scorecard), \
+                    patch.object(bootstrap_project.release_provenance, "verified_release_evidence", return_value=PROOF_051):
+                bootstrap_project.bootstrap_project(
+                    project, PLAYBOOK_ROOT, project_name="Sample", ui="no", ci="copy",
+                )
+            state = project / ".playbook-state.yml"
+            state.write_text(state.read_text().replace("technical_decisions: null", "technical_decisions: ask"))
+            retro = project / "retro-template.md"
+            self.assertNotIn("Shadow merge scorecard", retro.read_text())
+            retro.write_text("Local reporting rule\n" + retro.read_text())
+            history = Path(tmp) / "private-attempt.json"
+            history.write_text("prior observation")
+            base = project / ".playbook-base/retro-template.md"
+            saved_base = base.read_bytes()
+            base.unlink()
+            with patch.object(upgrade_project.release_provenance, "verified_release_evidence", return_value=PROOF_052):
+                interrupted = upgrade_project.upgrade_project(project)
+                self.assertTrue(any("retro-template.md" in item for item in interrupted.manual_reviews))
+                self.assertNotIn("Shadow merge scorecard", retro.read_text())
+                base.write_bytes(saved_base)
+                self.assertEqual(upgrade_project.upgrade_project(project).manual_reviews, [])
+                self.assertEqual(upgrade_project.upgrade_project(project).changed_files, [])
+            self.assertTrue(retro.read_text().startswith("Local reporting rule"))
+            self.assertEqual(retro.read_text().count("### Shadow merge scorecard"), 1)
+            self.assertIn("shadow-merge.md", retro.read_text())
+            self.assertIn("technical_decisions: ask", state.read_text())
+            self.assert_shadow_off(project)
+            self.assertEqual(history.read_text(), "prior observation")
 
     def test_verified_release_is_separate_from_edition_and_patch_upgrade_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:

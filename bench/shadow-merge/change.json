@@ -1,0 +1,8 @@
+{
+  "before": {
+    "README.md": "Read teh guide.\n"
+  },
+  "after": {
+    "README.md": "Read the guide.\n"
+  }
+}

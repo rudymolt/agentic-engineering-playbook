@@ -16,6 +16,10 @@ Any of:
 
 Skip if the change is a one-line typo, comment, or formatting fix.
 
+For a project with a separately approved [shadow trial](shadow-merge.md),
+confirm its current status privately and record intake, including exclusions.
+An upgrade or a feature request alone grants no consent.
+
 ## What to run
 
 For planned deployment, shared-database or bulk-data work, or an external

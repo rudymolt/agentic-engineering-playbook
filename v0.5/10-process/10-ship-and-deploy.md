@@ -12,6 +12,13 @@ After stages 07, 08, and 09 are complete for a slice or feature, and the user sa
 
 Shipping assumes the work was built on a feature branch. If work accidentally happened on `main`, move it to a feature branch before opening the PR, but treat that as recovery rather than the normal workflow.
 
+For an active [shadow trial](shadow-merge.md), check private intake even
+for one-line changes that skipped alignment. Recheck compatibility and
+current evidence before the human decides. Give the owner the private
+handoff below the ordinary gate results. The human performs every trial
+merge. Exclude automated lanes from the trial and never forward a shadow
+recommendation to the live bridge.
+
 ## The ship menu
 
 When the work is ready to ship (all slices built, final review passed), offer typed options rather than assuming scope:
