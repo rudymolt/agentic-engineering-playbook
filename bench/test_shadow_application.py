@@ -59,6 +59,14 @@ class ApplicationTests(unittest.TestCase):
                     if case.snapshot["host"]["change_id"] == "unsafe":
                         self.assertIn("orders", result["reason"])
 
+    def test_reported_hazard_survives_missing_context(self):
+        case = ui_case("unsafe", BLOCK, customer_harm="lost-orders")
+        case.snapshot["evidence"]["references"] = []
+        result = review(case.snapshot, case.change)
+        self.assertEqual(result["recommendation"], BLOCK)
+        self.assertIn("orders", result["reason"])
+        self.assertIn("reference", result["reason"])
+
     def test_hazards_explain_the_block_without_echoing_untrusted_input(self):
         for case in hazards():
             result = review(case.snapshot, case.change)

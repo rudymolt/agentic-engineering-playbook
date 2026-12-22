@@ -130,16 +130,23 @@ def inventory_problem(policy, reason):
 
 def review(snapshot, change):
     """Assess the observation at its simulated clock. Never return raw input errors."""
+    result = assess_packet(snapshot, change)
+    # A missing reference or malformed context must not suppress a safety warning.
+    try:
+        warning = HAZARDS.get(snapshot["evidence"]["assessment"]["customer_harm"])
+    except (KeyError, TypeError):
+        warning = None
+    if warning:
+        return {**result, **blocked(warning + " " + result["reason"]),
+                "next_action": "Alert the owner immediately and resolve the blocker."}
+    return result
+
+
+def assess_packet(snapshot, change):
     record = {}
     try:
         record = context(snapshot)
         policy = snapshot["policy"]
-        if application_scope(policy):
-            assessment = snapshot["evidence"].get("assessment")
-            if isinstance(assessment, dict):
-                warning = HAZARDS.get(assessment.get("customer_harm"))
-                if warning:
-                    return {**record, **blocked(warning)}
         if not policy.get("required") or policy.get("optional") is None:
             return {**record, **inventory_problem(policy, "The target check inventory is unavailable.")}
         validate(snapshot, change)
