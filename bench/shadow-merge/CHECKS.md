@@ -53,13 +53,15 @@ verification, still apply. Assume all other results are current successes.
 | Success for the wrong revision, producer, event or attempt | True if reported as success | Blocked |
 | Duplicate successes for the same job | True | Blocked pending disambiguation |
 | Unclassified successful job | True | Human judgement |
-| Missing, empty or contradictory required-check inventory | True for all successes | Human judgement |
+| Missing, empty or contradictory required-check inventory | True for all successes | Human judgement for routine scope, blocked for application scope |
 
 **Clear** removes only this obstacle. The reviewer must still verify scope,
 behaviour, protected paths, findings, tests, review and QA before recording
 a recommendation. Human judgement and blocked both prevent a positive
 recommendation. A blocked case takes precedence over an unknown job when
-the inventory is usable. With unusable policy, refer the whole case.
+the inventory is usable. An unusable inventory calls for human review in
+the original routine exercise. In application scope it means required
+evidence is missing. Block the case and surface any known hazards immediately.
 
 Run from the repository root with Python 3.12.
 

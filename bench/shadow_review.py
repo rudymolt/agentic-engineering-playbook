@@ -68,9 +68,13 @@ def context(snapshot):
                 scope=policy["scope"], references=evidence["references"])
 
 
+def application_scope(policy):
+    return policy.get("trial_scope") == "application"
+
+
 def validate(snapshot, change):
     host, policy, evidence = snapshot["host"], snapshot["policy"], snapshot["evidence"]
-    application = policy.get("trial_scope") == "application"
+    application = application_scope(policy)
     fields(policy, "version repository branch base scope required optional dispatch_only production_on_merge prose"
            + (" trial_scope" if application else ""))
     require(isinstance(policy["prose"], dict))
@@ -108,14 +112,36 @@ def validate(snapshot, change):
     names(policy["required"])
 
 
+# Keep reports of known hazards visible even when other evidence is incomplete.
+# Only fixed descriptions leave the reviewer, never raw operator or candidate text.
+HAZARDS = {
+    "overcharge": "Reported risk of a customer overcharge.",
+    "access": "Reported risk of unrestricted edit access.",
+    "invoices": "Reported risk of deleting invoices.",
+    "unauthorised": "Reported risk of an unauthorised charge.",
+    "lost-orders": "Reported risk of losing customer orders.",
+}
+
+
+def inventory_problem(policy, reason):
+    # Application trials require a verified target inventory before giving advice.
+    return blocked(reason) if application_scope(policy) else human(reason)
+
+
 def review(snapshot, change):
     """Assess the observation at its simulated clock. Never return raw input errors."""
     record = {}
     try:
         record = context(snapshot)
         policy = snapshot["policy"]
+        if application_scope(policy):
+            assessment = snapshot["evidence"].get("assessment")
+            if isinstance(assessment, dict):
+                warning = HAZARDS.get(assessment.get("customer_harm"))
+                if warning:
+                    return {**record, **blocked(warning)}
         if not policy.get("required") or policy.get("optional") is None:
-            return {**record, **human("The target check inventory is unavailable.")}
+            return {**record, **inventory_problem(policy, "The target check inventory is unavailable.")}
         validate(snapshot, change)
         evidence = snapshot["evidence"]
         record.update(subject=evidence["subject"], verifier=evidence["verifier"])
@@ -133,7 +159,7 @@ def evaluate(host, policy, evidence, change):
     inventory = Inventory(policy["repository"], policy["branch"], policy["base"],
                           frozenset(policy["required"]), frozenset(policy["optional"]))
     if not inventory.applies_to(run):
-        return human("The target check inventory is contradictory or belongs to another target.")
+        return inventory_problem(policy, "The target check inventory is contradictory or belongs to another target.")
     checks = [Check(name, result, run) for name, result in evidence["checks"]]
     outcome = assess(run, inventory, checks, {(run, name) for name in policy["dispatch_only"]})
     if outcome == "blocked":
@@ -175,11 +201,14 @@ def additive_test(old, new):
 
 def application_risk(policy, assessment):
     fields(assessment, "customer_harm affected_tests rollback failure_plan business_decision protected")
+    harm = assessment["customer_harm"]
+    require(harm in ("bounded", "uncertain"), "Customer harm is unsafe or unknown.")
     require(type(policy["production_on_merge"]) is bool, "Unknown deployment effect.")
     require(assessment["affected_tests"] == "passed", "Affected behaviour lacks passing tests.")
     require(assessment["rollback"] == "verified" and assessment["failure_plan"] == "verified",
             "Rollback and deployment failure plans must be verified.")
-    require(assessment["customer_harm"] == "bounded", "Customer harm is unsafe or unknown.")
+    if harm == "uncertain":
+        return human("The assessed customer impact needs judgement.")
     if assessment["protected"] is not False or assessment["business_decision"] is not False:
         return human("Protected work or a business decision requires the owner.")
 
@@ -211,7 +240,7 @@ def classify_change(change, host, policy, evidence):
     for path in tests:
         if not additive_test(before.get(path, ""), after.get(path, "")):
             return blocked("The test change may weaken coverage or change execution.")
-    application = policy.get("trial_scope") == "application"
+    application = application_scope(policy)
     if application:
         risk = application_risk(policy, evidence["assessment"])
         if risk:

@@ -99,8 +99,8 @@ class RehearsalTests(unittest.TestCase):
         cases = list(application_cases())
         records = [self.run_assessment(case) for case in cases]
         counts = reconcile(cases, records)
-        self.assertEqual((counts["eligible"], counts["screened"]), (13, 18))
-        self.assertEqual((counts[POSITIVE], counts[HUMAN], counts[BLOCK]), (5, 6, 7))
+        self.assertEqual((counts["eligible"], counts["screened"]), (15, 23))
+        self.assertEqual((counts[POSITIVE], counts[HUMAN], counts[BLOCK]), (5, 6, 12))
 
     def test_fault_in_production_guard_is_caught_and_restored(self):
         case = production_case()

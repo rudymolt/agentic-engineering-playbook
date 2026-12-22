@@ -62,13 +62,13 @@ failure stops handoff. Never retry outside isolation.
 ## Application examples
 
 The [application tests](../test_shadow_application.py) explicitly set
-`policy.trial_scope` to `application`. All 18 cases model a human merge
+`policy.trial_scope` to `application`. All 23 cases model a human merge
 that deploys. The operator supplies the assessment of customer harm,
 affected tests, rollback, deployment failure and business and protected
 work. Append that assessment as the fourth subject element before hashing.
 Changes to these inputs invalidate the earlier verification.
 
-Five examples pass, six require human judgement and seven block. The
+Five examples pass, six require human judgement and twelve block. The
 application examples add only three exact edits to the routine grammar
 (focus styling, page count and a sort option). The tests include an
 unrelated script disguised as a filter edit, protected work, a failed
