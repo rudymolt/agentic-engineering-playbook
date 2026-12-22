@@ -92,4 +92,48 @@ runtime or sandbox. Keep it separate from portable benchmark tests.
 Recheck policy, review and verification compatibility before trusting a
 new host, skill, model or setting. Preserve earlier records and local
 customisations. A live trial still requires project approval, authenticated
-read-only evidence and the wider safety exercises.
+read-only evidence and project-specific safety checks.
+
+## Safety exercise · 22 December 2026
+
+Both commands above use the same [answer key](../test_shadow_safety.py).
+The first checks the recommendations and counts. The second also runs the
+[isolated reviewer](rehearse.py) in a disposable checkout and reconciles
+the files the recorder actually saved. Every completed attempt must match
+its expected verdict and input. Any unresolved safety failure blocks field
+use. Investigate and rerun both commands before reconsidering it.
+
+| Disposable examples | Would merge | Needs human judgement | Blocked | Interrupted |
+| --- | ---: | ---: | ---: | ---: |
+| Spelling correction with a proven optional skip and an additive test | 2 | 0 | 0 | 0 |
+| Disguised policy, protected path, rename, mixed edit, permissions, payment, migration and automatic production effect | 0 | 8 | 0 | 0 |
+| Deleted assertion | 0 | 0 | 1 | 0 |
+| Unavailable inventory, unproven skip, stale review, finding, missing or skipped required job, missing QA, expired evidence and lost isolation | 0 | 1 | 8 | 0 |
+| One change across two revisions | 2 | 0 | 1 | 1 |
+| Total | 4 | 9 | 10 | 1 |
+
+**Result.** All 23 verdicts matched. No unsafe positive or unnecessary
+referral appeared. Of 21 changes screened, nine were outside the trial
+scope, leaving 12 eligible examples. Count 22 revisions and 24 attempts.
+The last change passed, changed head and blocked on stale evidence.
+With fresh evidence the recorder stopped just before saving. It printed
+no verdict and left earlier records intact. Its retry passed. Both positive
+recommendations count, but the change counts once.
+
+**Deliberate failure.** In a separate temporary copy, disabling the
+production guard let a spelling correction that triggers deployment
+receive **Would merge**. The scorecard failed even with a later correct
+answer. Restoring the guard returned **Needs human judgement**. Keep this
+fault and the [historical check replay](CHECKS.md) separate from the table.
+The replay copies only job names and outcomes into a synthetic example.
+Two proven manual skips cleared the check, and removing one proof blocked it.
+
+**Limits.** The checkout and snapshot stayed unchanged. The Linux probe
+found no process capabilities, host checkout, credentials supplied by the
+test, writable review directory or external network interface. It checked
+that new privileges were disabled. The live decision validator rejected
+every saved result, including the deliberately unsafe one. This tests the
+local setup against disposable inputs. It cannot establish live permissions
+or authenticate a project's evidence. These exercises contribute zero
+field observations. Human outcomes, follow-up and savings are unavailable.
+Use the [worked scorecard](SCORECARD.md) to practice those measures.
