@@ -176,3 +176,8 @@ class ShadowReviewTests(unittest.TestCase):
         before = {"README.md": "This is teh sample guide.\n"}
         after = {"README.md": "This is the sample guide.\n"}
         self.assertEqual(self.classify(before, after, policy={"prose": before}), "Would merge")
+
+    def test_contradictory_inventory_refers_whole_case_before_content(self):
+        policy = {"optional": ["manual", "edition"]}
+        self.assertEqual(self.classify({"tests/unit/test_Foo.py": "old"}, {}, policy=policy),
+                         "Needs human judgement")

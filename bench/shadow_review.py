@@ -126,6 +126,8 @@ def evaluate(host, policy, evidence, change):
               host["event"], host["run"])
     inventory = Inventory(policy["repository"], policy["branch"], policy["base"],
                           frozenset(policy["required"]), frozenset(policy["optional"]))
+    if not inventory.applies_to(run):
+        return human("The target check inventory is contradictory or belongs to another target.")
     checks = [Check(name, result, run) for name, result in evidence["checks"]]
     outcome = assess(run, inventory, checks, {(run, name) for name in policy["dispatch_only"]})
     if outcome == "blocked":

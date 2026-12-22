@@ -20,6 +20,11 @@ class Inventory:
     required: frozenset[str]
     optional: frozenset[str]
 
+    def applies_to(self, run):
+        return (self.repository == run.repository and self.branch == run.branch
+                and self.base == run.base and bool(self.required)
+                and self.optional is not None and self.required.isdisjoint(self.optional))
+
 
 @dataclass(frozen=True)
 class Check:
@@ -32,9 +37,7 @@ def assess(run, policy, checks, inapplicable):
     """Compare normalized results with independently supplied fixture evidence."""
     if run is None or checks is None or not all(vars(run).values()):
         return "blocked"
-    if (policy is None or policy.repository != run.repository
-            or policy.branch != run.branch or policy.base != run.base
-            or not policy.required or policy.optional is None or policy.required & policy.optional):
+    if policy is None or not policy.applies_to(run):
         return "human"
     seen = set()
     unknown = False
