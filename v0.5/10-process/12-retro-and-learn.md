@@ -50,6 +50,9 @@ These values are observational. Collect a three-period baseline for sample appli
 
 ### Shadow merge scorecard
 
+Use the [project trial guide](shadow-merge.md) for collection limits,
+the off switch and the private handoff. Preserve prior attempts across upgrades.
+
 Only for a separately approved shadow trial, copy the blank scorecard from
 [the retro template](../templates/retro-template.md#shadow-merge-scorecard)
 into the project's access-controlled trial record outside the repository.

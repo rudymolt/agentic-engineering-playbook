@@ -72,6 +72,10 @@ safety assumption with affected-code evidence or an explicit unproven risk. It
 informs this review without changing risk classes, authority gates, mandatory
 tests, or fresh-verifier requirements.
 
+An active [shadow trial](shadow-merge.md) adds a fresh read-only assessor
+after normal review and QA. Keep this role separate from the builder,
+coordinator and verifier. A recommendation cannot satisfy a review gate.
+
 ## When to run
 
 - After stage 07 produces a green slice.

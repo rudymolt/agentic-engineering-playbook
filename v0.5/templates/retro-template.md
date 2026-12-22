@@ -66,6 +66,9 @@ Definitions: rework happens after a slice passed stage 08/09; time-to-merge runs
 
 ### Shadow merge scorecard
 
+Observation is off by default. See `{playbook-path}/v0.5/10-process/shadow-merge.md`
+for project consent, compatibility and the off switch.
+
 Remove this section from every shared retro. For an approved trial only,
 copy this blank section to the project's private trial record outside the
 repository. Fill it there using stage 12 and mark gaps `unavailable — {reason}`.

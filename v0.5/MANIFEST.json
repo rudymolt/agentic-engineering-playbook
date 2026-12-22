@@ -23,8 +23,8 @@
     },
     {
       "path": "10-process/01-align.md",
-      "sha256": "d7d7c37fccb809ce0adfee82f921a218a04971c1a98c3440a2359835a8389e0d",
-      "size": 12824
+      "sha256": "bd691c62c5fc66893cd45380d335c41d9695fde56058a5f551ee149baab42005",
+      "size": 13034
     },
     {
       "path": "10-process/02-context-and-adrs.md",
@@ -33,8 +33,8 @@
     },
     {
       "path": "10-process/03-spec.md",
-      "sha256": "5389b048a3710797d6882717fc458779076a8e1790aa8ee6e00912440376820c",
-      "size": 6326
+      "sha256": "631ebeae1ff8c1956167155e011b71546b403cc85a34f564e3d84c535e55928e",
+      "size": 6541
     },
     {
       "path": "10-process/04-breakdown.html",
@@ -63,18 +63,18 @@
     },
     {
       "path": "10-process/08-review.md",
-      "sha256": "1e1c9232afc5964b3d18ba5be5c747c5a3d3bfe6b48b86ec612edc896072d8db",
-      "size": 19670
+      "sha256": "1df2c22d90a244d4bee47cc8baf607c4bf107c65283567d1e1f082a54eac8fe1",
+      "size": 19888
     },
     {
       "path": "10-process/09-qa.md",
-      "sha256": "d2f3b9a5c7b0d303d516b45c6ad560c0c117e2ecc747c8ecb32f51287ac3b074",
-      "size": 8890
+      "sha256": "4b5226fb55790d61f66995d3f118bcee9ca7ad8b7d3e6b03eabc1439c15d645f",
+      "size": 9101
     },
     {
       "path": "10-process/10-ship-and-deploy.md",
-      "sha256": "a6df9589bb53705a8e52c120259e1179fd1e98212b7521c7cfcdd4c623be9777",
-      "size": 18499
+      "sha256": "40be996409c027066a3d2565480c5cae8aa88be9666a45442dc0e8ebf5d5d539",
+      "size": 18823
     },
     {
       "path": "10-process/11-debug.md",
@@ -83,8 +83,8 @@
     },
     {
       "path": "10-process/12-retro-and-learn.md",
-      "sha256": "5bca930a992f338ab65adf36a586b6d4786456d4b8480786bd04d7aac59c692f",
-      "size": 13800
+      "sha256": "1faa5f2f108316bc6b93efaebae7d0fff543998727d40c0813868ef1d74ca6a2",
+      "size": 13952
     },
     {
       "path": "10-process/README.md",
@@ -110,6 +110,11 @@
       "path": "10-process/prereqs-capability-profiles.md",
       "sha256": "6faa093eb8cdcb41a896207409fe25b73a4112554136c54f6b26bb17ade2e469",
       "size": 8855
+    },
+    {
+      "path": "10-process/shadow-merge.md",
+      "sha256": "22b3455e3d9ca1e8c29c9a8cff3f46c9f9b4831fe4e0733391dab013c206194c",
+      "size": 8764
     },
     {
       "path": "20-frontend-track.md",
@@ -178,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d9124d4c70c2b0c87011c012d9db3e4443599ffffc6af2b0b5a2ef6b9aea9651",
-      "size": 89997
+      "sha256": "7aaf67e4e7f27ac0da7b68edea702948f38b7bcea0e2deb92683a2612f2d5e9f",
+      "size": 90398
     },
     {
       "path": "MAINTENANCE.md",
@@ -188,8 +193,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "8ac4dcd23433bad937558f3e1b3e44b3f2939a099f21937e2f4e86c0c72ef9ce",
-      "size": 7771
+      "sha256": "bedf15ac84beb128c9f517bab0c69ce654b83c22d4fca529e672b6ddb7f5aa29",
+      "size": 8052
     },
     {
       "path": "assets/playbook-docs.css",
@@ -1607,6 +1612,11 @@
       "size": 16440
     },
     {
+      "path": "scripts/shadow-trial.py",
+      "sha256": "afeae900250416d0d93af78dba152d719e443d7fe5c739272cae2bebc975d954",
+      "size": 2133
+    },
+    {
       "path": "scripts/skill-bindings.md",
       "sha256": "182045418674342e7f2e43b601fefaafbe20c31c39ecf086f660bea3d9ecb850",
       "size": 18089
@@ -1648,8 +1658,8 @@
     },
     {
       "path": "scripts/test_bootstrap_project.py",
-      "sha256": "17f2d6ed9deb128ec9a5ba4b4468ac417b5d7c79e2bb9c50c1a1534292398f56",
-      "size": 27077
+      "sha256": "4887f1017cee1bf877719dbe04f163186c632e3ea8f7d902cda0d5600f6515c8",
+      "size": 29923
     },
     {
       "path": "scripts/test_bootstrap_seed_routes.py",
@@ -1880,6 +1890,11 @@
       "path": "scripts/test_retro_skills.py",
       "sha256": "a7a8c56c69f5cb11154716b2ee5752a21e0ec622c8e17143d1d258c655bfa7dc",
       "size": 2850
+    },
+    {
+      "path": "scripts/test_shadow_trial.py",
+      "sha256": "e9940b7d5cdf6ce030e0078b4aa6a295c94a167f75e05957dbfb36649e945877",
+      "size": 3417
     },
     {
       "path": "scripts/test_skill_adoption.py",
@@ -2258,8 +2273,13 @@
     },
     {
       "path": "templates/retro-template.md",
-      "sha256": "9ba4cb4b0840a389145c585333d996787e0e12fe69b8c5d541cd8dcf11d07f24",
-      "size": 6084
+      "sha256": "423d3deed314da76f0e461fb89d8eebf23f86ec018f9c9826eadd84192dfcdfc",
+      "size": 6225
+    },
+    {
+      "path": "templates/shadow-control.json",
+      "sha256": "0c25663f0965fc7f419c4edb8ecaa16ae0ee5d19eaa86e81693ef8bcf67574f0",
+      "size": 225
     },
     {
       "path": "templates/ui-kitchen-sink.html",

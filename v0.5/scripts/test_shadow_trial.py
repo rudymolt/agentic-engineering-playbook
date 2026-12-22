@@ -1,0 +1,68 @@
+"""Exercise the owner-facing compatibility check on disposable inputs."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+EDITION = Path(__file__).resolve().parents[1]
+COMMAND = [sys.executable, "-ISB", str(EDITION / "scripts/shadow-trial.py")]
+
+
+class ShadowTrialTests(unittest.TestCase):
+    def setUp(self):
+        private = tempfile.TemporaryDirectory()
+        self.addCleanup(private.cleanup)
+        self.control = Path(private.name) / "control.json"
+        self.current = dict(repository="sample/project", branch="main", policy="scope-2",
+                            runner="isolated-1", model="verified-1", skills="inventory-1",
+                            host="rules-1", settings="settings-1")
+        self.approval = dict(mode="observe", consent="decision-1", approved=self.current,
+                             manifest=hashlib.sha256((EDITION / "MANIFEST.json").read_bytes()).hexdigest())
+
+    def check(self, status, current=None):
+        result = subprocess.run([*COMMAND, str(self.control)], capture_output=True, text=True,
+                                input=json.dumps(self.current if current is None else current))
+        self.assertEqual(result.returncode, 0 if status == "Compatible" else 1, result.stderr)
+        self.assertTrue(result.stdout.startswith(status), result.stdout)
+        self.assertNotIn("sample/project", result.stdout + result.stderr)
+
+    def test_enable_pause_and_remove_leave_history_intact(self):
+        history = self.control.with_name("attempt.json")
+        history.write_text("earlier attempt")
+        self.check("Off")
+        template = (EDITION / "templates/shadow-control.json").read_bytes()
+        self.control.write_bytes(template)
+        self.check("Paused")
+        self.assertEqual(json.loads(template)["approved"].keys(), self.current.keys())
+        self.control.write_text(json.dumps(self.approval))
+        self.check("Compatible")
+        self.assertEqual(json.loads(self.control.read_text()), self.approval)
+        self.control.write_text(json.dumps(dict(self.approval, mode="paused")))
+        self.check("Paused")
+        self.control.unlink()
+        self.check("Off")
+        self.assertEqual(history.read_text(), "earlier attempt")
+
+    def test_recheck_every_binding_and_the_running_edition(self):
+        digest = subprocess.check_output([*COMMAND, "--manifest"], text=True).strip()
+        self.assertEqual(digest, self.approval["manifest"])
+        self.control.write_text(json.dumps(self.approval))
+        for key in self.current:
+            with self.subTest(key=key):
+                self.check("Paused", {**self.current, key: "changed"})
+        for override in (dict(manifest="old"), dict(consent=""), dict(mode="merge"), dict(merge=True)):
+            with self.subTest(override=override):
+                self.control.write_text(json.dumps({**self.approval, **override}))
+                self.check("Paused")
+
+    def test_missing_or_ambiguous_evidence_cannot_match_itself(self):
+        for bad in ({}, None, {**self.current, "skills": ""}, {**self.current, "host": True}):
+            self.control.write_text(json.dumps(dict(self.approval, approved=bad)))
+            self.check("Paused", bad)
+        for text in ("{", "[]", '{"mode":"paused",' + json.dumps(self.approval)[1:]):
+            self.control.write_text(text)
+            self.check("Paused")
