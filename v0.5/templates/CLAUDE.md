@@ -4,6 +4,14 @@
 
 ---
 
+In Conductor Cloud (`CONDUCTOR_IS_LOCAL=0`) with `skill_provisioning` adopted,
+confirm the whole setup step succeeded before work. Wait while it runs.
+Run `python3 -B .playbook/provision.pyz --project . check-setup` and follow
+the project's receipt requirements. If incomplete, preserve edits and
+inspect setup logs. Never reset or broadly clean the checkout. If setup
+finished after this chat began, start a fresh chat and verify required skills.
+Use the verified source path in the report if the recorded path is unavailable.
+
 ## ⛔ The first rule — a feature request is not a coding instruction
 
 When a message describes a new feature or any non-trivial change ("add X", "build Y", "support Z"), your next action is **stage 01 alignment** (`{path-to-playbook}/v0.5/10-process/01-align.md`) — never code.

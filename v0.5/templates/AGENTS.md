@@ -6,6 +6,14 @@
 
 ## Before you do anything
 
+In Conductor Cloud (`CONDUCTOR_IS_LOCAL=0`) with `skill_provisioning` adopted,
+confirm the whole setup step succeeded before work. Wait while it runs.
+Run `python3 -B .playbook/provision.pyz --project . check-setup` and follow
+the project's receipt requirements. If incomplete, preserve edits and
+inspect setup logs. Never reset or broadly clean the checkout. If setup
+finished after this chat began, start a fresh chat and verify required skills.
+Use the verified source path in the report if the recorded path is unavailable.
+
 1. Read `{playbook-path}/v0.5/AGENT-DIGEST.md` — the playbook entry point.
 2. Read `CLAUDE.md` for the project contract — **including its first rule: a feature request routes to stage 01 alignment, never directly to code.**
 3. Read `GLOSSARY.md` for the domain vocabulary you'll need.

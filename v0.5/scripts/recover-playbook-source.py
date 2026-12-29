@@ -179,13 +179,15 @@ def invoke(command):
     return result, run.returncode
 
 
+def setup_cache():
+    cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
+    if not cache.is_absolute():
+        raise SourceError('Cloud setup requires absolute HOME/XDG_CACHE_HOME')
+    return cache / 'agentic-engineering-playbook'
+
+
 def setup_runtime_store(args):
-    store = args.runtime_store
-    if store is None:
-        cache = os.environ.get('XDG_CACHE_HOME') or str(Path.home() / '.cache')
-        if not Path(cache).is_absolute():
-            raise SourceError('gstack setup requires absolute HOME/XDG_CACHE_HOME or --runtime-store')
-        store = Path(cache) / 'agentic-engineering-playbook/runtimes'
+    store = args.runtime_store or setup_cache() / 'runtimes'
     if not store.is_absolute():
         raise SourceError('gstack setup requires an absolute --runtime-store')
     return store
@@ -197,6 +199,11 @@ def setup_gstack(args, setup, command):
                 'discovery': 'unverified', 'qualification': 'unverified', 'changed': []}
     store = setup_runtime_store(args)
     runtime_command = [*command, '--runtime-store', str(store)]
+    if setup['action'] == 'check':
+        checked, code = invoke([*runtime_command, '--offline', 'check-gstack'])
+        if code:
+            checked['complete'] = False
+        return checked
     prepared, code = invoke([*runtime_command, *(['--offline'] if args.offline else []), 'prepare-runtime'])
     if code or not prepared.get('runtime', {}).get('complete'):
         return prepared
@@ -211,25 +218,42 @@ def main(argv=None):
     parser.add_argument('--acquire', action='store_true', help='explicit exact recovery; forbidden with local discovery')
     parser.add_argument('--candidate', action='store_true',
                         help='explicit setup of the maintainer checkout, never a consumer adoption')
+    parser.add_argument('--receipt-command', type=Path, help='require a matching managed Cloud setup receipt for this wrapper script')
     parser.add_argument('--project', type=Path)
     parser.add_argument('--source', type=Path, help='configured checkout; never rewritten')
     parser.add_argument('--cache-dir', type=Path, help='separate exact-release storage')
     parser.add_argument('--runtime-store', type=Path, help='separate gstack runtime storage for adopted Cloud setup')
     parser.add_argument('--offline', action='store_true', help='setup may reuse exact source/runtime caches but never acquire or build')
     parser.add_argument('--repository', default=provenance.PUBLIC_REPOSITORY, help='acquisition transport, never release authority')
-    parser.add_argument('action', nargs='?', default='discover', choices=('discover', 'preview', 'install', 'check', 'recover', 'retain', 'fallback', 'setup'))
+    parser.add_argument('action', nargs='?', default='discover', choices=('discover', 'preview', 'install', 'check', 'recover', 'retain', 'fallback', 'setup', 'check-setup', 'protect-setup'))
     parser.add_argument('--skill')
     parser.add_argument('--custom-bindings-dir', type=Path)
     args = parser.parse_args(argv)
     result = {'complete': False, 'changed': []}
+    saved_env = {}
     try:
         setup = None
         record = None
-        if (args.runtime_store is not None or args.offline) and args.action != 'setup':
+        protecting = args.action == 'protect-setup'
+        checking = protecting or args.action == 'check-setup'
+        if args.receipt_command and not checking:
+            raise SourceError('--receipt-command requires check-setup or protect-setup')
+        if checking:
+            # Local source and recovery probes must not populate a partial clone.
+            offline = {'GIT_NO_LAZY_FETCH': '1', 'GIT_ALLOW_PROTOCOL': '', 'GIT_OPTIONAL_LOCKS': '0'}
+            saved_env = {key: os.environ.get(key) for key in offline}
+            os.environ.update(offline)
+            result['startup'] = 'unverified'
+            if (os.environ.get('CONDUCTOR_IS_LOCAL') != '0' or args.candidate or args.acquire
+                    or args.write_launcher or args.custom_bindings_dir or args.skill):
+                raise SourceError('check-setup requires an adopted Cloud project and offline inventory only')
+            if args.cache_dir is None:
+                args.cache_dir = setup_cache() / 'sources'
+        if not checking and (args.runtime_store is not None or args.offline) and args.action != 'setup':
             raise SourceError('--runtime-store and --offline require setup')
         if args.offline:
             args.acquire = False
-        if args.action == 'setup':
+        if checking or args.action == 'setup':
             if args.write_launcher is not None or args.skill is not None:
                 raise SourceError('setup only replays inventory or discovers sources; run launcher export, '
                                   'retention or fallback as separate explicit commands')
@@ -237,7 +261,7 @@ def main(argv=None):
             if host not in ('0', '1'):
                 raise SourceError('Conductor setup requires CONDUCTOR_IS_LOCAL=1 (local) or 0 (Cloud); '
                                   'restore the host-provided environment and retry setup')
-            args.action = 'discover' if host == '1' else 'install'
+            args.action = 'check' if checking else ('discover' if host == '1' else 'install')
             setup = {'host': 'local' if host == '1' else 'cloud', 'action': args.action}
         if args.write_launcher is not None:
             changed = write_launcher(args.write_launcher)
@@ -274,6 +298,8 @@ def main(argv=None):
             resolution = {'mode': 'maintainer-candidate', 'adoption_changed': False}
         else:
             proof = adopted_proof(project)
+            if args.receipt_command:
+                conductor_setup.verify_receipt(project, args.receipt_command, proof)
             record = adoption.setup_record(project) if setup is not None else None
             source, mode = resolve_source(args, project, proof)
             cli = validate_source(source, proof)
@@ -298,7 +324,7 @@ def main(argv=None):
                 and not result.get('transaction_pending', True)):
             result['changed'] = [*result.get('changed', []), *conductor_setup.prune_aliases(project)]
         if setup is not None and record is not None and setup['host'] == 'cloud':
-            local, local_code = invoke([*base_command, 'install-local'])
+            local, local_code = invoke([*base_command, 'check-local' if checking else 'install-local'])
             result['local_skills'] = local
             result['changed'] = [*result.get('changed', []), *local.get('changed', [])]
             if local_code or not local.get('complete'):
@@ -335,7 +361,19 @@ def main(argv=None):
                 if settled:
                     names -= set(packages) - installed
             rows, changed, conflicts = conductor_setup.discovery_aliases(
-                project, names, apply=setup['host'] == 'cloud' and settled)
+                project, names, apply=not checking and setup['host'] == 'cloud' and settled)
+            if setup['host'] == 'cloud':
+                result['installation_complete'] = result.get('complete', False)
+            if checking:
+                result['startup'] = 'receipt-matched' if args.receipt_command else 'unverified'
+                missing = [r['path'] for r in rows if r['status'] == 'missing']
+                if missing or exit_code or not result.get('complete') or not settled:
+                    result['complete'] = False
+                    exit_code = 2
+                    detail = 'Missing aliases: ' + ', '.join(missing) + '. ' if missing else ''
+                    result['repair'] = join_repair(result.get('repair'), detail +
+                        'Wait for Cloud setup to finish and check again. If still incomplete, preserve edits, '
+                        'inspect setup logs and rerun the approved setup. Start a fresh session after late setup.')
             for skill in withheld:
                 alias = project / '.claude/skills' / skill['name']
                 endpoint = ('linked' if alias.is_symlink() and os.readlink(alias) == '../../.agents/skills/' + skill['name']
@@ -350,7 +388,6 @@ def main(argv=None):
             result['discovery_aliases'] = rows
             result['changed'] = [*result.get('changed', []), *changed]
             if setup['host'] == 'cloud':
-                result['installation_complete'] = result.get('complete', False)
                 if withheld:
                     repairs = ['.claude/skills/' + s['name'] + ': ' +
                                ' '.join(s['repair_choices'] or ['Restore this skill through install.'])
@@ -365,6 +402,11 @@ def main(argv=None):
                                                    'actual invocation is unverified.')
                     print(json.dumps(result, indent=2, sort_keys=True))
                     return 2
+        if checking and not exit_code and result.get('complete'):
+            paths = conductor_setup.cleanup_paths(project, result)
+            result['cleanup_paths'] = paths
+            if protecting:
+                result['changed'] = conductor_setup.protect_cleanup(project, paths)
         print(json.dumps(result, indent=2, sort_keys=True))
         return exit_code
     except (SourceError, OSError, ValueError, RuntimeError) as error:
@@ -372,6 +414,12 @@ def main(argv=None):
         print(json.dumps({**result, 'complete': False, 'error': message,
                           'repair': message, 'adoption_changed': False}, indent=2))
         return 2
+    finally:
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 if __name__ == '__main__':

@@ -13,8 +13,8 @@
     },
     {
       "path": "10-process/00-prereqs.md",
-      "sha256": "bda0a651218baf547dbc5975a7626dec2b94db83c408b3c79a90a91e8d5461da",
-      "size": 20988
+      "sha256": "b2d68b234e4699bac060985928e7bd799196a9b7c8b166d8982f30c75eb7304a",
+      "size": 21397
     },
     {
       "path": "10-process/01-align.html",
@@ -178,13 +178,13 @@
     },
     {
       "path": "AGENT-DIGEST.md",
-      "sha256": "4cc0f4aa807dd6f4964bbb902e1c9f577503b6ab7c862e10f6a6449fbd0619b8",
-      "size": 18768
+      "sha256": "66e9ba5c621a2810f29edb9be58a18eb9519cb3f744f4f13b13238f5265d0511",
+      "size": 18950
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "efb29ee4e1a45f0a944b51d523e3eea8ffad1e99c39baf93575432e236d3163d",
-      "size": 92866
+      "sha256": "914c795c4177556cf75b99e460b45ba19666d5ec1c90aba6ed32f97797beb2a2",
+      "size": 93834
     },
     {
       "path": "MAINTENANCE.md",
@@ -193,7 +193,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "b18d21ed6048a72143fa0b57c346a0407ab696397ae63720b7005f0bfd11ac1c",
+      "sha256": "e89bf6e35b87513534e1edf169894e2b366fecde46f8f1e3ba67383f27976e10",
       "size": 8434
     },
     {
@@ -1433,13 +1433,13 @@
     },
     {
       "path": "scripts/conductor-workspace-metadata.md",
-      "sha256": "ca50b66a0a2484488147313caaf17c36d02f789e4c8f9708206f2499d7fd9b6b",
-      "size": 5703
+      "sha256": "d4061cced65a1120edf276eb173d858c4ccc6009b24d4ef7d917d7ba57ead1c8",
+      "size": 6750
     },
     {
       "path": "scripts/conductor_setup.py",
-      "sha256": "325713e0f2482d8645670aea76ea013c0eec3b00e7aea21b20cacec4ec5a3e70",
-      "size": 12584
+      "sha256": "99749b33ac247f885c833845e07c7a01a403428c88e36e8b3fc631b0cf52ab61",
+      "size": 18553
     },
     {
       "path": "scripts/configure-playbook.py",
@@ -1588,8 +1588,8 @@
     },
     {
       "path": "scripts/recover-playbook-source.py",
-      "sha256": "9e216d9ab3eab9fa7bf4b2e8ab69e8cd1e79557b924b2a897f081bd577a4074e",
-      "size": 22137
+      "sha256": "f8d8c38323b81c2d0a1773217ae0b3c1879c883c02e88c575618722927ec5376",
+      "size": 25008
     },
     {
       "path": "scripts/release_provenance.py",
@@ -1628,8 +1628,8 @@
     },
     {
       "path": "scripts/skill-provisioning.md",
-      "sha256": "f59ae0457eaca2c536cee8fde275c5abba7390a4f2808f98db446278a4909454",
-      "size": 44728
+      "sha256": "b3669c657f10aaac30a8e4672e6b6c2f56113e4e0355dc5f64a39886043ae2e3",
+      "size": 48506
     },
     {
       "path": "scripts/skill_adoption.py",
@@ -1690,6 +1690,11 @@
       "path": "scripts/test_ci_python_path.py",
       "sha256": "b0e02d0aff82d070b9e1d574c936dc3aace71175e6d933701b0cdfc67c0a257a",
       "size": 2785
+    },
+    {
+      "path": "scripts/test_cloud_readiness.py",
+      "sha256": "7c014b96c4bd2e5945014de8428defe0ce9335efb037f5ab8663561138ad316a",
+      "size": 8552
     },
     {
       "path": "scripts/test_communication_skills.py",
@@ -2228,13 +2233,13 @@
     },
     {
       "path": "templates/AGENTS.md",
-      "sha256": "ee9068ff3cf81c0ecc20b8cd3d45bb645fc08643548dcbc52d2e2c36cbf6be88",
-      "size": 2392
+      "sha256": "aa282895d46b23db6f6fe514bd2bf65317e0a40d4dfdcf07458a37cac331bfcc",
+      "size": 2921
     },
     {
       "path": "templates/CLAUDE.md",
-      "sha256": "2ffc9428cdce5ca4160a6a5e90450c6e06ae4d075175fc97c3dba71037317b96",
-      "size": 10777
+      "sha256": "63f96450163b893e41eb0304c0cbf4664449882303e28947f3409c95d540b2ca",
+      "size": 11306
     },
     {
       "path": "templates/DESIGN-GLOSSARY.md",

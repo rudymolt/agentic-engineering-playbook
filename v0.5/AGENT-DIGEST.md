@@ -49,6 +49,8 @@ routes{user_says,open}:
 
 ## Session start (bootstrapped project)
 
+For adopted Conductor Cloud inventories, verify [setup and current skills](scripts/skill-provisioning.md#before-work-in-cloud) before work. Preserve installed files during cleanup.
+
 1. Run stage 00's warm/cold router. Normal sessions use the bounded warm path; bootstrap, upgrades, host/tool changes, and failed prerequisites take the cold capability-profile path.
 2. Read the `status:` block, `pending_model_routes`, and `active_wayfinding_maps` in `.playbook-state.yml`. **Trust them; re-derive only when `status.computed_at` predates `last_updated` or the block is missing.**
 3. Follow `/whats-next` Step 5. Address `insist` items first, then the oldest pending feature closeout, oldest resumable pending Plan route, active feature work and oldest open Wayfinder map. Show the saved Plan model/runner and exact current-tab, sidecar or Conductor handoff action. Offer `/wayfinder {locator}` and wait for the human to invoke it. Surface nudges after those priorities. If a portable pickup brief is supplied, reconcile its branch, revision, tracker, evidence, dependencies, budgets and gates first. It never replaces current-state checks or fresh verification.

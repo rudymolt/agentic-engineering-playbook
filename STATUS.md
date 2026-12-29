@@ -6,10 +6,10 @@
 
 ## Release
 
-**V0.5.13** — 2026-12-22. This release adds two commands for checking your agent's understanding and simplifying its answers.
+**V0.5.14** — 2026-12-29. This release helps agents detect unfinished Cloud setup and missing skills before work begins.
 
+- V0.5.13 — 2026-12-22. This release adds two commands for checking your agent's understanding and simplifying its answers.
 - V0.5.12 — 2026-12-22. This release adds an optional trial for comparing independent merge advice with human decisions and production outcomes.
-- V0.5.11 — 2026-12-21. This release speeds up offline configuration, restores OpenAI API price estimates and strengthens checks for saved skill choices.
 
 Full history: [`v0.5/CHANGELOG.md`](v0.5/CHANGELOG.md).
 

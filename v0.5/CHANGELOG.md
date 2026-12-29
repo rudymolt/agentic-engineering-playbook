@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## V0.5.14 — 2026-12-29
+
+This release helps agents detect unfinished Cloud setup and missing skills before work begins.
+
+- **Check startup.** Both agent templates require the setup result and a [read-only inventory check](scripts/skill-provisioning.md#before-work-in-cloud). Projects with a managed wrapper can also check its whole-command receipt against the current workspace and release.
+- **Preserve installed files.** An optional [cleanup step](scripts/skill-provisioning.md#protect-installed-skills-during-cleanup) protects managed paths in a standalone Cloud clone. Preview the paths before applying it.
+- **Upgrade deliberately.** Refresh the adopted launcher, reconcile customised instructions and check that any receipt writer records the workspace ID. Local discovery and upstream skill versions are unchanged.
+
+*Why — Cloud startup:* An agent can open before setup finishes, and a later cleanup can remove skills even after a successful installation.
+
 ## V0.5.13 — 2026-12-22
 
 This release adds two commands for checking your agent's understanding and simplifying its answers.
