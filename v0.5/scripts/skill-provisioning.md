@@ -565,7 +565,9 @@ git clean -nd
 
 The first command repeats the inventory checks and appends root-relative
 patterns to this clone's `.git/info/exclude`. It covers managed skill endpoints,
-aliases, local skill files, installer journals and the fallback receipt.
+aliases, local skill files, the delivery lock, installer journals and any
+receipt under the project. Track adoption state, launcher and template bases
+through the normal review process before enabling protection.
 The second only previews ordinary cleanup. Verify no managed paths are listed.
 Project ignore overrides may take precedence. Linked worktrees and unsafe
 metadata are refused. Other project skills stay visible. Untracked additions

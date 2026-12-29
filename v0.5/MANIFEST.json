@@ -1433,13 +1433,13 @@
     },
     {
       "path": "scripts/conductor-workspace-metadata.md",
-      "sha256": "30470bed95aff00b7b9f6d84d17180e082f6341277ef8a1bed7392b0a55fbb13",
-      "size": 6700
+      "sha256": "d4061cced65a1120edf276eb173d858c4ccc6009b24d4ef7d917d7ba57ead1c8",
+      "size": 6750
     },
     {
       "path": "scripts/conductor_setup.py",
-      "sha256": "aadb7a8978b591b7d9a9868d40909f13bdcd29aaf9e3721e24cff71388f4c453",
-      "size": 15010
+      "sha256": "99749b33ac247f885c833845e07c7a01a403428c88e36e8b3fc631b0cf52ab61",
+      "size": 18553
     },
     {
       "path": "scripts/configure-playbook.py",
@@ -1588,8 +1588,8 @@
     },
     {
       "path": "scripts/recover-playbook-source.py",
-      "sha256": "98d9a9e2fa31ce98b07eb3bfec71b220f263ff20f25eeeabda2fd6fdbc505edf",
-      "size": 26910
+      "sha256": "f8d8c38323b81c2d0a1773217ae0b3c1879c883c02e88c575618722927ec5376",
+      "size": 25008
     },
     {
       "path": "scripts/release_provenance.py",
@@ -1628,8 +1628,8 @@
     },
     {
       "path": "scripts/skill-provisioning.md",
-      "sha256": "18b52e8c1118c3a0c562d98072ce64154f3273054a8d188cac0f80626a63dc7d",
-      "size": 48366
+      "sha256": "b3669c657f10aaac30a8e4672e6b6c2f56113e4e0355dc5f64a39886043ae2e3",
+      "size": 48506
     },
     {
       "path": "scripts/skill_adoption.py",
@@ -1693,8 +1693,8 @@
     },
     {
       "path": "scripts/test_cloud_readiness.py",
-      "sha256": "9f01f35fccf55897b17096fecf767ace671c7b3e61f60cea10585f3dd79a97ce",
-      "size": 6525
+      "sha256": "7c014b96c4bd2e5945014de8428defe0ce9335efb037f5ab8663561138ad316a",
+      "size": 8552
     },
     {
       "path": "scripts/test_communication_skills.py",

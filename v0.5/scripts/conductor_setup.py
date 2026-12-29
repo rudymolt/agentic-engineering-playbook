@@ -9,6 +9,8 @@ import re
 import shlex
 import zipfile
 
+import release_provenance as provenance
+
 SETTINGS = '.conductor/settings.toml'
 SCRIPT = '.playbook/conductor-setup.sh'
 MARKER = '# Playbook adopted Conductor setup'
@@ -270,10 +272,60 @@ def discovery_aliases(project, names, *, apply=False):
     return rows, changed, conflicts
 
 
-def cleanup_paths(report):
+def receipt_path(project):
+    base = Path(os.environ.get('CONDUCTOR_BASE_DIR') or project / '.context')
+    return base / 'cloud-setup-receipt.json'
+
+
+def verify_receipt(project, command, proof):
+    """Compare a managed wrapper's whole-command receipt with the current checkout."""
+    from datetime import datetime, timezone
+    import socket
+    import time
+    import uuid
+    from playbook_config import strict_json
+
+    receipt = receipt_path(project)
+    base = receipt.parent
+    script = project / command
+    if (not base.is_absolute() or base.is_symlink() or receipt.is_symlink() or not receipt.is_file()
+            or not script.is_file() or script.is_symlink() or not script.resolve().is_relative_to(project)):
+        raise ValueError('Missing Cloud setup receipt or wrapper. Wait for setup to finish, then retry. '
+                          'If still missing, check the managed command and setup log.')
+    try:
+        data = strict_json(receipt.read_text())
+        workspace = uuid.UUID(os.environ.get('CONDUCTOR_WORKSPACE_ID', '').strip())
+        head = provenance.git_output(project, 'rev-parse', 'HEAD')
+        start, end = (datetime.fromisoformat(data[key].replace('Z', '+00:00'))
+                      for key in ('start_utc', 'end_utc'))
+        first, last = data['start_monotonic_ns'], data['end_monotonic_ns']
+        name = data['workspace_name']
+        valid = (isinstance(name, str) and (name == '' or name.strip())
+                 and type(data['schema_version']) is int and data['schema_version'] == 1
+                 and data['route'] == 'managed' and uuid.UUID(data['invocation_id']).int
+                 and workspace.int and uuid.UUID(data['workspace_id']) == workspace
+                 and data['hostname'] == socket.gethostname()
+                 and head and head == data['consumer_head']
+                 and data['adopted_release_tag_object'] == proof[1]
+                 and data['adopted_release_commit'] == proof[2]
+                 and data['command_sha256'] == hashlib.sha256(script.read_bytes()).hexdigest()
+                 and type(first) is int and type(last) is int and 0 <= first <= last <= time.monotonic_ns()
+                 and start <= end <= datetime.now(timezone.utc)
+                 and type(data['exit_code']) is int and data['exit_code'] == 0)
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, OverflowError):
+        valid = False
+    if not valid:
+        raise ValueError('Cloud setup receipt failed or does not match. Check the original workspace ID, '
+                          'revision, release, wrapper and setup log. Never backfill a missing ID.')
+
+
+def cleanup_paths(project, report):
     """Reserve only adopted skill endpoints, installer journals and the receipt."""
     paths = {'.agents/.skill-provisioning/', '.playbook/local-skill-history/',
-             '.context/cloud-setup-receipt.json'}
+             '.agents/skills/ai-playbook-deliver/manifest-lock.yml'}
+    receipt = receipt_path(project)
+    if receipt.is_relative_to(project):
+        paths.add(receipt.relative_to(project).as_posix())
     for row in report['discovery_aliases']:
         if row['runtime'] == 'claude' and row['status'] == 'linked':
             paths.add(row['path'])
@@ -300,14 +352,22 @@ def protect_cleanup(project, paths):
     info = git / 'info'
     exclude = info / 'exclude'
     if (git.is_symlink() or not git.is_dir() or info.is_symlink() or not info.is_dir()
-            or not (git / 'HEAD').is_file() or (git / 'commondir').exists()
+            or (git / 'HEAD').is_symlink() or not (git / 'HEAD').is_file()
+            or (git / 'commondir').exists() or (git / 'commondir').is_symlink()
+            or provenance.git_output(project, 'rev-parse', '--show-toplevel') != str(project)
+            or provenance.git_output(project, 'rev-parse', '--absolute-git-dir') != str(git)
             or (git / 'worktrees').exists() or exclude.is_symlink()
             or (exclude.exists() and (not exclude.is_file() or exclude.stat().st_nlink != 1))):
         raise ValueError('Protection requires a standalone checkout with regular Git metadata. '
                          'Preserve existing excludes and use cleanup scoped to build outputs.')
+    if (provenance.git_output(project, 'ls-files', '--error-unmatch', '--',
+                              '.playbook-state.yml', '.playbook/provision.pyz', '.playbook-base') is None
+            or provenance.git_output(project, 'ls-files', '--others', '--', '.playbook-base') != ''):
+        raise ValueError('Preserve and review untracked adoption files and template bases before protection.')
     original = exclude.read_bytes() if exclude.exists() else b''
     existing = set(original.splitlines())
-    additions = [b'/' + path.encode('ascii') for path in paths if b'/' + path.encode('ascii') not in existing]
+    patterns = (b'/' + path.encode('ascii') for path in paths)
+    additions = [pattern for pattern in patterns if pattern not in existing]
     if not additions:
         return []
     with exclude.open('ab') as stream:

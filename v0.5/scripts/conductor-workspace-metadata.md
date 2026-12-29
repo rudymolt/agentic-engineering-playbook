@@ -23,7 +23,8 @@ can also compare a managed schema-1 receipt with the current setup.
 Use `cloud-setup-receipt.json` in the absolute `CONDUCTOR_BASE_DIR` or, when
 unset, the project's `.context`. Invalidate any prior receipt before running,
 then atomically publish the result. Supply integer `schema_version` 1, `route`
-set to `managed`, UUID strings `invocation_id` and `workspace_id`, `hostname`,
+set to `managed`, UUID strings `invocation_id` and `workspace_id`,
+`workspace_name` (empty string when unavailable), `hostname`,
 `consumer_head`, `adopted_release_tag_object`, `adopted_release_commit`,
 `command_sha256` of the wrapper bytes, timezone-aware ISO `start_utc` and
 `end_utc`, integer `start_monotonic_ns` and `end_monotonic_ns`, and integer

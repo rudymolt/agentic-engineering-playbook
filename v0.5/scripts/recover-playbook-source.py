@@ -212,47 +212,6 @@ def setup_gstack(args, setup, command):
     return activated
 
 
-def verify_receipt(project, command, proof):
-    """Compare a managed wrapper's whole-command receipt with the current checkout."""
-    from datetime import datetime, timezone
-    import hashlib
-    import socket
-    import time
-    import uuid
-    from playbook_config import strict_json
-
-    base = Path(os.environ.get('CONDUCTOR_BASE_DIR') or project / '.context')
-    receipt = base / 'cloud-setup-receipt.json'
-    script = project / command
-    if (not base.is_absolute() or base.is_symlink() or receipt.is_symlink() or not receipt.is_file()
-            or not script.is_file() or script.is_symlink() or not script.resolve().is_relative_to(project)):
-        raise SourceError('Missing Cloud setup receipt or wrapper. Wait for setup to finish, then retry. '
-                          'If still missing, check the managed command and setup log.')
-    try:
-        data = strict_json(receipt.read_text())
-        workspace = uuid.UUID(os.environ.get('CONDUCTOR_WORKSPACE_ID', '').strip())
-        head = provenance.git_output(project, 'rev-parse', 'HEAD')
-        start, end = (datetime.fromisoformat(data[key].replace('Z', '+00:00'))
-                      for key in ('start_utc', 'end_utc'))
-        first, last = data['start_monotonic_ns'], data['end_monotonic_ns']
-        valid = (type(data['schema_version']) is int and data['schema_version'] == 1
-                 and data['route'] == 'managed' and uuid.UUID(data['invocation_id']).int
-                 and workspace.int and uuid.UUID(data['workspace_id']) == workspace
-                 and data['hostname'] == socket.gethostname()
-                 and head and head == data['consumer_head']
-                 and data['adopted_release_tag_object'] == proof[1]
-                 and data['adopted_release_commit'] == proof[2]
-                 and data['command_sha256'] == hashlib.sha256(script.read_bytes()).hexdigest()
-                 and type(first) is int and type(last) is int and 0 <= first <= last <= time.monotonic_ns()
-                 and start <= end <= datetime.now(timezone.utc)
-                 and type(data['exit_code']) is int and data['exit_code'] == 0)
-    except (OSError, ValueError, KeyError, AttributeError, TypeError, OverflowError):
-        valid = False
-    if not valid:
-        raise SourceError('Cloud setup receipt failed or does not match. Check the original workspace ID, '
-                          'revision, release, wrapper and setup log. Never backfill a missing ID.')
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write-launcher', type=Path, help='explicit portable zipapp output; preserves existing differing files')
@@ -271,6 +230,7 @@ def main(argv=None):
     parser.add_argument('--custom-bindings-dir', type=Path)
     args = parser.parse_args(argv)
     result = {'complete': False, 'changed': []}
+    saved_env = {}
     try:
         setup = None
         record = None
@@ -279,6 +239,10 @@ def main(argv=None):
         if args.receipt_command and not checking:
             raise SourceError('--receipt-command requires check-setup or protect-setup')
         if checking:
+            # Local source and recovery probes must not populate a partial clone.
+            offline = {'GIT_NO_LAZY_FETCH': '1', 'GIT_ALLOW_PROTOCOL': '', 'GIT_OPTIONAL_LOCKS': '0'}
+            saved_env = {key: os.environ.get(key) for key in offline}
+            os.environ.update(offline)
             result['startup'] = 'unverified'
             if (os.environ.get('CONDUCTOR_IS_LOCAL') != '0' or args.candidate or args.acquire
                     or args.write_launcher or args.custom_bindings_dir or args.skill):
@@ -335,7 +299,7 @@ def main(argv=None):
         else:
             proof = adopted_proof(project)
             if args.receipt_command:
-                verify_receipt(project, args.receipt_command, proof)
+                conductor_setup.verify_receipt(project, args.receipt_command, proof)
             record = adoption.setup_record(project) if setup is not None else None
             source, mode = resolve_source(args, project, proof)
             cli = validate_source(source, proof)
@@ -398,6 +362,8 @@ def main(argv=None):
                     names -= set(packages) - installed
             rows, changed, conflicts = conductor_setup.discovery_aliases(
                 project, names, apply=not checking and setup['host'] == 'cloud' and settled)
+            if setup['host'] == 'cloud':
+                result['installation_complete'] = result.get('complete', False)
             if checking:
                 result['startup'] = 'receipt-matched' if args.receipt_command else 'unverified'
                 missing = [r['path'] for r in rows if r['status'] == 'missing']
@@ -422,7 +388,6 @@ def main(argv=None):
             result['discovery_aliases'] = rows
             result['changed'] = [*result.get('changed', []), *changed]
             if setup['host'] == 'cloud':
-                result['installation_complete'] = result.get('complete', False)
                 if withheld:
                     repairs = ['.claude/skills/' + s['name'] + ': ' +
                                ' '.join(s['repair_choices'] or ['Restore this skill through install.'])
@@ -438,7 +403,7 @@ def main(argv=None):
                     print(json.dumps(result, indent=2, sort_keys=True))
                     return 2
         if checking and not exit_code and result.get('complete'):
-            paths = conductor_setup.cleanup_paths(result)
+            paths = conductor_setup.cleanup_paths(project, result)
             result['cleanup_paths'] = paths
             if protecting:
                 result['changed'] = conductor_setup.protect_cleanup(project, paths)
@@ -449,6 +414,12 @@ def main(argv=None):
         print(json.dumps({**result, 'complete': False, 'error': message,
                           'repair': message, 'adoption_changed': False}, indent=2))
         return 2
+    finally:
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 if __name__ == '__main__':

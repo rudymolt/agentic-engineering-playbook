@@ -3,8 +3,8 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import socket
-import uuid
 import unittest
+import uuid
 
 from test_conductor_setup import SetupFixture, snapshot
 
@@ -17,10 +17,18 @@ class CloudReadinessTest(SetupFixture):
 
     def test_cleanup_protection_is_explicit_scoped_and_repeatable(self):
         self.adopt()
+
         def git(*args):
             return self.run_command(['git', *args], cwd=self.project).stdout
+
         git('init', '-q')
         git('add', '.')
+        lock = '.agents/skills/ai-playbook-deliver/manifest-lock.yml'
+        git('rm', '--cached', lock)
+        self.env['CONDUCTOR_BASE_DIR'] = str(self.project / 'evidence')
+        receipt = self.project / 'evidence/cloud-setup-receipt.json'
+        receipt.parent.mkdir()
+        receipt.write_text('example')
         self.setup_report('0')
         exclude = self.project / '.git/info/exclude'
         exclude.write_text('# keep this\n/custom')
@@ -36,6 +44,8 @@ class CloudReadinessTest(SetupFixture):
         self.check(action='protect-setup')
         self.assertEqual(snapshot(self.project), before)
         git('clean', '-fd')  # Disposable fixture only.
+        self.assertTrue(receipt.is_file())
+        self.assertTrue((self.project / lock).is_file())
         self.assertTrue(self.check()['complete'])
 
     def test_managed_receipt_must_match_this_workspace_command_and_release(self):
@@ -57,11 +67,11 @@ class CloudReadinessTest(SetupFixture):
         now = datetime.now(timezone.utc).isoformat()
         receipt = dict(schema_version=1, route='managed', invocation_id=str(uuid.uuid4()),
                        consumer_head=head, command_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
-                       workspace_id=identity, hostname=socket.gethostname(), exit_code=0,
+                       workspace_id=identity, workspace_name='', hostname=socket.gethostname(), exit_code=0,
                        adopted_release_commit=proof['commit'], adopted_release_tag_object=proof['tag_object'],
                        start_utc=now, end_utc=now, start_monotonic_ns=1, end_monotonic_ns=2)
         for key, value in (('workspace_id', ''), ('workspace_id', str(uuid.uuid4())),
-                           ('exit_code', 1), ('consumer_head', '0' * 40),
+                           ('workspace_name', None), ('exit_code', 1), ('consumer_head', '0' * 40),
                            ('adopted_release_commit', '0' * 40), ('end_monotonic_ns', 0)):
             with self.subTest(key=key):
                 path.write_text(json.dumps({**receipt, key: value}))
@@ -93,6 +103,16 @@ class CloudReadinessTest(SetupFixture):
         exclude.symlink_to(target)
         self.assertIn('standalone', self.check(action='protect-setup', code=2)['repair'])
         self.assertEqual(target.read_text(), 'unrelated')
+        exclude.unlink()
+        self.assertIn('untracked adoption', self.check(action='protect-setup', code=2)['repair'])
+        head = self.project / '.git/HEAD'
+        copy = self.root / 'saved-head'
+        head.rename(copy)
+        head.symlink_to(copy)
+        self.assertIn('standalone', self.check(action='protect-setup', code=2)['repair'])
+        self.assertFalse(exclude.exists())
+        head.unlink()
+        copy.rename(head)
         skill = self.project / '.agents/skills' / installed['skills'][0]['name'] / 'SKILL.md'
         skill.unlink()
         before = snapshot(self.project)
@@ -105,6 +125,31 @@ class CloudReadinessTest(SetupFixture):
         for args in (('--acquire',), ('--write-launcher', str(self.project / 'new.pyz'))):
             self.assertFalse(self.check(*args, code=2)['complete'])
         self.assertEqual(snapshot(self.project), before)
+
+    def test_missing_promised_blob_is_never_fetched_by_a_check(self):
+        self.adopt()
+
+        def git(*args):
+            return self.run_command(['git', *args], cwd=self.project).stdout.strip()
+
+        git('init', '-q')
+        path = '.agents/skills/bro/SKILL.md'
+        git('add', path)
+        git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@users.noreply.github.com',
+            'commit', '-qm', 'fixture')
+        self.setup_report('0')
+        remote = self.root / 'mirror'
+        git('clone', '--bare', '--no-local', '.', str(remote))
+        git('remote', 'add', 'origin', remote.as_uri())
+        git('config', 'remote.origin.promisor', 'true')
+        git('config', 'remote.origin.partialclonefilter', 'blob:none')
+        oid = git('rev-parse', 'HEAD:' + path)
+        objects = self.project / '.git/objects'
+        (objects / oid[:2] / oid[2:]).unlink()
+        (self.project / path).unlink()
+        before = snapshot(objects)
+        self.check(code=2)
+        self.assertEqual(snapshot(objects), before)
 
     def test_inventory_is_read_only_before_and_after_late_setup_and_alias_loss(self):
         self.adopt()
@@ -123,7 +168,9 @@ class CloudReadinessTest(SetupFixture):
         alias = next(p for p in (self.project / '.claude/skills').iterdir() if p.is_symlink())
         alias.unlink()
         damaged = snapshot(self.project)
-        self.assertIn(alias.name, self.check(code=2)['repair'])
+        report = self.check(code=2)
+        self.assertTrue(report['installation_complete'])
+        self.assertIn(alias.name, report['repair'])
         self.assertEqual(snapshot(self.project), damaged)
 
 
