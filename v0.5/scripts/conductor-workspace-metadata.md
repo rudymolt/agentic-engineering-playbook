@@ -17,7 +17,21 @@ metadata requirements on the installer.
 Keep existing source, inventory and dependency checks. Do not infer local/cloud
 dispatch from paths or installed home skills. The installer does not validate
 workspace IDs. The receipt-required wrapper is an external consumer contract;
-no additional installer or maintained receipt writer/checker is shipped here.
+the project supplies the writer. The [Cloud inventory check](skill-provisioning.md#before-work-in-cloud)
+can also compare a managed schema-1 receipt with the current setup.
+
+Use `cloud-setup-receipt.json` in the absolute `CONDUCTOR_BASE_DIR` or, when
+unset, the project's `.context`. Invalidate any prior receipt before running,
+then atomically publish the result. Supply integer `schema_version` 1, `route`
+set to `managed`, UUID strings `invocation_id` and `workspace_id`, `hostname`,
+`consumer_head`, `adopted_release_tag_object`, `adopted_release_commit`,
+`command_sha256` of the wrapper bytes, timezone-aware ISO `start_utc` and
+`end_utc`, integer `start_monotonic_ns` and `end_monotonic_ns`, and integer
+`exit_code` for the entire command. Always capture the workspace ID even
+when a display name is available. A legacy name-only receipt needs a writer
+upgrade and a new workspace. A match means consistent local evidence.
+Confirm the invocation and timing from host records separately. A stale
+success from another run at the same revision can otherwise look current.
 
 ## Environment variation
 

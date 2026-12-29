@@ -6,6 +6,14 @@
 
 ---
 
+## Before the warm or cold path
+
+In Conductor Cloud with an adopted inventory, confirm the whole setup step
+succeeded and run the [offline inventory check](../scripts/skill-provisioning.md#before-work-in-cloud)
+before work. Preserve local changes and installation history. A session that
+started during setup needs a fresh skill catalogue. Other hosts and projects
+without inventory adoption continue below.
+
 ## Choose the path
 
 Take the **cold path** when `prereqs_required` is true or missing; `last_run.prereqs`, `decisions.capability_profile`, `capability_routes`, or `capability_routes.verified_at` is missing; the recorded playbook edition is behind the installed edition; a required file is missing; the host/runtime/tool installation changed; the project changed capability profile; or the previous prereq run failed. Before taking the warm path, run `python3 {playbook-path}/v0.5/scripts/release_provenance.py {playbook-path} --local-check {playbook_release} --tag-object {playbook_release_tag_object} --commit {playbook_release_commit}` when all three recorded values exist. This offline check requires a clean checkout still at the exact verified tag object and commit; failure or missing proof takes the cold path. An unknown release is reported as unknown, not as an older release. Bootstrap and `/ai-playbook-upgrade-project` set `prereqs_required: true` when an installation changes, so even a same-day upgrade cannot take the warm path accidentally.

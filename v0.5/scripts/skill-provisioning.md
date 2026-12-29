@@ -515,6 +515,71 @@ customizations repairable. Missing Python/shell/host inputs have actionable stde
 source/inventory errors retain JSON repair reports. Follow that repair before
 retrying; no fallback or user-only invocation happens automatically.
 
+### Before work in Cloud
+
+Conductor can accept a chat while project setup is still running. Before
+starting work, check the **setup step** for this workspace and invocation.
+A ready workspace, a cached release or a few visible commands cannot establish
+success. Wait if setup is running. If the outcome is unknown or failed, report
+that and inspect the logs. Do not race the installer or start a second one.
+
+For an adopted inventory, run this offline check from the project root after
+setup, at session start and after cleanup. It needs the same cache locations
+as setup. Use the reported verified source path for the digest and stage 00
+if the recorded checkout is unavailable on this host.
+
+```sh
+python3 -B .playbook/provision.pyz --project . check-setup
+```
+
+It checks the exact release, shared and local skills, Claude aliases and any
+adopted gstack runtime and host files. It never downloads, repairs or changes
+adoption. Exit 2 means incomplete. Read the named repairs. Preserve edits,
+project configuration, skill directories, aliases and installation history.
+After setup has stopped, use the approved setup or recovery route and check
+again. If this chat started early or a required skill is missing from the
+current menu, open a fresh chat after a successful check and verify discovery
+in the intended host before relying on it. A successful file check cannot
+prove that an agent loaded or invoked a command.
+
+An inventory-only check reports `startup: unverified`. For fresh-workspace
+acceptance with a managed receipt, add `--receipt-command scripts/cloud-setup.sh`
+before the action, substituting the actual wrapper. Require both a successful
+check and [independent startup evidence](conductor-workspace-metadata.md#qualification-checklist).
+Never drop the flag to bypass missing evidence. After project commits, keep
+the original startup evidence and use inventory-only checks for current files.
+A different release or setup command requires fresh acceptance.
+
+### Protect installed skills during cleanup
+
+Limit cleanup to known build outputs. Never use a blanket reset, restore or
+clean to undo setup. Even tracked configuration and skill paths can contain
+legitimate workspace changes. In a standalone Cloud clone, first review the
+`cleanup_paths` from the check above. With project approval, run once after
+successful setup or include this step in the reviewed wrapper after installation.
+
+```sh
+python3 -B .playbook/provision.pyz --project . protect-setup
+git clean -nd
+```
+
+The first command repeats the inventory checks and appends root-relative
+patterns to this clone's `.git/info/exclude`. It covers managed skill endpoints,
+aliases, local skill files, installer journals and the fallback receipt.
+The second only previews ordinary cleanup. Verify no managed paths are listed.
+Project ignore overrides may take precedence. Linked worktrees and unsafe
+metadata are refused. Other project skills stay visible. Untracked additions
+inside protected directories can disappear from Git status, so inspect them
+directly before editing or retaining customisations. This does not protect
+against forced removal of ignored files, a hard reset or filesystem deletion.
+
+Recheck the preview after any skill, upstream package, host or settings
+change. Reconcile stale patterns with the new inventory. To undo, remove only
+the added lines under the Playbook Cloud setup comments and keep existing
+rules. Upgrade older launchers through the normal inventory preview and Apply
+gate. Merge these session instructions into customised agent files and keep
+existing wrapper steps and failure handling. Test again in a fresh workspace.
+
 ### Discovery wiring and activation
 
 Codex uses the canonical `.agents/skills/NAME` directories. After Cloud

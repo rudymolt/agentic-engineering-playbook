@@ -268,3 +268,49 @@ def discovery_aliases(project, names, *, apply=False):
             row['status'] = 'linked'
             changed.append(row['path'])
     return rows, changed, conflicts
+
+
+def cleanup_paths(report):
+    """Reserve only adopted skill endpoints, installer journals and the receipt."""
+    paths = {'.agents/.skill-provisioning/', '.playbook/local-skill-history/',
+             '.context/cloud-setup-receipt.json'}
+    for row in report['discovery_aliases']:
+        if row['runtime'] == 'claude' and row['status'] == 'linked':
+            paths.add(row['path'])
+    for skill in report['skills']:
+        paths.add('.agents/skills/' + skill['name'] + '/')
+    for skill in report['local_skills']['skills']:
+        paths.update(file['path'] for file in skill['files'])
+    if 'gstack' in report:
+        paths.add('.playbook/gstack-history/')
+        for skill in report['gstack']['skills']:
+            if skill['installation'] == 'excluded':
+                continue
+            parent = '.agents' if skill['host'] == 'codex' else '.claude'
+            paths.add(parent + '/skills/' + skill['directory'] + '/')
+    if any(not re.fullmatch(r'[a-zA-Z0-9_./-]+', path) or '..' in Path(path).parts
+           or Path(path).is_absolute() for path in paths):
+        raise ValueError('Unexpected inventory path. Inspect the release before protecting setup.')
+    return sorted(paths)
+
+
+def protect_cleanup(project, paths):
+    """Explicit Cloud-only opt-in. Never edit a worktree's shared excludes."""
+    git = project / '.git'
+    info = git / 'info'
+    exclude = info / 'exclude'
+    if (git.is_symlink() or not git.is_dir() or info.is_symlink() or not info.is_dir()
+            or not (git / 'HEAD').is_file() or (git / 'commondir').exists()
+            or (git / 'worktrees').exists() or exclude.is_symlink()
+            or (exclude.exists() and (not exclude.is_file() or exclude.stat().st_nlink != 1))):
+        raise ValueError('Protection requires a standalone checkout with regular Git metadata. '
+                         'Preserve existing excludes and use cleanup scoped to build outputs.')
+    original = exclude.read_bytes() if exclude.exists() else b''
+    existing = set(original.splitlines())
+    additions = [b'/' + path.encode('ascii') for path in paths if b'/' + path.encode('ascii') not in existing]
+    if not additions:
+        return []
+    with exclude.open('ab') as stream:
+        prefix = b'\n' if original and not original.endswith(b'\n') else b''
+        stream.write(prefix + b'# Playbook Cloud setup\n' + b'\n'.join(additions) + b'\n')
+    return ['.git/info/exclude']

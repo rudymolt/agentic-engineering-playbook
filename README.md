@@ -13,7 +13,7 @@
 
 Turn an idea into a clear specification, build it in manageable pieces, verify the result, and carry lessons into the next feature. You bring the goals and judgement. The playbook gives your agent a repeatable way to work.
 
-**Current release:** V0.5.13 · [Release notes](v0.5/CHANGELOG.md#v0513--2026-12-22)
+**Current release:** V0.5.14 · [Release notes](v0.5/CHANGELOG.md#v0514--2026-12-29)
 
 **Humans:** [Get started](#get-started) · [Glossary](GLOSSARY.md#language) · **Agents:** [Read the agent digest](v0.5/AGENT-DIGEST.md)
 
@@ -33,14 +33,12 @@ Use it when you are building a new product or working on an existing codebase an
 
 The human owns goals, acceptance criteria, and consequential decisions. The agent plans, implements, checks, and records the work within the agreed scope.
 
-## What's new in V0.5.13
+## What's new in V0.5.14
 
-- **Check that your agent understands you.** Use `/in-your-own-words` in Claude Code or `$in-your-own-words` in Codex to hear what the agent thinks you want and why.
-- **Get a simpler answer.** Use `/bro` or `$bro` to rewrite the last reply in plain English, keeping important numbers, risks and decisions.
+- **Check Cloud setup before work.** Agents check that project setup finished and that the expected skills are still installed. If a chat opened too early, the instructions explain how to refresh its list of skills.
+- **Protect installed skills.** Projects can opt into [local cleanup protection](v0.5/scripts/skill-provisioning.md#protect-installed-skills-during-cleanup) without changing shared Git settings.
 
-Both [commands](v0.5/skills/README.md#ask-for-a-clearer-explanation) come with the playbook and run only when you ask. If you already have either command, the [migration guide](v0.5/skills/ai-playbook-upgrade-project/MIGRATIONS.md#communication-commands) explains how to keep your changes.
-
-Read the [V0.5.13 changelog](v0.5/CHANGELOG.md#v0513--2026-12-22) and preview your project’s upgrade with the [upgrade skill](v0.5/skills/ai-playbook-upgrade-project/SKILL.md).
+Read the [V0.5.14 changelog](v0.5/CHANGELOG.md#v0514--2026-12-29) and preview your project’s upgrade with the [upgrade skill](v0.5/skills/ai-playbook-upgrade-project/SKILL.md).
 
 ## How it works
 
@@ -150,7 +148,7 @@ You need a coding-agent environment, such as Codex or Claude Code, that can read
 Clone this repository into a separate directory using the repository URL from GitHub's **Code** button:
 
 ```sh
-git clone --branch v0.5.13 --depth 1 REPOSITORY_URL playbook
+git clone --branch v0.5.14 --depth 1 REPOSITORY_URL playbook
 ```
 
 Replace `REPOSITORY_URL` with the copied URL. Keep this checkout at the release tag so development changes cannot silently change the instructions your project uses.
