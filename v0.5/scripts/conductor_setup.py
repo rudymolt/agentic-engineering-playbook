@@ -277,8 +277,8 @@ def receipt_path(project):
     return base / 'cloud-setup-receipt.json'
 
 
-def verify_receipt(project, command, proof):
-    """Compare a managed wrapper's whole-command receipt with the current checkout."""
+def verify_receipt(project, command, proof, expected_workspace_id=None):
+    """Check the original receipt, keeping agent identity separate from setup."""
     from datetime import datetime, timezone
     import socket
     import time
@@ -294,16 +294,34 @@ def verify_receipt(project, command, proof):
                           'If still missing, check the managed command and setup log.')
     try:
         data = strict_json(receipt.read_text())
-        workspace = uuid.UUID(os.environ.get('CONDUCTOR_WORKSPACE_ID', '').strip())
+        agent_id = os.environ.get('CONDUCTOR_WORKSPACE_ID', '').strip()
+        workspace = uuid.UUID(agent_id)
+        if not workspace.int:
+            raise ValueError
+        if expected_workspace_id is not None:
+            # UUID() alone tolerates misplaced braces, hyphens and URN prefixes.
+            canonical = str(workspace)
+            if agent_id.lower() != canonical or expected_workspace_id.strip().lower() != canonical:
+                raise ValueError
+        version = data['schema_version']
+        if type(version) is not int:
+            raise ValueError
+        if version == 1:
+            bound = uuid.UUID(data['workspace_id']) == workspace
+            if not bound:
+                raise ValueError
+        elif version == 2 and data['workspace_id'] is None and expected_workspace_id is not None:
+            # Never substitute the current ID for evidence the setup process lacked.
+            bound = False
+        else:
+            raise ValueError
         head = provenance.git_output(project, 'rev-parse', 'HEAD')
         start, end = (datetime.fromisoformat(data[key].replace('Z', '+00:00'))
                       for key in ('start_utc', 'end_utc'))
         first, last = data['start_monotonic_ns'], data['end_monotonic_ns']
         name = data['workspace_name']
         valid = (isinstance(name, str) and (name == '' or name.strip())
-                 and type(data['schema_version']) is int and data['schema_version'] == 1
                  and data['route'] == 'managed' and uuid.UUID(data['invocation_id']).int
-                 and workspace.int and uuid.UUID(data['workspace_id']) == workspace
                  and data['hostname'] == socket.gethostname()
                  and head and head == data['consumer_head']
                  and data['adopted_release_tag_object'] == proof[1]
@@ -315,8 +333,13 @@ def verify_receipt(project, command, proof):
     except (OSError, ValueError, KeyError, AttributeError, TypeError, OverflowError):
         valid = False
     if not valid:
-        raise ValueError('Cloud setup receipt failed or does not match. Check the original workspace ID, '
-                          'revision, release, wrapper and setup log. Never backfill a missing ID.')
+        raise ValueError('Cloud setup receipt failed or does not match. Check the workspace IDs, '
+                         'revision, release, wrapper and setup log. Never backfill a missing ID.')
+    evidence = {'startup': 'receipt-matched' if bound else 'unverified',
+                'setup_workspace': 'matched' if bound else 'unbound'}
+    if expected_workspace_id is not None:
+        evidence['agent_workspace'] = 'matched'
+    return evidence
 
 
 def cleanup_paths(project, report):

@@ -9,7 +9,8 @@
 In Conductor Cloud (`CONDUCTOR_IS_LOCAL=0`) with `skill_provisioning` adopted,
 confirm the whole setup step succeeded before work. Wait while it runs.
 Run `python3 -B .playbook/provision.pyz --project . check-setup` and follow
-the project's receipt requirements. If incomplete, preserve edits and
+the project's receipt and agent identity requirements. An agent match cannot
+qualify an unbound setup for a merge trial. If incomplete, preserve edits and
 inspect setup logs. Never reset or broadly clean the checkout. If setup
 finished after this chat began, start a fresh chat and verify required skills.
 Use the verified source path in the report if the recorded path is unavailable.

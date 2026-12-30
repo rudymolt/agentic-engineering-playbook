@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Separate installation from workspace identity.** Projects can [defer the identity check](scripts/conductor-workspace-metadata.md#when-the-host-supplies-identity-only-to-the-agent) when Cloud setup lacks a workspace ID. The read-only agent check compares the current ID with an independent workspace record. Strict startup and merge trial requirements stay in place.
+
+*Why — Cloud setup:* Some hosts provide a workspace ID only after installation. Agents need to distinguish a usable installation from proof of where it ran.
+
 ## V0.5.14 — 2026-12-29
 
 This release helps agents detect unfinished Cloud setup and missing skills before work begins.
