@@ -1433,13 +1433,13 @@
     },
     {
       "path": "scripts/conductor-workspace-metadata.md",
-      "sha256": "ff6bd6252dfe8ba18d6817433b0a07ed3bbe7f20daebcb610027b6ee363993a0",
-      "size": 9790
+      "sha256": "a7a7f3c0e1b6799aa89e2983150de674abf98c5e11c07e0334ef2ac344507ade",
+      "size": 9895
     },
     {
       "path": "scripts/conductor_setup.py",
-      "sha256": "205edfd35ded5071f040fe8fa836bb6211cd2da88529f77710a6d121bed14b89",
-      "size": 19347
+      "sha256": "124d176b9398d2ae1ad09856ebb99fafcb92c9825e5f5e22757bc81965023e05",
+      "size": 19541
     },
     {
       "path": "scripts/configure-playbook.py",
@@ -1693,8 +1693,8 @@
     },
     {
       "path": "scripts/test_cloud_readiness.py",
-      "sha256": "fbf3b1c10752ab9136cb15203703314136ed877796d0ea0b332c32219c81195c",
-      "size": 11306
+      "sha256": "f16fd46d4ffddaeee55697b1f51234c674ca8fc7ea0e95585eca0ab2e95c6b28",
+      "size": 11488
     },
     {
       "path": "scripts/test_communication_skills.py",

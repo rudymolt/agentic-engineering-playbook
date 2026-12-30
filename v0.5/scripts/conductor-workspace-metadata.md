@@ -66,7 +66,8 @@ python3 -B .playbook/provision.pyz --project . \
 Require exit 0, `complete: true`, `agent_workspace: matched` and no pending
 transactions. Check the invocation and current host setup result separately.
 The comparison checks the live agent's `CONDUCTOR_WORKSPACE_ID` against the
-supplied UUID. The checker cannot establish the provenance of a caller-supplied
+supplied UUID. Both IDs must use the standard hyphenated UUID form. Letter case
+and surrounding whitespace are ignored. The checker cannot establish the provenance of a caller-supplied
 value. A failed comparison, missing receipt, wrong revision, failed child,
 wrong hash or incomplete inventory still blocks work.
 

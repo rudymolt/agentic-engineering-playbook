@@ -75,7 +75,7 @@ class CloudReadinessTest(SetupFixture):
     def test_agent_identity_is_separate_from_a_missing_setup_identity(self):
         path, receipt, args = self.managed_receipt()
         identity = receipt['workspace_id']
-        agent = (*args, '--allow-unbound-for-workspace', identity)
+        agent = (*args, '--allow-unbound-for-workspace', f' {identity.upper()} ')
         deferred = dict(receipt, schema_version=2, workspace_id=None)
         path.write_text(json.dumps(deferred))
         before = snapshot(self.project), snapshot(self.home)
@@ -96,8 +96,10 @@ class CloudReadinessTest(SetupFixture):
         path.write_text(json.dumps(deferred))
         self.check(*option, code=2)
         self.check(*args, *option, code=2, action='protect-setup')
-        self.check(*args, option[0], str(uuid.uuid4()), code=2)
-        for actual in ('', 'invalid', str(uuid.UUID(int=0)), str(uuid.uuid4())):
+        for expected in (str(uuid.uuid4()), identity + '----', identity[:5] + 'urn:' + identity[5:]):
+            with self.subTest(expected=expected):
+                self.check(*args, option[0], expected, code=2)
+        for actual in ('', 'invalid', str(uuid.UUID(int=0)), str(uuid.uuid4()), '{' + identity):
             with self.subTest(actual=actual):
                 self.env['CONDUCTOR_WORKSPACE_ID'] = actual
                 self.check(*args, *option, code=2)

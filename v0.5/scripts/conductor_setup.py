@@ -294,11 +294,15 @@ def verify_receipt(project, command, proof, expected_workspace_id=None):
                           'If still missing, check the managed command and setup log.')
     try:
         data = strict_json(receipt.read_text())
-        workspace = uuid.UUID(os.environ.get('CONDUCTOR_WORKSPACE_ID', '').strip())
+        agent_id = os.environ.get('CONDUCTOR_WORKSPACE_ID', '').strip()
+        workspace = uuid.UUID(agent_id)
         if not workspace.int:
             raise ValueError
-        if expected_workspace_id is not None and uuid.UUID(expected_workspace_id.strip()) != workspace:
-            raise ValueError
+        if expected_workspace_id is not None:
+            # UUID() alone tolerates misplaced braces, hyphens and URN prefixes.
+            canonical = str(workspace)
+            if agent_id.lower() != canonical or expected_workspace_id.strip().lower() != canonical:
+                raise ValueError
         version = data['schema_version']
         if type(version) is not int:
             raise ValueError
