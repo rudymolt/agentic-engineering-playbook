@@ -183,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "914c795c4177556cf75b99e460b45ba19666d5ec1c90aba6ed32f97797beb2a2",
-      "size": 93834
+      "sha256": "2facba0112ecf24295dd28259466fe75c9135a90808527bf7db50bbc5ee9e424",
+      "size": 94365
     },
     {
       "path": "MAINTENANCE.md",
@@ -1433,13 +1433,13 @@
     },
     {
       "path": "scripts/conductor-workspace-metadata.md",
-      "sha256": "d4061cced65a1120edf276eb173d858c4ccc6009b24d4ef7d917d7ba57ead1c8",
-      "size": 6750
+      "sha256": "ff6bd6252dfe8ba18d6817433b0a07ed3bbe7f20daebcb610027b6ee363993a0",
+      "size": 9790
     },
     {
       "path": "scripts/conductor_setup.py",
-      "sha256": "99749b33ac247f885c833845e07c7a01a403428c88e36e8b3fc631b0cf52ab61",
-      "size": 18553
+      "sha256": "205edfd35ded5071f040fe8fa836bb6211cd2da88529f77710a6d121bed14b89",
+      "size": 19347
     },
     {
       "path": "scripts/configure-playbook.py",
@@ -1588,8 +1588,8 @@
     },
     {
       "path": "scripts/recover-playbook-source.py",
-      "sha256": "f8d8c38323b81c2d0a1773217ae0b3c1879c883c02e88c575618722927ec5376",
-      "size": 25008
+      "sha256": "467f5b7c9a22cd8aa2a470675f0561b8dc3514e34edc98fac8ad9bb4f088355d",
+      "size": 25616
     },
     {
       "path": "scripts/release_provenance.py",
@@ -1628,8 +1628,8 @@
     },
     {
       "path": "scripts/skill-provisioning.md",
-      "sha256": "b3669c657f10aaac30a8e4672e6b6c2f56113e4e0355dc5f64a39886043ae2e3",
-      "size": 48506
+      "sha256": "5d38b4c3cd94799a38c8c392d55be3e7590b4b5c78755055b2af2db0122b182a",
+      "size": 48882
     },
     {
       "path": "scripts/skill_adoption.py",
@@ -1693,8 +1693,8 @@
     },
     {
       "path": "scripts/test_cloud_readiness.py",
-      "sha256": "7c014b96c4bd2e5945014de8428defe0ce9335efb037f5ab8663561138ad316a",
-      "size": 8552
+      "sha256": "fbf3b1c10752ab9136cb15203703314136ed877796d0ea0b332c32219c81195c",
+      "size": 11306
     },
     {
       "path": "scripts/test_communication_skills.py",
@@ -2233,13 +2233,13 @@
     },
     {
       "path": "templates/AGENTS.md",
-      "sha256": "aa282895d46b23db6f6fe514bd2bf65317e0a40d4dfdcf07458a37cac331bfcc",
-      "size": 2921
+      "sha256": "8c5f30eda650b03b1105ba20c46c69489fefdc27a647e812bf7cb463b2cb0da4",
+      "size": 3006
     },
     {
       "path": "templates/CLAUDE.md",
-      "sha256": "63f96450163b893e41eb0304c0cbf4664449882303e28947f3409c95d540b2ca",
-      "size": 11306
+      "sha256": "7c833503fd57002ebf90a17a500bc9db9b47125f127532b8c8a39072cef84979",
+      "size": 11391
     },
     {
       "path": "templates/DESIGN-GLOSSARY.md",

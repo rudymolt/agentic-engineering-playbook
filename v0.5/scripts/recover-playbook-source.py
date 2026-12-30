@@ -219,6 +219,9 @@ def main(argv=None):
     parser.add_argument('--candidate', action='store_true',
                         help='explicit setup of the maintainer checkout, never a consumer adoption')
     parser.add_argument('--receipt-command', type=Path, help='require a matching managed Cloud setup receipt for this wrapper script')
+    parser.add_argument('--allow-unbound-for-workspace', dest='expected_workspace_id', metavar='UUID',
+                        help='compare the agent with an independent host UUID for ordinary work only. '
+                             'An unbound schema-2 receipt leaves startup unverified.')
     parser.add_argument('--project', type=Path)
     parser.add_argument('--source', type=Path, help='configured checkout; never rewritten')
     parser.add_argument('--cache-dir', type=Path, help='separate exact-release storage')
@@ -233,11 +236,14 @@ def main(argv=None):
     saved_env = {}
     try:
         setup = None
+        evidence = {'startup': 'unverified'}
         record = None
         protecting = args.action == 'protect-setup'
         checking = protecting or args.action == 'check-setup'
         if args.receipt_command and not checking:
             raise SourceError('--receipt-command requires check-setup or protect-setup')
+        if args.expected_workspace_id is not None and (not args.receipt_command or not checking or protecting):
+            raise SourceError('--allow-unbound-for-workspace requires --receipt-command and read-only check-setup')
         if checking:
             # Local source and recovery probes must not populate a partial clone.
             offline = {'GIT_NO_LAZY_FETCH': '1', 'GIT_ALLOW_PROTOCOL': '', 'GIT_OPTIONAL_LOCKS': '0'}
@@ -299,7 +305,8 @@ def main(argv=None):
         else:
             proof = adopted_proof(project)
             if args.receipt_command:
-                conductor_setup.verify_receipt(project, args.receipt_command, proof)
+                evidence = conductor_setup.verify_receipt(project, args.receipt_command, proof,
+                                                          args.expected_workspace_id)
             record = adoption.setup_record(project) if setup is not None else None
             source, mode = resolve_source(args, project, proof)
             cli = validate_source(source, proof)
@@ -365,7 +372,7 @@ def main(argv=None):
             if setup['host'] == 'cloud':
                 result['installation_complete'] = result.get('complete', False)
             if checking:
-                result['startup'] = 'receipt-matched' if args.receipt_command else 'unverified'
+                result.update(evidence)
                 missing = [r['path'] for r in rows if r['status'] == 'missing']
                 if missing or exit_code or not result.get('complete') or not settled:
                     result['complete'] = False

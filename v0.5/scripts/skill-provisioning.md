@@ -542,6 +542,11 @@ current menu, open a fresh chat after a successful check and verify discovery
 in the intended host before relying on it. A successful file check cannot
 prove that an agent loaded or invoked a command.
 
+When a project has explicitly adopted [deferred workspace identity](conductor-workspace-metadata.md#when-the-host-supplies-identity-only-to-the-agent),
+use its receipt and agent check for ordinary work. A missing setup UUID must
+remain unbound even after the agent's own identity matches. Only the strict
+route can contribute evidence for automatic startup or a merge trial.
+
 An inventory-only check reports `startup: unverified`. For fresh-workspace
 acceptance with a managed receipt, add `--receipt-command scripts/cloud-setup.sh`
 before the action, substituting the actual wrapper. Require both a successful

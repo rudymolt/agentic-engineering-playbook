@@ -48,7 +48,7 @@ class CloudReadinessTest(SetupFixture):
         self.assertTrue((self.project / lock).is_file())
         self.assertTrue(self.check()['complete'])
 
-    def test_managed_receipt_must_match_this_workspace_command_and_release(self):
+    def managed_receipt(self):
         self.adopt()
         self.setup_report('0')
         self.run_command(['git', 'init', '-q'], cwd=self.project)
@@ -70,6 +70,54 @@ class CloudReadinessTest(SetupFixture):
                        workspace_id=identity, workspace_name='', hostname=socket.gethostname(), exit_code=0,
                        adopted_release_commit=proof['commit'], adopted_release_tag_object=proof['tag_object'],
                        start_utc=now, end_utc=now, start_monotonic_ns=1, end_monotonic_ns=2)
+        return path, receipt, args
+
+    def test_agent_identity_is_separate_from_a_missing_setup_identity(self):
+        path, receipt, args = self.managed_receipt()
+        identity = receipt['workspace_id']
+        agent = (*args, '--allow-unbound-for-workspace', identity)
+        deferred = dict(receipt, schema_version=2, workspace_id=None)
+        path.write_text(json.dumps(deferred))
+        before = snapshot(self.project), snapshot(self.home)
+        self.check(*args, code=2)  # Strict qualification never accepts an unbound receipt.
+        result = self.check(*agent)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['startup'], 'unverified')
+        self.assertEqual(result['agent_workspace'], 'matched')
+        self.assertEqual(result['setup_workspace'], 'unbound')
+        self.assertEqual(result['changed'], [])
+        self.assertEqual((snapshot(self.project), snapshot(self.home)), before)
+
+    def test_agent_check_never_overrides_a_bad_receipt_or_mismatched_identity(self):
+        path, receipt, args = self.managed_receipt()
+        identity = receipt['workspace_id']
+        option = ('--allow-unbound-for-workspace', identity)
+        deferred = dict(receipt, schema_version=2, workspace_id=None)
+        path.write_text(json.dumps(deferred))
+        self.check(*option, code=2)
+        self.check(*args, *option, code=2, action='protect-setup')
+        self.check(*args, option[0], str(uuid.uuid4()), code=2)
+        for actual in ('', 'invalid', str(uuid.UUID(int=0)), str(uuid.uuid4())):
+            with self.subTest(actual=actual):
+                self.env['CONDUCTOR_WORKSPACE_ID'] = actual
+                self.check(*args, *option, code=2)
+        self.env['CONDUCTOR_WORKSPACE_ID'] = identity
+        for key, value in (('schema_version', 1), ('schema_version', 3),
+                           ('workspace_id', ''), ('workspace_id', identity),
+                           ('exit_code', 1), ('hostname', 'different.invalid'),
+                           ('consumer_head', '0' * 40), ('command_sha256', '0' * 64),
+                           ('adopted_release_tag_object', '0' * 40), ('end_monotonic_ns', 0)):
+            with self.subTest(key=key, value=value):
+                path.write_text(json.dumps({**deferred, key: value}))
+                self.assertFalse(self.check(*args, *option, code=2)['complete'])
+        path.write_text(json.dumps(dict(receipt, workspace_id=str(uuid.uuid4()))))
+        self.check(*args, *option, code=2)
+        path.write_text(json.dumps(receipt))
+        self.assertEqual(self.check(*args, *option)['startup'], 'receipt-matched')
+
+    def test_managed_receipt_must_match_this_workspace_command_and_release(self):
+        path, receipt, args = self.managed_receipt()
+        script = self.project / 'startup.sh'
         for key, value in (('workspace_id', ''), ('workspace_id', str(uuid.uuid4())),
                            ('workspace_name', None), ('exit_code', 1), ('consumer_head', '0' * 40),
                            ('adopted_release_commit', '0' * 40), ('end_monotonic_ns', 0)):
