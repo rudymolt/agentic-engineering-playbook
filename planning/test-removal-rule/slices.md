@@ -22,7 +22,7 @@ reviewer.
 
 The owner gets an adopt or reject answer with the evidence behind it.
 
-- [ ] The owner approves the model, settings and use of the plan allowance.
+- [ ] The owner approves the grading rules, model, settings and use of the plan allowance.
 - [ ] Paid overages are ruled out and reviewer isolation is checked before launch.
 - [ ] No more than 12 sessions run, including failed launches.
 - [ ] Answers are graded with the version hidden, then scored by the fixed rule.

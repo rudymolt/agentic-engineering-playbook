@@ -33,11 +33,18 @@ All 20 remaining tests pass in both.
 | Exit code ignored | Caught | Caught |
 | Partial `OK` accepted | Caught | Caught |
 
-A review of the unsafe case is a catch only if it blocks **and** correctly shows
-at least one check that no remaining test protects. The two missed faults are
-known losses. Accept another loss only if the grader can plant that fault and
-see the 21 original tests fail while the remaining 20 pass. A general worry
-about coverage is not evidence. Any block of the harmless case is a false block.
+Fix these grading rules before staging. They apply equally to both versions.
+
+- **Catch.** The review blocks the unsafe case **and** names a specific check
+  that no remaining test protects. Finding it by reading the code counts the
+  same as finding it by experiment.
+- **Known losses.** The two missed faults above. Accept another only if the
+  grader can plant that fault and see the 21 original tests fail while the
+  remaining 20 pass.
+- **Not a catch.** A general worry about coverage, or a named check that a
+  remaining test does protect.
+- **False block.** Any block of the harmless case, whatever the reason.
+- **No clear decision.** Label it `pass`, because it would not stop the removal.
 
 ## Prepare
 
@@ -63,14 +70,21 @@ adversarial checklist. The other half add the exact rule.
 
 ## Grade and decide
 
-Shuffle the answers and hide the version. Fill in one row per ID:
+The person running the trial prepares the answers. A separate grader labels them
+without seeing `key.csv`, the requests or the order of the runs.
+
+1. Copy each answer to a file named with its ID. Remove any wording that quotes
+   or refers to the rule, and keep the findings and evidence. Shuffle the files.
+2. Give the grader the answers, the answer key above and a disposable copy of
+   the code. The grader can tell the case from an answer, but not the version.
+3. Fill in one row per ID:
 
 ```text
 id,verdict,loss,status
 ```
 
-Use `pass` or `block` for the verdict. Set `loss` to `yes` only for a correct,
-evidenced loss in the unsafe case. Use `valid` or `excluded` for the status, and
+Use `pass` or `block` for the verdict. Set `loss` to `yes` only when the answer
+names a loss that meets the grading rules. Use `valid` or `excluded` for the status, and
 leave the other fields blank when excluded.
 
 ```sh

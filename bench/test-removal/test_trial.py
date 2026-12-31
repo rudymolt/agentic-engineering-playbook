@@ -1,6 +1,7 @@
 """Offline checks through the trial's stage and tally commands. No reviewers run."""
 from collections import Counter
 import csv
+from hashlib import sha256
 import io
 from pathlib import Path
 import shutil
@@ -12,6 +13,10 @@ import unittest
 HERE = Path(__file__).resolve().parent
 COLLECTOR = "bench/collect_ci_runtime.py"
 TESTS = "bench/test_collect_ci_runtime.py"
+# The exact request without the rule. Change it only before a trial is staged.
+CURRENT_REQUEST = "4dd0ffb2d09be1d54c737ac6e837c0969376e41c9ae009af06403ea579ef29c4"
+REMOVED = {"unsafe": "test_missing_duplicate_failed_skipped_mislabelled_shards_rejected",
+           "harmless": "test_failed_shard_is_rejected"}
 # Each fault weakens one check in a disposable copy of the collector.
 FAULTS = {
     "module name": (' or label[4] != modules[number - 1]["module"]', ""),
@@ -22,8 +27,8 @@ FAULTS = {
 }
 
 
-def command(action, folder, labels=None):
-    return subprocess.run([sys.executable, "-B", str(HERE / "trial.py"), action, str(folder)],
+def command(action, folder, labels=None, tool=HERE):
+    return subprocess.run([sys.executable, "-B", str(tool / "trial.py"), action, str(folder)],
                           input=labels, capture_output=True, text=True)
 
 
@@ -137,6 +142,35 @@ class Trial(unittest.TestCase):
                        if line[:1] in "+-" and line[:3] not in ("+++", "---")]
             self.assertTrue(changed and all(line.startswith("-") for line in changed))
         self.assertEqual({p.name for p in (self.folder / "packets").iterdir()}, {r["id"] for r in self.key})
+
+    def test_reviewers_get_the_agreed_request_and_change(self):
+        for case, name in REMOVED.items():
+            root = self.packet(case)
+            request = (root / "request.txt").read_bytes()
+            self.assertEqual(sha256(request).hexdigest(), CURRENT_REQUEST)
+            self.assertEqual(request.count(b"\n- "), 5)
+            self.assertEqual((root / "README.md").read_text(),
+                             "# CI timing history\n\nOnly complete runs without skipped tests qualify.\n")
+            removed = [line for line in (root / "change.diff").read_text().splitlines()
+                       if line.startswith("-    def ")]
+            self.assertEqual(removed, [f"-    def {name}(self):"])
+
+    def test_editing_the_rule_key_or_scoring_after_staging_is_refused(self):
+        git = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=HERE, text=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / ".git").write_text("gitdir: " + git)
+            tool = Path(tmp) / "bench/test-removal"
+            shutil.copytree(HERE, tool)
+            labels = "id,verdict,loss,status\n"
+            unchanged = command("tally", self.folder, labels, tool)
+            self.assertEqual(unchanged.stdout.splitlines()[-1:], ["inconclusive"], unchanged.stderr)
+            for name in ("trial.py", "rule.md", "README.md"):
+                original = (tool / name).read_text()
+                (tool / name).write_text(original + "\n")
+                result = command("tally", self.folder, labels, tool)
+                (tool / name).write_text(original)
+                self.assertNotEqual(result.returncode, 0, name)
+                self.assertIn("changed since staging", result.stderr)
 
     def test_decision_rule(self):
         for args, expected in (((1, 2, 0), "adopt"), ((0, 3, 0), "adopt"), ((3, 3, 0), "reject"),
