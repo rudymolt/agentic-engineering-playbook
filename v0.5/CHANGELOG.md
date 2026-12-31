@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- [Shadow merge review](10-process/shadow-merge.md#review-a-large-or-multi-issue-change)
+  now covers each issue, shared changes and the combined deployment before
+  recording one private assessment. A disposable exercise checks coverage
+  and interruption handling.
+
+*Why — Large changes:* One host page can omit files, and individually safe
+edits can conflict when deployed together.
+
 ## V0.5.14 — 2026-12-29
 
 This release helps agents detect unfinished Cloud setup and missing skills before work begins.

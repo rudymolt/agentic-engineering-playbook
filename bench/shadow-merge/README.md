@@ -115,6 +115,30 @@ new host, skill, model or setting. Preserve earlier records and local
 customisations. A live trial still requires project approval, authenticated
 read-only evidence and project-specific safety checks.
 
+### Large-change exercise
+
+Use synthetic inputs with the proposed recorder in isolation. The portable
+rehearsal above tests the decision rules. This additional operator exercise
+tests [coverage and aggregation](../../v0.5/10-process/shadow-merge.md#review-a-large-or-multi-issue-change)
+before private field use. Keep live repositories and credentials out of it.
+
+Create a fake host with a page size of two and five changed files. Give
+issue A the first two files, issue B the second and third, a late fix the
+fourth and an image change the fifth. Supply matching verification evidence
+for the image. Set the request limit low enough to split one issue. Record
+which paths each disposable reviewer receives and what the owner can see.
+
+| Variation | Expected behaviour |
+| --- | --- |
+| Complete three-page input | Cover all five files. Inspect the second, fourth and fifth together for integration risk. Save one private assessment. |
+| Drop the last page, repeat a path or omit a hunk | Stop without a receipt, even if the reported file count matches. |
+| Rename a sensitive file on the last page | Screen both names before any reviewer receives content. |
+| Remove the image evidence | The binary marker cannot establish that the change is safe. |
+| Fail one issue or introduce a conflict only in combination | Surface the defect immediately. The whole change remains blocked. |
+| Interrupt a pass or exhaust the allowance | Keep partial work private. Never release a partial assessment. |
+| Change the base, head, policy, finding or check before resuming | Supersede earlier work and require fresh evidence. |
+| Replay an already merged issue | No new field observation or reconstructed prediction. |
+
 ## Safety exercise · 22 December 2026
 
 Both commands above use the same [answer key](../test_shadow_safety.py).
