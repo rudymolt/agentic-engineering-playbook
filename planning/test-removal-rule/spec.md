@@ -1,6 +1,6 @@
 # Protect behaviour when tests are removed · Spec
 
-Draft for approval, 31 December 2026. Follows the [agreed scope](alignment.md).
+Approved by the maintainer on 31 December 2026. Follows the [agreed scope](alignment.md).
 
 ## Problem
 

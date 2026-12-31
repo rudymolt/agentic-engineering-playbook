@@ -5,7 +5,7 @@ active_features: 1
 ## Active features
 
 - [Protect behaviour when tests are removed](test-removal-rule/spec.md): spec
-  drafted, awaiting maintainer approval. No edition change yet.
+  approved. Three [slices](test-removal-rule/slices.md) open, none built. No edition change yet.
 
 ## Completed work
 

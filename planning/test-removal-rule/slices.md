@@ -1,0 +1,45 @@
+# Protect behaviour when tests are removed · Slices
+
+From the [approved spec](spec.md). Build one at a time. Each slice gets an
+independent review in a fresh context.
+
+## 1. Prepare the trial offline (AFK, no blockers)
+
+A maintainer can build and score all 12 review packets without launching a
+reviewer.
+
+- [ ] Both cases build from the pinned code with the same change note.
+- [ ] All remaining tests pass in both packets.
+- [ ] Planted faults show two losses in the unsafe case and none in the harmless one.
+- [ ] Packets and assignments shown to reviewers do not reveal the case, version or answer.
+- [ ] Scoring gives the right result for a win, a tie, a false block and missing runs.
+- [ ] The exact rule, decision rule and answer key are fixed before any run.
+- [ ] The December trial's checks still pass and its files are unchanged.
+
+**Verify with** offline tests through the packet builder and scorer commands.
+
+## 2. Run the trial (HITL, after slice 1)
+
+The owner gets an adopt or reject answer with the evidence behind it.
+
+- [ ] The owner approves the model, settings and use of the plan allowance.
+- [ ] Paid overages are ruled out and reviewer isolation is checked before launch.
+- [ ] No more than 12 sessions run, including failed launches.
+- [ ] Answers are graded with the version hidden, then scored by the fixed rule.
+- [ ] The result and its limits are published in `analysis/` without private data.
+
+**Verify with** a fresh check of the run count, packets, grading and decision.
+
+## 3. Add the rule (HITL, after slice 2, only if it wins)
+
+A reviewer following the playbook applies the trialled rule.
+
+- [ ] The owner confirms adoption after seeing the result.
+- [ ] Stage 08 holds the exact trialled text. Stage 04 and lite mode point to it.
+- [ ] The source and our synthesis are noted, with a *Why* line in the changelog.
+- [ ] The manifest is current and the full verifier passes on the final candidate.
+
+**Verify with** a stage 08 review and both required CI jobs.
+
+If the rule does not win, close the feature with the published result and leave
+the edition unchanged.
