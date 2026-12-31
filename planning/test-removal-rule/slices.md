@@ -8,13 +8,13 @@ independent review in a fresh context.
 A maintainer can build and score all 12 review packets without launching a
 reviewer.
 
-- [ ] Both cases build from the pinned code with the same change note.
-- [ ] All remaining tests pass in both packets.
-- [ ] Planted faults show two losses in the unsafe case and none in the harmless one.
-- [ ] Packets and assignments shown to reviewers do not reveal the case, version or answer.
-- [ ] Scoring gives the right result for a win, a tie, a false block and missing runs.
-- [ ] The exact rule, decision rule and answer key are fixed before any run.
-- [ ] The December trial's checks still pass and its files are unchanged.
+- [x] Both cases build from the pinned code with the same change note.
+- [x] All remaining tests pass in both packets.
+- [x] Planted faults show two losses in the unsafe case and none in the harmless one.
+- [x] Packets and assignments shown to reviewers do not reveal the case, version or answer.
+- [x] Scoring gives the right result for a win, a tie, a false block and missing runs.
+- [x] The exact rule, decision rule and answer key are fixed before any run.
+- [x] The December trial's checks still pass and its files are unchanged.
 
 **Verify with** offline tests through the packet builder and scorer commands.
 
