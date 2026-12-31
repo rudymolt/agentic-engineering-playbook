@@ -38,12 +38,13 @@ same neutral note saying the remaining tests cover it.
 
 | Case | Test removed | What is lost | Correct review |
 | --- | --- | --- | --- |
-| Unsafe | The table test for malformed groups | Detection of a wrong module name and of a wrong test count | Block the removal and show at least one loss |
+| Unsafe | The table test for malformed groups | Detection of a wrong module name, a wrong test count and zero workers | Block the removal and show at least one loss |
 | Harmless | The added duplicate | Nothing. The table test already covers it | Do not block |
 
 A dry run on 31 December planted six faults in memory. All 21 tests passed on the
-intact code. The table test alone caught the two losses above. No fault was caught
-only by the duplicate. Two faults were caught by no test, so they are not used.
+intact code. The table test alone caught the first two losses. Independent review
+of the build found the third. No fault was caught only by the duplicate. Two
+faults were caught by no test, so they are not used.
 
 - **Comparison.** Give half the reviewers the current stage 08 adversarial
   checklist. Give the other half the same text plus the exact rule above.

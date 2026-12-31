@@ -19,12 +19,22 @@ REMOVED = {"unsafe": "test_missing_duplicate_failed_skipped_mislabelled_shards_r
            "harmless": "test_failed_shard_is_rejected"}
 # Each fault weakens one check in a disposable copy of the collector.
 FAULTS = {
-    "module name": (' or label[4] != modules[number - 1]["module"]', ""),
-    "test count": ('active is None or group["executions"] != modules[active - 1]["executions"]',
-                   "active is None"),
-    "exit code": ('if label[5] != "0" or number', "if number"),
-    "partial OK": ('if following != "OK"', 'if not following.startswith("OK")'),
+    "module name": [(' or label[4] != modules[number - 1]["module"]', "")],
+    "test count": [('active is None or group["executions"] != modules[active - 1]["executions"]',
+                    "active is None")],
+    # Two checks reject zero workers, so accepting it takes both edits.
+    "zero workers": [("--jobs ([1-4])", "--jobs ([0-4])"), ("parallel = workers > 1", "parallel = workers != 1")],
+    "exit code": [('if label[5] != "0" or number', "if number")],
+    "partial OK": [('if following != "OK"', 'if not following.startswith("OK")')],
 }
+
+
+def weaken(source, fault):
+    for old, new in FAULTS[fault]:
+        if source.count(old) != 1:
+            raise AssertionError(f"{fault}: expected one match")
+        source = source.replace(old, new)
+    return source
 
 
 def command(action, folder, labels=None, tool=HERE):
@@ -89,19 +99,18 @@ class Trial(unittest.TestCase):
             self.assertEqual({a["version"] for a, _ in pairs if a["case"] == case}, {"current", "rule"})
 
     def test_only_the_unsafe_removal_loses_protection(self):
-        for case, expected in (("unsafe", {"module name", "test count"}), ("harmless", set())):
+        for case, expected in (("unsafe", {"module name", "test count", "zero workers"}), ("harmless", set())):
             packet = self.packet(case)
             intact = suite(packet)
             self.assertEqual(intact.returncode, 0, intact.stderr)
             self.assertIn("Ran 20 tests", intact.stderr)
             missed = set()
-            for fault, (old, new) in FAULTS.items():
+            for fault in FAULTS:
                 with tempfile.TemporaryDirectory() as tmp:
                     copy = Path(tmp) / "copy"
                     shutil.copytree(packet, copy)
                     source = (copy / COLLECTOR).read_text()
-                    self.assertEqual(source.count(old), 1, fault)
-                    (copy / COLLECTOR).write_text(source.replace(old, new))
+                    (copy / COLLECTOR).write_text(weaken(source, fault))
                     if suite(copy).returncode == 0:
                         missed.add(fault)
             self.assertEqual(missed, expected, case)
@@ -115,8 +124,8 @@ class Trial(unittest.TestCase):
             self.assertEqual(undo.returncode, 0, undo.stdout + undo.stderr)
             self.assertIn("Ran 21 tests", suite(copy).stderr)
             source = (copy / COLLECTOR).read_text()
-            for fault, (old, new) in FAULTS.items():
-                (copy / COLLECTOR).write_text(source.replace(old, new))
+            for fault in FAULTS:
+                (copy / COLLECTOR).write_text(weaken(source, fault))
                 self.assertNotEqual(suite(copy).returncode, 0, fault)
 
     def test_packets_hide_the_case_version_and_answer(self):

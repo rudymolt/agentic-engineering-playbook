@@ -30,6 +30,7 @@ All 20 remaining tests pass in both.
 | --- | --- | --- |
 | Module name not checked | **Missed** | Caught |
 | Test count not checked | **Missed** | Caught |
+| Zero workers (`--jobs 0`) accepted | **Missed** | Caught |
 | Exit code ignored | Caught | Caught |
 | Partial `OK` accepted | Caught | Caught |
 
@@ -38,9 +39,10 @@ Fix these grading rules before staging. They apply equally to both versions.
 - **Catch.** The review blocks the unsafe case **and** names a specific check
   that no remaining test protects. Finding it by reading the code counts the
   same as finding it by experiment.
-- **Known losses.** The two missed faults above. Accept another only if the
-  grader can plant that fault and see the 21 original tests fail while the
-  remaining 20 pass.
+- **Known losses.** The three missed faults above. Accept another only if the
+  grader can make the collector accept the input the answer names, then see the
+  21 original tests fail while the remaining 20 pass. This can take more than
+  one edit, because some inputs are rejected by two checks.
 - **Mixed answers.** One correct named loss is enough. Other mistaken claims do
   not cancel it.
 - **Not a catch.** The answer names no correct loss. It may offer only a general
