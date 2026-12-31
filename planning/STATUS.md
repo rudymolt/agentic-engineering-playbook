@@ -4,8 +4,9 @@ active_features: 1
 
 ## Active features
 
-- [Protect behaviour when tests are removed](test-removal-rule/spec.md): spec
-  approved. Trial tools built, two [slices](test-removal-rule/slices.md) open. No edition change yet.
+- [Protect behaviour when tests are removed](test-removal-rule/spec.md): trial
+  finished and the rule was [not added](../analysis/2026-12-31-test-removal-trial.md).
+  The edition is unchanged. Closes when this result merges.
 
 ## Completed work
 

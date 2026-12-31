@@ -22,15 +22,20 @@ reviewer.
 
 The owner gets an adopt or reject answer with the evidence behind it.
 
-- [ ] The owner approves the grading rules, model, settings and use of the plan allowance.
-- [ ] Paid overages are ruled out and reviewer isolation is checked before launch.
-- [ ] No more than 12 sessions run, including failed launches.
-- [ ] Answers are graded with the version hidden, then scored by the fixed rule.
-- [ ] The result and its limits are published in `analysis/` without private data.
+- [x] The owner approves the grading rules, model, settings and use of the plan allowance.
+- [x] Paid overages are ruled out and reviewer isolation is checked before launch.
+- [x] No more than 12 sessions run, including failed launches.
+- [x] Answers are graded with the version hidden, then scored by the fixed rule.
+- [x] The result and its limits are published in `analysis/` without private data.
+
+**Result:** `reject`. Both versions caught the unsafe removal in all three runs
+and never blocked the harmless one. See the [published result](../../analysis/2026-12-31-test-removal-trial.md).
 
 **Verify with** a fresh check of the run count, packets, grading and decision.
 
 ## 3. Add the rule (HITL, after slice 2, only if it wins)
+
+**Not built.** The rule did not win.
 
 A reviewer following the playbook applies the trialled rule.
 
