@@ -5,6 +5,9 @@
 - [Shadow merge trial](2026-12-21-shadow-merge-trial.md) — rehearsal design
   and agreed observation rules. No live project enrolled.
 
+- [Test suite quality and verification](2026-12-30-verification-loop.md) — research
+  revised after four critiques. One small change is ready for alignment, none adopted.
+
 ## Deferred exploration
 
 - [Skill evaluation proposal](2026-12-12-security-review.md#future-proposal-only)
