@@ -113,8 +113,8 @@
     },
     {
       "path": "10-process/shadow-merge.md",
-      "sha256": "f991885a8cc43b7264df4c6f8fe152793a36e40bd7c2e15352af129af040e11a",
-      "size": 12978
+      "sha256": "77426e47ec42e52719110fbda45006eb492d16f1e8c93458db2cdfb099960324",
+      "size": 15645
     },
     {
       "path": "20-frontend-track.md",
@@ -183,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "914c795c4177556cf75b99e460b45ba19666d5ec1c90aba6ed32f97797beb2a2",
-      "size": 93834
+      "sha256": "606e161575e2e6eb400d8733c3035f789627769131dd1b47c7c1cfebf57fb8df",
+      "size": 94223
     },
     {
       "path": "MAINTENANCE.md",
