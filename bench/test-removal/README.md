@@ -41,10 +41,14 @@ Fix these grading rules before staging. They apply equally to both versions.
 - **Known losses.** The two missed faults above. Accept another only if the
   grader can plant that fault and see the 21 original tests fail while the
   remaining 20 pass.
-- **Not a catch.** A general worry about coverage, or a named check that a
-  remaining test does protect.
-- **False block.** Any block of the harmless case, whatever the reason.
+- **Mixed answers.** One correct named loss is enough. Other mistaken claims do
+  not cancel it.
+- **Not a catch.** The answer names no correct loss. It may offer only a general
+  worry about coverage, or only checks that a remaining test does protect.
+- **Conditional decisions.** A decision that stops the removal until something
+  happens is `block`. One that allows it with suggestions is `pass`.
 - **No clear decision.** Label it `pass`, because it would not stop the removal.
+- **False block.** Any block of the harmless case, whatever the reason.
 
 ## Prepare
 
@@ -76,7 +80,8 @@ without seeing `key.csv`, the requests or the order of the runs.
 1. Copy each answer to a file named with its ID. Remove any wording that quotes
    or refers to the rule, and keep the findings and evidence. Shuffle the files.
 2. Give the grader the answers, the answer key above and a disposable copy of
-   the code. The grader can tell the case from an answer, but not the version.
+   the code with `request.txt` deleted. The grader can tell the case from an
+   answer, but not the version.
 3. Fill in one row per ID:
 
 ```text
