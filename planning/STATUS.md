@@ -1,10 +1,11 @@
 # Planning status
 
-active_features: 0
+active_features: 1
 
 ## Active features
 
-No active features.
+- [Protect behaviour when tests are removed](test-removal-rule/spec.md): spec
+  drafted, awaiting maintainer approval. No edition change yet.
 
 ## Completed work
 
