@@ -21,7 +21,8 @@ before the first review, adopts only if the new wording catches the unsafe
 removal more often. A tie means `reject`.
 
 All six reviews of the unsafe removal found the same two losses. The remaining
-tests would no longer notice a wrong module name or a wrong test count. All 12
+tests would no longer notice a wrong module name or a wrong test count. None named
+the third known loss, accepting zero workers, which takes two edits to expose. All 12
 reviewers broke the code in a temporary copy to check, including the six without
 the rule. The current checklist already asks which tests can pass while the
 product still fails. That may be why, but this trial cannot confirm it.
@@ -35,6 +36,10 @@ product still fails. That may be why, but this trial cannot confirm it.
   deleting tests. No reviewer was given such a skill.
 - **The sample is small.** It covers one codebase, one model and three reviews per
   row. A tie here does not show that the rule never helps.
+- **Reviewers may have seen this repository's `CLAUDE.md`.** The sessions started in
+  a folder inside the repository, and we did not turn off or record automatic
+  loading of that file. It does not contain the rule, and the setup was the same for
+  both versions.
 - **The grader was the same model as the reviewers.** No person graded the answers
   separately.
 
@@ -47,12 +52,16 @@ product still fails. That may be why, but this trial cannot confirm it.
   The runner requested medium effort, which the sessions do not confirm.
 - **Cost.** Every session reported paid overages refused and unused.
 - **Isolation.** Each reviewer had one tool, a shell with no network, a read-only
-  copy of its packet and temporary scratch space.
+  copy of its packet and temporary scratch space. The shell could not reach this
+  repository.
 - **Effort.** Reviewers made 35 shell calls with the current checklist and 31 with
   the rule. The sample is too small to call that a saving.
-- **Grading.** The person or agent running the trial replaced wording that echoed
+- **Grading.** The agent running the trial replaced or removed wording that echoed
   the rule. The grader then saw the answers by random ID, without the versions or
-  requests, and confirmed both losses by experiment.
+  requests, and confirmed both losses by experiment. Some answers kept a similar
+  layout, which could have hinted at the version.
+- **Independent check.** A fresh reviewer confirmed the runs, packets and tally, and
+  agreed with all 12 grades. That reviewer could see the versions.
 
 | Version | SHA-256 of the complete request |
 | --- | --- |

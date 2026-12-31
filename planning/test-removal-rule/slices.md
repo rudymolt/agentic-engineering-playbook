@@ -24,7 +24,7 @@ The owner gets an adopt or reject answer with the evidence behind it.
 
 - [x] The owner approves the grading rules, model, settings and use of the plan allowance.
 - [x] Paid overages are ruled out and reviewer isolation is checked before launch.
-- [x] No more than 12 sessions run, including failed launches.
+- [x] No more than 12 review sessions run, including failed launches.
 - [x] Answers are graded with the version hidden, then scored by the fixed rule.
 - [x] The result and its limits are published in `analysis/` without private data.
 
