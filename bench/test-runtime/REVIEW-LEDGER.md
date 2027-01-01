@@ -34,6 +34,14 @@ at 14:47:27 UTC after the path check skipped the runtime suite. Both required
 jobs passed. Exclude this wait from the full-coverage comparison and leave
 the generated history unchanged. The local delivery run cannot fill the gap.
 
+## Test removal trial · 31 December 2026
+
+Review head `507c5a3`, run `53002056756`, waited **528 seconds** from workflow
+creation at 16:44:32 UTC to edition completion at 16:53:20 UTC. Edition passed
+969 tests and 127 separate benchmark tests. Delivery finished at 16:44:43 UTC
+after the path check skipped the runtime suite. Exclude this wait from the
+full-coverage comparison and leave the generated history unchanged.
+
 ## Integration correction — 2026-10-03
 
 This is integration of the existing October 3 batch, **not a new optimization**.

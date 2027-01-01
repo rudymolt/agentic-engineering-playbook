@@ -2,14 +2,18 @@
 
 30 December 2026 · Revised after four critiques. No change to the edition, bundled skills or project settings.
 
-**Current answer: take one change to alignment.** Before a refactor removes
+**Update, 1 January 2027.** P3 went to alignment and was trialled. The rule
+[did not beat the current checklist](2026-12-31-test-removal-trial.md), so it was
+not added. P1 and P2 have not been started. The rest of this note is unchanged.
+
+**Answer on 30 December: take one change to alignment.** Before a refactor removes
 old tests, show that the behaviour they protected is still covered. A bundled
 skill tells agents to delete tests without asking for that proof. The other
 ideas need evidence first or have been dropped.
 
 | Idea | Status |
 | --- | --- |
-| [P3 · Protect behaviour when tests are removed](#p3-protect-behaviour-when-tests-are-removed) | Take to stage 01 |
+| [P3 · Protect behaviour when tests are removed](#p3-protect-behaviour-when-tests-are-removed) | Tested, [not added](2026-12-31-test-removal-trial.md) |
 | [P1 · State what must always hold](#p1-state-what-must-always-hold) | Trial |
 | [P2 · Do not inherit weak tests](#p2-do-not-inherit-weak-tests) | Check whether the problem exists |
 | P4 · Record one quick check | Dropped, already covered |

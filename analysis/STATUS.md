@@ -6,7 +6,7 @@
   and agreed observation rules. No live project enrolled.
 
 - [Test suite quality and verification](2026-12-30-verification-loop.md) — research
-  revised after four critiques. One small change is ready for alignment, none adopted.
+  one idea tested and not added. Two remain, neither started.
 
 ## Deferred exploration
 
@@ -18,6 +18,9 @@
   and `benchmark-checklist` independently before an adoption decision.
 
 ## Field reports
+
+- [2027-01-01 — Test removal rule](field-reports/2027-01-01-test-removal-rule.md)
+  — grading gaps caught before the trial, and a local permissions failure.
 
 - [2026-12-21 — Playbook evaluation](field-reports/2026-12-21-playbook-evaluation.md)
   — packet integrity and file permissions during verification.
