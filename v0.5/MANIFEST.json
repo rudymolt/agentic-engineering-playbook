@@ -183,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "606e161575e2e6eb400d8733c3035f789627769131dd1b47c7c1cfebf57fb8df",
-      "size": 94223
+      "sha256": "7b73fcb0e93f371cd32b4c96620b665b86ffd5cfb6e5250dd1764763476e5a06",
+      "size": 94489
     },
     {
       "path": "MAINTENANCE.md",
@@ -1703,8 +1703,8 @@
     },
     {
       "path": "scripts/test_conductor_setup.py",
-      "sha256": "aada062b0a07a33a5e369e9f8525954a7e4b62f639cf9ca2ab71c47962c6fb58",
-      "size": 68016
+      "sha256": "5609f1b594d340e98fa64a6572839b0f8a50d58526d8e748ec811f17ed9b6426",
+      "size": 67961
     },
     {
       "path": "scripts/test_config_repair_boundaries.py",
