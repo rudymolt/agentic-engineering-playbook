@@ -1,10 +1,12 @@
 # Planning status
 
-active_features: 0
+active_features: 1
 
 ## Active features
 
-No active features.
+- [Protect behaviour when tests are removed](test-removal-rule/spec.md): trial
+  finished and the rule was [not added](../analysis/2026-12-31-test-removal-trial.md).
+  The edition is unchanged. Closes when this result merges.
 
 ## Completed work
 

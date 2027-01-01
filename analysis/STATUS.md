@@ -46,6 +46,9 @@
 
 ## Completed comparisons
 
+- [2026-12-31 — Test removal rule](2026-12-31-test-removal-trial.md)
+  — not added after 12 reviews. The current checklist caught every unsafe removal.
+
 - [2026-12-21 — Five-phase evaluation pilot](2026-12-20-playbook-evaluation-plan.md)
   — keep the current checklist after [18 reviews](2026-12-21-review-wording.md).
   The [upgrade rehearsal](2026-12-21-upgrade-rehearsal.md) covered disposable projects.
