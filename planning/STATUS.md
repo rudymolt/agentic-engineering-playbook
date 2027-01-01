@@ -1,14 +1,16 @@
 # Planning status
 
-active_features: 1
+active_features: 0
 
 ## Active features
 
-- [Protect behaviour when tests are removed](test-removal-rule/spec.md): trial
-  finished and the rule was [not added](../analysis/2026-12-31-test-removal-trial.md).
-  The edition is unchanged. Closes when this result merges.
+No active features.
 
 ## Completed work
+
+[Protect behaviour when tests are removed](retros/2027-01-01-test-removal-rule.md)
+closed in `77ab4f7`. The [trial](../analysis/2026-12-31-test-removal-trial.md) ended
+in a tie, so the rule was not added and the edition is unchanged.
 
 The [five-phase evaluation pilot](retros/2026-12-21-playbook-evaluation.md)
 shipped in `4bc165e`. The new tests check skipped groups and saved skill
@@ -42,14 +44,14 @@ This maintainer checkout intentionally has no root `.playbook-state.yml`.
 The stage-10 closeout state is mirrored here; no consumer runtime state is created.
 
 ```yaml
-last_updated: 2026-12-21T17:03:22Z
+last_updated: 2027-01-01T12:30:05Z
 counters:
-  features_shipped_total: 21
+  features_shipped_total: 22
 last_run:
-  ship: 2026-12-21T16:57:03Z
-  feature_ship: 2026-12-21T16:57:03Z
-  doc_close: 2026-12-21T17:03:22Z
-  retro: 2026-12-21T17:03:22Z
+  ship: 2027-01-01T12:23:53Z
+  feature_ship: 2027-01-01T12:23:53Z
+  doc_close: 2027-01-01T12:30:05Z
+  retro: 2027-01-01T12:30:05Z
 pending_closeouts: []
 ```
 

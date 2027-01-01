@@ -1,8 +1,11 @@
 # Archive status
 
-archived_features: 20
+archived_features: 21
 
 ## Shipped features
+
+- [Protect behaviour when tests are removed](2027-01-01-test-removal-rule/slices.md) — 2027-01-01, `77ab4f7`.
+  Trial only, rule not added. [Retrospective](../planning/retros/2027-01-01-test-removal-rule.md).
 
 The [evaluation pilot](../planning/retros/2026-12-21-playbook-evaluation.md)
 shipped five planned features together on 21 December 2026 in `4bc165e`.

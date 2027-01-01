@@ -46,6 +46,6 @@ workflow checks the upstream comparison deadline independently.
 - [Shadow merge trial](analysis/2026-12-21-shadow-merge-trial.md) — rehearsal design
   and agreed observation rules. No live project enrolled.
 - [Test suite quality and verification](analysis/2026-12-30-verification-loop.md) — research
-  revised after four critiques. One small change is ready for alignment, none adopted.
+  one idea tested and not added. Two remain, neither started.
 
 Index: [`analysis/STATUS.md`](analysis/STATUS.md).
