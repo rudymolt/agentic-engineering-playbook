@@ -12,6 +12,8 @@ import sys
 import tempfile
 import unittest
 
+from test_skill_bindings import dac_isolation_command
+
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = 'https://github.com/' + 'rudy' + 'molt/agentic-engineering-playbook.git'
 
@@ -338,11 +340,10 @@ class ConductorSetupTest(SetupFixture):
         record = next(s for s in state.read_text().splitlines() if s.startswith('skill_provisioning:'))
         command = [sys.executable, '-B', str(self.source / 'v0.5/scripts/upgrade-project.py'),
                    str(self.project), '--adopt-skills', '--conductor-setup']
-        # Privileged Linux qualification can override mode 0444. Drop those
+        # Root, and some non-root runners, can override mode 0444. Drop those
         # capabilities in the CLI subprocess so the write really does fail.
-        if sys.platform == 'linux' and os.access(settings, os.W_OK):
-            command = ['setpriv', '--bounding-set=-all', '--inh-caps=-all',
-                       '--ambient-caps=-all', *command]
+        if sys.platform == 'linux':
+            command = dac_isolation_command(command)
         preview = self.run_command([*command, '--plan'])
         plan = json.loads(next(line.split(': ', 1)[1] for line in preview.stdout.splitlines()
                                if line.startswith('Skill inventory adoption: ')))

@@ -10,6 +10,12 @@
 *Why — Large changes:* One host page can omit files, and individually safe
 edits can conflict when deployed together.
 
+- The setup rollback test now checks real file access before simulating a failed
+  write. Setup itself is unchanged.
+
+*Why — Runner permissions:* Some non-root accounts can still write to read-only
+files. The test missed this and stopped the full verifier early.
+
 ## V0.5.14 — 2026-12-29
 
 This release helps agents detect unfinished Cloud setup and missing skills before work begins.
