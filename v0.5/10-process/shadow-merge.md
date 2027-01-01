@@ -164,6 +164,49 @@ Never treat a past match as current permission.
    the risk of immediate exposure in this judgement. Record a failed or
    interrupted assessment without a verdict.
 
+### Review a large or multi-issue change
+
+When several issues ship together or the evidence exceeds one review
+request, use the following procedure within the approved trial. The unit
+of observation is the open change the owner can merge. Count every extra
+review attempt against the existing allowance. Check the remaining budget
+before starting. If coverage or allowance is uncertain, stop observation
+and continue ordinary human review.
+
+First pin the repository, target, base, head, policy, deployment effect and
+current evidence. Fetch every page of changed files. Reconcile unique paths,
+both sides of renames and complete diff sections with the host totals.
+Check sensitive paths and content across the entire change before sending
+any material to a reviewer. Require independent evidence for binary changes
+such as screenshots. A file count alone cannot prove coverage.
+
+1. **Review each issue.** Map the final diff to issues using verified change
+   history. Treat issue references as grouping hints. Include later fixes.
+   Keep a private coverage list of every path and portion. If one issue is
+   too large, split at file boundaries and retain the surrounding contracts.
+   Stop if even one required portion cannot be examined safely.
+2. **Review the integration.** Give a fresh reviewer the inventory, factual
+   findings and relevant diffs, including all shared and unassigned changes.
+   Check how the parts interact, what happens on partial failure, how to
+   restore the prior version and which tests exercise the combined result.
+   A late fix without an issue still needs review. Without usable issue
+   references, group by affected behaviour and document that mapping.
+3. **Record one assessment.** A fresh reviewer evaluates the whole revision
+   from the coverage list, independent observations and current gates. Keep
+   prior recommendations out of reviewer prompts. Apply the strictest
+   outcome across all parts and the final assessment. A blocker anywhere
+   blocks the whole change. A protected path still requires human judgement.
+   Report concrete safety findings immediately through ordinary review.
+
+Apply the independence and isolation rules above to every pass. Keep
+unfinished work private. Resume only with identical inputs and verified
+coverage. Recheck the open revision, findings and checks before recording.
+An incomplete pass, a missing page or changed evidence cannot yield a
+receipt. Never retrospectively score merged components or count portions
+as separate observations. Rehearse the
+[large-change cases](../../bench/shadow-merge/README.md#large-change-exercise)
+before using a recorder that supports this procedure.
+
 ## Record independently before revealing advice
 
 During the initial trial, use a separate reviewer session and a trusted
